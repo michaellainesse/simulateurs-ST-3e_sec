@@ -2,17 +2,12 @@ Simulateurs de Science et Technologie - 3e secondaire
 Ce répertoire regroupe des simulateurs interactifs conçus pour l'enseignement des sciences au secondaire. Chaque outil est conçu pour être totalement autonome.
 
 Liste des simulateurs
-Tu peux lister tes fichiers ici, par exemple :
 
-Dissolutions et Dilutions : Explorer la concentration des solutions.
-
-Noyau, Mitose et Méiose : Visualiser la division cellulaire.
-
-Biotechnologies : Comprendre les mécanismes du génie génétique.
-
-Groupes Sanguins : La compatibilité transfusionnelle clé-serrure.
-
-Immunité & Vaccination : Comprendre la spécificité antigène-anticorps et la mémoire immunitaire.
+- [Dissolutions et Dilutions](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateurs_dissolutions_dilutions.html)
+- [Noyau, Mitose et Méiose](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_noyau_mitose_meiose.html)
+- [Biotechnologies](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_biotechnologies.html)
+- [Groupes Sanguins](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simul_groupes_sanguins.html)
+- [Immunité & Vaccination](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_immunit_et_vaccination.html)
 
 Utilisation
 Chaque simulateur est un fichier .html autonome.
