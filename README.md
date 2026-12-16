@@ -6,7 +6,7 @@ Liste des simulateurs
 - [Dissolutions et Dilutions](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateurs_dissolutions_dilutions.html)
 - [Noyau, Mitose et Méiose](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_noyau_mitose_meiose.html)
 - [Biotechnologies](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_biotechnologies.html)
-- [Groupes Sanguins](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simul_groupes_sanguins.html)
+- [Groupes Sanguins](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_groupes_sanguins.html)
 - [Immunité & Vaccination](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_immunit_et_vaccination.html)
 
 Utilisation
