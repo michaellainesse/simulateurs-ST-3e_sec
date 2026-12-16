@@ -1,7 +1,8 @@
 Simulateurs de Science et Technologie - 3e secondaire
+
 Ce répertoire regroupe des simulateurs interactifs conçus pour l'enseignement des sciences en 3e secondaire. Chaque outil est conçu pour être totalement autonome.
 
-Liste des simulateurs
+Liste des simulateurs :
 
 - [Dissolutions et Dilutions](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_dissolutions_dilutions.html)
 - [Noyau, Mitose et Méiose](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_noyau_mitose_meiose.html)
