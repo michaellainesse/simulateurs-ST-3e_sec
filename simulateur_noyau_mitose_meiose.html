@@ -1,0 +1,4100 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulateur : La Cellule, le Noyau, la Mitose et la Méiose (3e secondaire)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #eef2ff;
+      --teal: #0f766e;
+      --teal-light: #f0fdfa;
+      --mom: #ec4899;
+      --mom-light: #fce7f3;
+      --mom-border: #f9a8d4;
+      --dad: #2563eb;
+      --dad-light: #dbeafe;
+      --dad-border: #93c5fd;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* En-tête standardisé (3 lignes max) */
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 4px 14px rgba(30, 27, 75, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.02rem, 2.1vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .brand .meta-author {
+      font-size: 0.74rem;
+      color: #a5b4fc;
+      font-weight: 500;
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .dot-mom {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ec4899;
+      border: 1.5px solid #fff;
+      display: inline-block;
+    }
+
+    .dot-dad {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #60a5fa;
+      border: 1.5px solid #fff;
+      display: inline-block;
+    }
+
+    .btn-download {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.05rem;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-download:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+
+    /* Barre d'outils unifiée sous l'en-tête */
+    .global-toolbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0.65rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .global-toolbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .drawer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .btn-guide {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid #c7d2fe;
+      padding: 0.5rem 0.95rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-guide:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn-guide.open {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .lang-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* Tiroirs escamotables globaux */
+    .global-drawers-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .guide-drawer {
+      display: none;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+      border: 2px solid #a5b4fc;
+      border-top: none;
+      border-radius: 0 0 16px 16px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .guide-drawer.open {
+      display: block;
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid #c7d2fe;
+    }
+
+    .guide-header h3 {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .guide-brief-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 820px) {
+      .guide-brief-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .guide-brief-box {
+      background: #ffffff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+    }
+
+    .guide-brief-box h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .guide-brief-box p {
+      font-size: 0.85rem;
+      color: #1e293b;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .guide-col {
+      background: #ffffff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .guide-col.goal-col {
+      border-color: #a7f3d0;
+      background: #f0fdf4;
+    }
+
+    .guide-col-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .guide-col-header h4 {
+      margin-bottom: 0;
+    }
+
+    .tab-guide-bar {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 0.85rem;
+    }
+
+    .tab-guide-drawer {
+      display: none;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+      border: 2px solid #a5b4fc;
+      border-radius: 16px;
+      padding: 1.05rem 1.2rem;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.1);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-guide-drawer.open {
+      display: block;
+    }
+
+    .guide-col h4 {
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      color: var(--primary-dark);
+    }
+
+    .guide-col.goal-col h4 {
+      color: #065f46;
+    }
+
+    .guide-col ol,
+    .guide-col ul {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.87rem;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    /* Conteneur principal & Onglets */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.15rem 1rem 3rem;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      background: var(--surface);
+      padding: 0.5rem;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.4rem;
+    }
+
+    @media (max-width: 760px) {
+      .tabs-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-btn {
+      border: 2px solid transparent;
+      background: transparent;
+      padding: 0.82rem 0.9rem;
+      border-radius: 13px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cartes & contrôles */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow);
+      padding: 1.35rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .card-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      padding: 0.3rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      gap: 0.25rem;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .seg-btn.active-indigo {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .seg-btn.active-amber {
+      background: #f59e0b;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .seg-btn.active-mom {
+      background: var(--mom);
+      color: #ffffff;
+    }
+
+    .seg-btn.active-dad {
+      background: var(--dad);
+      color: #ffffff;
+    }
+
+    /* Duo de lecture vocale uniformisé (Écouter / Arrêter) */
+    .audio-duo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .btn-tts {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 9px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-tts:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn-tts.speaking {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-tts-stop {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #ffffff;
+      color: #991b1b;
+      border: 1.5px solid #fecaca;
+      border-radius: 9px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-tts-stop:hover {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    .callout-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .callout-top h3,
+    .callout-top h4 {
+      margin-bottom: 0;
+    }
+
+    /* Grilles & Blocs visuels */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 1.35rem;
+      align-items: center;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cell-parts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .part-chip {
+      border: 2px solid var(--border-soft);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .part-chip:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .part-chip.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .svg-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      display: block;
+    }
+
+    .cell-part-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 0.9rem 1.05rem;
+      margin-top: 0.8rem;
+    }
+
+    .cell-part-card h4 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #065f46;
+    }
+
+    .cell-part-card p {
+      font-size: 0.87rem;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .info-callout {
+      background: var(--primary-light);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .info-callout.amber {
+      background: var(--amber-light);
+      border-left-color: #f59e0b;
+    }
+
+    .info-callout.teal {
+      background: var(--teal-light);
+      border-left-color: var(--teal);
+    }
+
+    .info-callout h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .info-callout p {
+      font-size: 0.91rem;
+      color: #1e293b;
+      margin-bottom: 0.55rem;
+    }
+
+    .info-callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .highlight-chip {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      margin-top: 0.35rem;
+    }
+
+    /* Caryotype */
+    .karyo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      background: var(--surface-alt);
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .gamete-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      margin-bottom: 1rem;
+    }
+
+    .gamete-bar.visible {
+      display: flex;
+    }
+
+    .btn-action {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.05rem;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .btn-action:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-action.emerald {
+      background: #059669;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-action.emerald:hover {
+      background: #047857;
+    }
+
+    .btn-action.pink {
+      background: #db2777;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.25);
+    }
+
+    .btn-action.pink:hover {
+      background: #be185d;
+    }
+
+    .tally-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ffffff;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid #a7f3d0;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .karyo-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .karyo-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .karyo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 0.6rem;
+      background: #f8fafc;
+      padding: 0.9rem;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .pair-card {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 0.45rem 0.35rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .pair-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .pair-card.selected {
+      border-color: var(--primary);
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+    }
+
+    .pair-card.sex-pair {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .pair-card.sex-pair.selected {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .pair-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .sex-pair .pair-label {
+      color: #b45309;
+    }
+
+    .inspector-card {
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 1.15rem;
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .inspector-card h4 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin: 0.65rem 0 0.75rem;
+    }
+
+    .bullet-list li {
+      background: #f8fafc;
+      border-left: 3.5px solid var(--primary);
+      padding: 0.5rem 0.7rem;
+      border-radius: 0 9px 9px 0;
+      font-size: 0.87rem;
+      color: #1e293b;
+      line-height: 1.42;
+    }
+
+    .bullet-list li.mom-bullet {
+      border-left-color: var(--mom);
+      background: #fdf2f8;
+    }
+
+    .bullet-list li.dad-bullet {
+      border-left-color: var(--dad);
+      background: #eff6ff;
+    }
+
+    /* Atelier Fécondation (23 + 23 = 46) */
+    .fert-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      background: var(--surface-alt);
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 1rem;
+    }
+
+    .bridge-box {
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 0.9rem 1.05rem;
+      margin-top: 0.85rem;
+      font-size: 0.86rem;
+      color: #0c4a6e;
+    }
+
+    /* Onglet 2 : Division cellulaire */
+    .steps-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 720px) {
+      .steps-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .step-pill {
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text);
+      padding: 0.65rem 0.75rem;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .step-pill .num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 0.15rem;
+    }
+
+    .step-pill .lbl {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .division-stage-wrap {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 1.35rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .division-stage-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-canvas {
+      background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-canvas svg {
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .btn-nav {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+
+    /* Bordure en pointillé sur les contrôles désactivés */
+    button:disabled,
+    .btn-nav:disabled,
+    .opt-btn:disabled {
+      border: 2px dashed #94a3b8 !important;
+      background: #f1f5f9 !important;
+      color: #64748b !important;
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+    }
+
+    .btn-nav.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-nav.primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    /* Vue comparative côte à côte (Onglet 2) */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 860px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      background: #f8fafc;
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0.95rem;
+    }
+
+    .compare-card.mitosis-card {
+      border-color: #a5b4fc;
+      background: #eef2ff;
+    }
+
+    .compare-card.meiosis-card {
+      border-color: #f9a8d4;
+      background: #fdf2f8;
+    }
+
+    .compare-card h3 {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 0.55rem;
+      text-align: center;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 0.75rem 0.95rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .compare-table th {
+      background: #1e1b4b;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table td:first-child {
+      font-weight: 800;
+      color: var(--text);
+      background: #f8fafc;
+      width: 26%;
+    }
+
+    /* Onglet 3 : Quiz */
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 200px;
+      height: 12px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      width: 12.5%;
+      transition: width 0.3s ease;
+    }
+
+    .score-pill {
+      background: #eef2ff;
+      color: var(--primary-dark);
+      border: 1.5px solid #c7d2fe;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background: var(--success-light) !important;
+      border: 2px solid var(--success) !important;
+      color: #064e3b !important;
+      opacity: 1 !important;
+    }
+
+    .opt-btn.correct .opt-letter {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-light) !important;
+      border: 2px solid var(--danger) !important;
+      color: #7f1d1d !important;
+      opacity: 1 !important;
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .feedback-banner {
+      display: none;
+      border-radius: 13px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    .feedback-banner.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-banner.ok {
+      background: #ecfdf5;
+      border: 1.5px solid #34d399;
+      color: #065f46;
+    }
+
+    .feedback-banner.ko {
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      color: #7f1d1d;
+    }
+
+    .feedback-title {
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.8rem 1.15rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🧬</div>
+        <div>
+          <h1>Simulateur : La Cellule, le Noyau, la Mitose et la Méiose</h1>
+          <p>Science et technologie • 3e secondaire (Québec)</p>
+          <div class="meta-author">Conception pédagogique : Michaël Lainesse • Développement assisté par IA (Gemini) • Décembre 2026</div>
+        </div>
+      </div>
+
+      <div class="legend-pills">
+        <span class="pill-badge"><span class="dot-mom"></span> Rose [M] = Mère (ovule)</span>
+        <span class="pill-badge"><span class="dot-dad"></span> Bleu [P] = Père (spermatozoïde)</span>
+        <button type="button" class="btn-download" onclick="downloadSimulator()" title="Télécharger ce simulateur pour l'utiliser hors ligne">
+          <span>⬇</span>
+          <span>Télécharger (.html)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRE D'OUTILS UNIFIÉE SOUS L'EN-TÊTE -->
+  <div class="global-toolbar">
+    <div class="global-toolbar-inner">
+      <div class="drawer-toggles">
+        <button type="button" class="btn-guide" id="btn-global-guide" onclick="toggleGlobalDrawer('guide')" aria-expanded="false" aria-controls="drawer-global-guide">
+          <span>🧭</span>
+          <span>Mode d'emploi</span>
+          <span id="arrow-global-guide">▼</span>
+        </button>
+        <button type="button" class="btn-guide" id="btn-global-memo" onclick="toggleGlobalDrawer('memo')" aria-expanded="false" aria-controls="drawer-global-memo">
+          <span>🧠</span>
+          <span>Aide-mémoire</span>
+          <span id="arrow-global-memo">▼</span>
+        </button>
+      </div>
+
+      <div class="lang-toggle-wrap">
+        <span style="font-size:0.82rem; font-weight:800; color:var(--text-muted);">Langage des explications :</span>
+        <div class="segmented" role="group" aria-label="Niveau de langage">
+          <button type="button" class="seg-btn active" id="lang-mode-analogie" onclick="setExplanationLanguage('analogie')">
+            💡 Mode analogie
+          </button>
+          <button type="button" class="seg-btn" id="lang-mode-scientifique" onclick="setExplanationLanguage('scientifique')">
+            🔬 Mode scientifique
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIROIRS ESCAMOTABLES GLOBAUX (FERMETURE MUTUELLE AUTOMATIQUE) -->
+  <div class="global-drawers-wrap">
+    <!-- Tiroir 1 : Mode d'emploi général -->
+    <div class="guide-drawer" id="drawer-global-guide">
+      <div class="guide-header">
+        <h3>🧭 Mode d'emploi général (aperçu des 3 onglets)</h3>
+      </div>
+      <div class="guide-brief-grid">
+        <div class="guide-brief-box" id="global-guide-col-1">
+          <div class="guide-col-header">
+            <h4>1. Cellule, Noyau &amp; Caryotype</h4>
+            <div class="audio-duo">
+              <button type="button" class="btn-tts" id="tts-global-guide-1" onclick="speakElement('tts-global-guide-1', 'global-guide-col-1')"><span>🔊</span><span>Écouter</span></button>
+              <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+            </div>
+          </div>
+          <p>Explore les 3 parties de la cellule, l'état de l'ADN, les 23 paires de chromosomes (46 ou 23) et la fécondation (23 + 23 = 46).</p>
+        </div>
+
+        <div class="guide-brief-box" id="global-guide-col-2">
+          <div class="guide-col-header">
+            <h4>2. Mitose vs Méiose</h4>
+            <div class="audio-duo">
+              <button type="button" class="btn-tts" id="tts-global-guide-2" onclick="speakElement('tts-global-guide-2', 'global-guide-col-2')"><span>🔊</span><span>Écouter</span></button>
+              <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+            </div>
+          </div>
+          <p>Avance étape par étape dans la mitose ou la méiose, revois l'enjambement et compare les deux divisions dans un tableau.</p>
+        </div>
+
+        <div class="guide-brief-box" id="global-guide-col-3">
+          <div class="guide-col-header">
+            <h4>3. Défis rapides</h4>
+            <div class="audio-duo">
+              <button type="button" class="btn-tts" id="tts-global-guide-3" onclick="speakElement('tts-global-guide-3', 'global-guide-col-3')"><span>🔊</span><span>Écouter</span></button>
+              <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+            </div>
+          </div>
+          <p>Réponds à une série aléatoire de 8 questions tirées d'une banque de 20 défis avec rétroaction immédiate.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tiroir 2 : Aide-mémoire (avec bouton Écouter par segment) -->
+    <div class="guide-drawer" id="drawer-global-memo">
+      <div class="guide-header">
+        <h3>🧠 Aide-mémoire — L'essentiel pour l'examen</h3>
+      </div>
+      <div class="guide-grid" id="global-memo-content">
+        <!-- Rempli dynamiquement selon le mode analogie ou scientifique -->
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- BARRE D'ONGLETS -->
+    <nav class="tabs-bar" role="tablist" aria-label="Sections du simulateur">
+      <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)" role="tab" aria-selected="true">
+        <span>🔬</span>
+        <span>1. La Cellule, le Noyau &amp; le Caryotype</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)" role="tab" aria-selected="false">
+        <span>🧫</span>
+        <span>2. Mitose vs Méiose</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchTab(3)" role="tab" aria-selected="false">
+        <span>🎯</span>
+        <span>3. Défis rapides</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : LA CELLULE, LE NOYAU ET LE CARYOTYPE                       -->
+    <!-- ===================================================================== -->
+    <section class="tab-panel active" id="panel-1" role="tabpanel">
+      <div class="tab-guide-bar">
+        <button type="button" class="btn-guide" id="btn-tab-guide-1" onclick="toggleTabGuide(1)" aria-expanded="false" aria-controls="drawer-tab-guide-1">
+          <span>🧭</span>
+          <span>Mode d'emploi — Onglet 1 : Cellule, Noyau &amp; Caryotype</span>
+          <span id="arrow-tab-guide-1">▼</span>
+        </button>
+      </div>
+      <div class="tab-guide-drawer" id="drawer-tab-guide-1">
+        <div class="guide-header">
+          <h3>🧭 Mode d'emploi détaillé — Onglet 1 : Cellule, Noyau &amp; Caryotype</h3>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col" id="tab1-guide-col-1">
+            <div class="guide-col-header">
+              <h4>1. Actions à réaliser étape par étape</h4>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-tab1-guide-1" onclick="speakElement('tts-tab1-guide-1', 'tab1-guide-col-1')"><span>🔊</span><span>Écouter</span></button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <ol>
+              <li><strong>Section 1 (Cellule &amp; Noyau) :</strong> Clique sur les 3 parties de la cellule (membrane, cytoplasme, noyau), puis bascule entre <em>Cellule au repos (Chromatine)</em> et <em>Prête à se diviser (Chromosomes)</em>.</li>
+              <li><strong>Section 2 (Caryotype) :</strong> Compare une <em>Cellule normale (46)</em> et un <em>Gamète (23)</em>, change le sexe génétique (XX / XY), clique sur la <strong>23e paire</strong> dorée et génère des gamètes aléatoires.</li>
+              <li><strong>Section 3 (Fécondation) :</strong> Choisis un spermatozoïde <strong>X</strong> ou <strong>Y</strong> et clique sur <em>« ⚡ Fusionner (Fécondation) »</em> pour observer le retour à 46 chromosomes.</li>
+            </ol>
+          </div>
+          <div class="guide-col goal-col" id="tab1-guide-col-2">
+            <div class="guide-col-header">
+              <h4>2. Ce que tu dois comprendre</h4>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-tab1-guide-2" onclick="speakElement('tts-tab1-guide-2', 'tab1-guide-col-2')"><span>🔊</span><span>Écouter</span></button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <ul>
+              <li>La <strong>chromatine</strong> et les <strong>chromosomes</strong> sont faits du même ADN, mais condensés par paires avant la division pour éviter tout emmêlement.</li>
+              <li>Une cellule normale est <strong>diploïde (46 chr. = 23 paires)</strong>, alors qu'un gamète est <strong>haploïde (23 chr.)</strong>.</li>
+              <li>L'ovule apporte toujours un <strong>X</strong>; c'est le spermatozoïde (<strong>X</strong> ou <strong>Y</strong>) qui détermine le sexe génétique lors de la fécondation (<strong>23 + 23 = 46</strong>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partie 1 : De la cellule au noyau -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>1️⃣</span> De la cellule au noyau : l'état de l'ADN</h2>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+            <div class="segmented" role="group" aria-label="État de l'ADN">
+              <button type="button" class="seg-btn active" id="dna-state-chromatin" onclick="setDnaState('chromatin')">Cellule au repos (Chromatine)</button>
+              <button type="button" class="seg-btn" id="dna-state-chromosomes" onclick="setDnaState('chromosomes')">Prête à se diviser (Chromosomes)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons des 3 parties de la cellule -->
+        <div class="cell-parts-bar" role="group" aria-label="Les 3 parties principales de la cellule">
+          <span style="font-size:0.82rem; font-weight:800; color:var(--text-muted); align-self:center; margin-right:0.25rem;">
+            Clique sur une partie de la cellule :
+          </span>
+          <button type="button" class="part-chip" id="part-btn-membrane" onclick="selectCellPart('membrane')">
+            1. Membrane cellulaire
+          </button>
+          <button type="button" class="part-chip" id="part-btn-cytoplasm" onclick="selectCellPart('cytoplasm')">
+            2. Cytoplasme
+          </button>
+          <button type="button" class="part-chip active" id="part-btn-nucleus" onclick="selectCellPart('nucleus')">
+            3. Noyau (contient l'ADN)
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="svg-box" id="dna-svg-container">
+              <!-- SVG généré dynamiquement -->
+            </div>
+            <div class="cell-part-card" id="cell-part-info">
+              <!-- Rôle de la partie de cellule sélectionnée -->
+            </div>
+          </div>
+
+          <div id="dna-explanation-box">
+            <!-- Explication de l'état de l'ADN générée dynamiquement -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Partie 2 : Explorateur du caryotype -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>2️⃣</span> Explorateur du caryotype (Les 23 paires de chromosomes)</h2>
+          <span class="highlight-chip" id="karyo-summary-chip">Cellule normale (Diploïde — 46 chromosomes / 23 paires)</span>
+        </div>
+
+        <div class="karyo-toolbar">
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+            <span style="font-size:0.85rem; font-weight:800; color:var(--text-muted);">Type de cellule :</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="ploidy-diploid" onclick="setKaryoPloidy('diploid')">
+                Cellule normale (Diploïde — 46 chr. / 23 paires)
+              </button>
+              <button type="button" class="seg-btn" id="ploidy-haploid" onclick="setKaryoPloidy('haploid')">
+                Gamète : ovule ou spermatozoïde (Haploïde — 23 chr.)
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+            <span style="font-size:0.85rem; font-weight:800; color:var(--text-muted);" id="sex-label">Sexe génétique :</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active-mom" id="sex-xx" onclick="setKaryoSex('XX')">♀ Femme (XX)</button>
+              <button type="button" class="seg-btn" id="sex-xy" onclick="setKaryoSex('XY')">♂ Homme (XY)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre spéciale Gamète aléatoire -->
+        <div class="gamete-bar" id="gamete-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
+            <button type="button" class="btn-action emerald" onclick="randomizeGamete()">
+              <span>🎲</span>
+              <span>Générer un nouveau gamète aléatoire</span>
+            </button>
+
+            <div id="sperm-direct-btns" style="display:none; flex-wrap:wrap; gap:0.4rem;">
+              <button type="button" class="seg-btn" id="btn-sperm-x" onclick="forceSpermSex('X')" style="border:1px solid #cbd5e1;">
+                Voir Spermatozoïde X (50 %)
+              </button>
+              <button type="button" class="seg-btn" id="btn-sperm-y" onclick="forceSpermSex('Y')" style="border:1px solid #cbd5e1;">
+                Voir Spermatozoïde Y (50 %)
+              </button>
+            </div>
+          </div>
+
+          <div class="tally-box" id="gamete-tally">
+            <!-- Compteur mère vs père -->
+          </div>
+        </div>
+
+        <div class="karyo-layout">
+          <div>
+            <div class="karyo-grid" id="karyo-grid" aria-label="Grille des 23 paires de chromosomes">
+              <!-- 23 paires générées en JS -->
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.55rem;">
+              💡 Clique sur n'importe quelle paire (surtout la <strong>23e paire sexuelle</strong> encadrée en doré) pour afficher son explication détaillée à droite.
+            </p>
+          </div>
+
+          <aside class="inspector-card" id="karyo-inspector">
+            <!-- Détails de la paire sélectionnée -->
+          </aside>
+        </div>
+      </div>
+
+      <!-- Partie 3 : Atelier Fécondation (23 + 23 = 46) — Pont vers la Biotechnologie -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>3️⃣</span> Fécondation : Assembler deux gamètes (23 + 23 = 46)</h2>
+          <span class="highlight-chip" id="fert-status-chip">Prêt à fusionner un ovule (23) et un spermatozoïde (23)</span>
+        </div>
+
+        <div class="fert-controls">
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+            <span style="font-size:0.84rem; font-weight:800; color:var(--mom);">♀ Ovule (23 chr. — toujours X) :</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active-mom" id="fert-ovum-mom" onclick="setFertOvumOrigin(true)">X (rose [M])</button>
+              <button type="button" class="seg-btn" id="fert-ovum-dad" onclick="setFertOvumOrigin(false)">X (bleu [P])</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+            <span style="font-size:0.84rem; font-weight:800; color:var(--dad);">♂ Spermatozoïde (23 chr.) :</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active-mom" id="fert-sperm-x" onclick="setFertSpermChrom('X')">Spermatozoïde X (50 %)</button>
+              <button type="button" class="seg-btn" id="fert-sperm-y" onclick="setFertSpermChrom('Y')">Spermatozoïde Y (50 %)</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+            <button type="button" class="btn-action emerald" id="btn-fert-fuse" onclick="triggerFertilization()">
+              <span>⚡</span>
+              <span>Fusionner (Fécondation)</span>
+            </button>
+            <button type="button" class="btn-nav" id="btn-fert-reset" onclick="resetFertilization()" style="display:none;">
+              ↺ Séparer
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="svg-box" id="fert-svg-box">
+            <!-- SVG Fécondation généré dynamiquement -->
+          </div>
+
+          <div id="fert-explanation-box">
+            <!-- Explication et pont vers la biotechnologie -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : MITOSE VS MÉIOSE                                           -->
+    <!-- ===================================================================== -->
+    <section class="tab-panel" id="panel-2" role="tabpanel">
+      <div class="tab-guide-bar">
+        <button type="button" class="btn-guide" id="btn-tab-guide-2" onclick="toggleTabGuide(2)" aria-expanded="false" aria-controls="drawer-tab-guide-2">
+          <span>🧭</span>
+          <span>Mode d'emploi — Onglet 2 : Mitose vs Méiose</span>
+          <span id="arrow-tab-guide-2">▼</span>
+        </button>
+      </div>
+      <div class="tab-guide-drawer" id="drawer-tab-guide-2">
+        <div class="guide-header">
+          <h3>🧭 Mode d'emploi détaillé — Onglet 2 : Mitose vs Méiose</h3>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col" id="tab2-guide-col-1">
+            <div class="guide-col-header">
+              <h4>1. Actions à réaliser étape par étape</h4>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-tab2-guide-1" onclick="speakElement('tts-tab2-guide-1', 'tab2-guide-col-1')"><span>🔊</span><span>Écouter</span></button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <ol>
+              <li><strong>Observer la Mitose :</strong> Avance de l'étape 1 à 4 pour voir le dédoublement en X puis la séparation en 2 cellules filles identiques à 46 chromosomes.</li>
+              <li><strong>Explorer la Méiose :</strong> Sélectionne <em>Méiose</em>, observe l'animation de l'<strong>enjambement</strong> à l'étape 2, puis compare <em>Essentiel (Examen)</em> et <em>Détail complet (2 divisions)</em>.</li>
+              <li><strong>Comparer côte à côte :</strong> Clique sur <em>« ⚖️ Comparer Mitose et Méiose »</em> pour afficher le bilan visuel et le tableau synthèse des 4 différences.</li>
+            </ol>
+          </div>
+          <div class="guide-col goal-col" id="tab2-guide-col-2">
+            <div class="guide-col-header">
+              <h4>2. Ce que tu dois comprendre</h4>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-tab2-guide-2" onclick="speakElement('tts-tab2-guide-2', 'tab2-guide-col-2')"><span>🔊</span><span>Écouter</span></button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <ul>
+              <li><strong>Mitose (46 → 46) :</strong> Produit 2 cellules identiques sans enjambement pour la <strong>croissance</strong> et la <strong>réparation</strong> des tissus.</li>
+              <li><strong>Méiose (46 → 23) :</strong> Réalise un <strong>enjambement</strong> (chromosomes bicolores [M]/[P]) et produit des gamètes haploïdes tous différents.</li>
+              <li>En détail biologique, il n'y a <strong>aucun dédoublement d'ADN</strong> avant la 2<sup>e</sup> division de la méiose, ce qui explique le passage de 46 à 23 chromosomes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>🧫</span> Division cellulaire : Mitose vs Méiose</h2>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="div-mode-mitosis" onclick="setDivisionMode('mitosis')">
+                Mitose (Croissance et réparation)
+              </button>
+              <button type="button" class="seg-btn" id="div-mode-meiosis" onclick="setDivisionMode('meiosis')">
+                Méiose (Production de gamètes)
+              </button>
+              <button type="button" class="seg-btn" id="div-mode-compare" onclick="setDivisionMode('compare')">
+                ⚖️ Comparer Mitose et Méiose
+              </button>
+            </div>
+
+            <div class="segmented" id="meiosis-variant-wrap" style="display:none;">
+              <button type="button" class="seg-btn active" id="meiosis-notes" onclick="setMeiosisVariant('notes')">
+                Méiose — Essentiel (Examen)
+              </button>
+              <button type="button" class="seg-btn" id="meiosis-reality" onclick="setMeiosisVariant('reality')">
+                Méiose — Détail complet (2 divisions)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--border-soft); border-radius:12px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.86rem; color:var(--text-muted);">
+          <strong>Repère visuel :</strong> Une cellule humaine normale contient <strong>46 chromosomes (23 paires)</strong>. Le simulateur affiche <strong>2 paires représentatives</strong> avec double repère couleur et lettre (<span style="color:var(--mom); font-weight:800;">Rose [M] = Mère</span>, <span style="color:var(--dad); font-weight:800;">Bleu [P] = Père</span>).
+        </div>
+
+        <!-- Espace pas-à-pas (Mitose ou Méiose) -->
+        <div id="division-step-workspace">
+          <div class="steps-nav" id="steps-nav">
+            <!-- Étapes remplies dynamiquement -->
+          </div>
+
+          <div class="division-stage-wrap">
+            <div class="stage-canvas">
+              <svg id="division-svg" viewBox="0 0 720 400" role="img" aria-label="Animation de la division cellulaire"></svg>
+            </div>
+
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div class="info-callout" id="division-info">
+                <!-- Explication de l'étape -->
+              </div>
+
+              <!-- Point clé 2e division sans dédoublement (Réalité biologique étape 4) -->
+              <div id="meiosis-keypoint-box" style="display:none; background:#fffbeb; border:2px solid #f59e0b; border-radius:13px; padding:1rem;">
+                <div style="font-size:0.92rem; font-weight:900; color:#b45309; margin-bottom:0.35rem;">
+                  ⚠️ POINT CLÉ — Passage de 46 à 23 chromosomes :
+                </div>
+                <p style="font-size:0.86rem; color:#78350f; margin:0; line-height:1.45;">
+                  Contrairement à la 1<sup>re</sup> division, il n'y a <strong>AUCUN dédoublement de l'ADN</strong> avant cette 2<sup>e</sup> division! Les chromosomes doubles (en X) se séparent directement en chromosomes simples : c'est exactement ce qui explique pourquoi on passe de <strong>46 à 23 chromosomes</strong>!
+                </p>
+              </div>
+
+              <!-- Encadré explicatif pour l'enjambement à l'étape 2 de la méiose -->
+              <div id="crossing-replay-box" style="display:none; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:13px; padding:0.95rem;">
+                <p style="font-size:0.86rem; color:#831843; font-weight:700; margin:0;">
+                  👀 Observe l'animation dans la cellule : les chromosomes homologues <span style="color:#ec4899;">rose [M]</span> et <span style="color:#2563eb;">bleu [P]</span> se rapprochent, se croisent l'un par-dessus l'autre et échangent un bout d'extrémité!
+                </p>
+                <button type="button" class="btn-action pink" style="margin-top:0.65rem;" onclick="startCrossingAnimation()">
+                  <span>▶</span>
+                  <span>Revoir l'enjambement</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-controls">
+            <button type="button" class="btn-nav" id="btn-step-prev" onclick="changeStep(-1)">◀ Étape précédente</button>
+            <button type="button" class="btn-nav primary" id="btn-step-next" onclick="changeStep(1)">Étape suivante ▶</button>
+          </div>
+        </div>
+
+        <!-- Espace Comparaison côte à côte -->
+        <div id="division-compare-workspace" style="display:none;">
+          <!-- Généré dynamiquement par renderCompareView() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 3 : DÉFIS RAPIDES (AUTO-ÉVALUATION)                            -->
+    <!-- ===================================================================== -->
+    <section class="tab-panel" id="panel-3" role="tabpanel">
+      <div class="tab-guide-bar">
+        <button type="button" class="btn-guide" id="btn-tab-guide-3" onclick="toggleTabGuide(3)" aria-expanded="false" aria-controls="drawer-tab-guide-3">
+          <span>🧭</span>
+          <span>Mode d'emploi — Onglet 3 : Défis rapides</span>
+          <span id="arrow-tab-guide-3">▼</span>
+        </button>
+      </div>
+      <div class="tab-guide-drawer" id="drawer-tab-guide-3">
+        <div class="guide-header">
+          <h3>🧭 Mode d'emploi détaillé — Onglet 3 : Défis rapides</h3>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col" id="tab3-guide-col-1">
+            <div class="guide-col-header">
+              <h4>1. Actions à réaliser étape par étape</h4>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-tab3-guide-1" onclick="speakElement('tts-tab3-guide-1', 'tab3-guide-col-1')"><span>🔊</span><span>Écouter</span></button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <ol>
+              <li><strong>Lire ou écouter la question :</strong> Lis attentivement la mise en situation (ou clique sur <em>« 🔊 Écouter la question »</em>) et choisis l'une des 4 réponses (A, B, C ou D).</li>
+              <li><strong>Analyser la rétroaction :</strong> Vérifie l'explication affichée après ton choix (adaptée automatiquement au mode analogie ou scientifique).</li>
+              <li><strong>Recommencer une série :</strong> À la fin des 8 questions, clique sur <em>« ↺ Recommencer les 8 défis »</em> pour obtenir un nouveau tirage aléatoire parmi 20 questions.</li>
+            </ol>
+          </div>
+          <div class="guide-col goal-col" id="tab3-guide-col-2">
+            <div class="guide-col-header">
+              <h4>2. Ce que tu dois comprendre</h4>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-tab3-guide-2" onclick="speakElement('tts-tab3-guide-2', 'tab3-guide-col-2')"><span>🔊</span><span>Écouter</span></button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <ul>
+              <li>Ce quiz vérifie si tu maîtrises les 3 parties de la cellule, le rôle de la chromatine et des chromosomes, la lecture d'un caryotype (46 vs 23, XX vs XY), ainsi que la différence entre mitose et méiose.</li>
+              <li>Utilise les rétroactions pour corriger tes erreurs avant l'évaluation en classe.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span>🎯</span> Défis rapides : Vérifie ta compréhension</h2>
+          <span class="score-pill" id="quiz-score-pill">Score : 0 / 8</span>
+        </div>
+
+        <div class="quiz-top">
+          <span style="font-size:0.86rem; font-weight:800; color:var(--text-muted);" id="quiz-counter">Question 1 sur 8 (tirage aléatoire sur 20)</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="quiz-progress"></div>
+          </div>
+        </div>
+
+        <div id="quiz-active-area">
+          <div class="question-box">
+            <div class="callout-top" style="margin-bottom:0.55rem;">
+              <span class="q-tag" id="q-category">Noyau et ADN</span>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-quiz-q-btn" onclick="speakQuizQuestion()" title="Écouter la question et les choix de réponses">
+                  <span>🔊</span><span>Écouter la question</span>
+                </button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <p class="q-text" id="q-text">Chargement de la question...</p>
+          </div>
+
+          <div class="options-list" id="q-options">
+            <!-- Options A, B, C, D -->
+          </div>
+
+          <div class="feedback-banner" id="q-feedback">
+            <div class="callout-top">
+              <div class="feedback-title" id="q-feedback-title"></div>
+              <div class="audio-duo">
+                <button type="button" class="btn-tts" id="tts-quiz-fb-btn" onclick="speakElement('tts-quiz-fb-btn', 'q-feedback')" title="Écouter l'explication">
+                  <span>🔊</span><span>Écouter</span>
+                </button>
+                <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+              </div>
+            </div>
+            <div id="q-feedback-text"></div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:0.65rem;">
+            <button type="button" class="btn-nav primary" id="btn-next-q" onclick="nextQuestion()" style="display:none;">
+              Question suivante ▶
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-summary-area" style="display:none; text-align:center; padding:1.5rem 1rem;">
+          <div style="font-size:3rem; margin-bottom:0.5rem;" id="final-emoji">🏆</div>
+          <h3 style="font-size:1.45rem; font-weight:900; margin-bottom:0.4rem;" id="final-title">Défi terminé!</h3>
+          <p style="font-size:1.05rem; color:var(--text-muted); margin-bottom:1.25rem;" id="final-msg"></p>
+          <button type="button" class="btn-action" onclick="restartQuiz()" style="margin:0 auto;">
+            <span>↺</span>
+            <span>Recommencer les 8 défis</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Fichier téléchargé!</div>
+
+  <script>
+    // =========================================================================
+    // ÉTAT GLOBAL DU SIMULATEUR (CELLULE, NOYAU, MITOSE ET MÉIOSE)
+    // =========================================================================
+    const state = {
+      activeTab: 1,
+      explanationLang: 'analogie', // 'analogie' | 'scientifique'
+      // Onglet 1 - Cellule et ADN
+      selectedCellPart: 'nucleus', // 'membrane' | 'cytoplasm' | 'nucleus'
+      dnaState: 'chromatin',       // 'chromatin' | 'chromosomes'
+      // Onglet 1 - Caryotype
+      karyoPloidy: 'diploid',      // 'diploid' | 'haploid'
+      karyoSex: 'XX',              // 'XX' | 'XY'
+      selectedPair: 23,            // 1..23
+      gameteAutosomes: [],         // tableau de 22 booléens (true = mère rose, false = père bleu)
+      gamete23IsMom: true,         // pour Ovule XX : true = X rose, false = X bleu
+      spermSexChrom: 'X',          // pour Spermatozoïde XY : 'X' (rose) ou 'Y' (bleu)
+      // Onglet 1 - Fécondation (23 + 23 = 46)
+      fertOvumIsMom: true,
+      fertSpermChrom: 'X',
+      fertFused: false,
+      // Onglet 2 - Division
+      divisionMode: 'mitosis',     // 'mitosis' | 'meiosis' | 'compare'
+      meiosisVariant: 'notes',     // 'notes' | 'reality'
+      currentStep: 1,              // 1..4 ou 1..5
+      animTimers: [],
+      // Accessibilité vocale
+      speakingId: null,
+      // Onglet 3 - Quiz
+      activeQuestions: [],
+      qIndex: 0,
+      score: 0,
+      answered: false
+    };
+
+    const MOM_COLOR = '#ec4899';
+    const DAD_COLOR = '#2563eb';
+
+    // =========================================================================
+    // CONTENUS AIDE-MÉMOIRE (ANALOGIE VS SCIENTIFIQUE)
+    // =========================================================================
+    const MEMO_DATA = {
+      analogie: [
+        {
+          title: 'Chromatine vs Chromosomes (Même ingrédient : l\'ADN)',
+          items: [
+            '<strong>Chromatine (au repos) :</strong> Comme des spaghettis tout emmêlés dans le noyau — facile à lire au quotidien, mais impossible à partager sans tout mélanger.',
+            '<strong>Chromosomes (avant la division) :</strong> « Ce qui se ressemble s\'assemble! » La cellule compacte et classe l\'ADN par paires identiques (fusillis avec fusillis, macaronis avec macaronis).'
+          ]
+        },
+        {
+          title: '46 vs 23 chromosomes & Sexe XX / XY',
+          items: [
+            '<strong>Cellule normale (46) :</strong> 23 paires de livres de recettes (1 tome rose [M] de la mère + 1 tome bleu [P] du père).',
+            '<strong>Gamète (23) &amp; Fécondation :</strong> Chaque parent donne 1 seul tome par paire (23 + 23 = 46). L\'ovule apporte toujours un <strong>X</strong>; le spermatozoïde décide avec <strong>X (fille)</strong> ou <strong>Y (garçon)</strong>.'
+          ]
+        },
+        {
+          title: 'Mitose vs Méiose',
+          items: [
+            '<strong>Mitose (46 → 46) :</strong> Photocopie conforme! Produit 2 cellules identiques pour grandir ou réparer une blessure.',
+            '<strong>Méiose (46 → 23) :</strong> Mélange des cartes (enjambement) et partage en deux pour fabriquer des gamètes tous différents.'
+          ]
+        }
+      ],
+      scientifique: [
+        {
+          title: 'Organisation de l\'ADN dans le noyau',
+          items: [
+            '<strong>Chromatine :</strong> ADN décondensé sous forme de fins filaments lorsque la cellule est au repos (entre deux divisions), permettant l\'expression des gènes.',
+            '<strong>Chromosomes :</strong> ADN fortement condensé lors de la division cellulaire, regroupé en 23 paires homologues (22 paires d\'autosomes + 1 paire de chromosomes sexuels).'
+          ]
+        },
+        {
+          title: 'Ploïdie (2n = 46 vs n = 23) et Fécondation',
+          items: [
+            '<strong>Diploïdie (2n = 46) :</strong> Cellules somatiques possédant deux exemplaires de chaque chromosome (XX chez la femme, XY chez l\'homme).',
+            '<strong>Haploïdie (n = 23) :</strong> Gamètes ne portant qu\'un chromosome par paire; la fécondation rétablit le zygote diploïde (23 + 23 = 46).'
+          ]
+        },
+        {
+          title: 'Mitose vs Méiose',
+          items: [
+            '<strong>Mitose :</strong> Une réplication suivie d\'une division donnant 2 cellules filles diploïdes (2n = 46) génétiquement identiques (croissance et régénération).',
+            '<strong>Méiose :</strong> Une réplication suivie de deux divisions (avec enjambement et ségrégation aléatoire) produisant des gamètes haploïdes (n = 23) génétiquement uniques.'
+          ]
+        }
+      ]
+    };
+
+    function renderGlobalMemo() {
+      const container = document.getElementById('global-memo-content');
+      if (!container) return;
+      const cols = MEMO_DATA[state.explanationLang];
+      container.innerHTML = cols.map((col, idx) => `
+        <div class="guide-col ${idx === 1 ? 'goal-col' : ''}" id="global-memo-col-${idx}">
+          <div class="guide-col-header">
+            <h4>${col.title}</h4>
+            <div class="audio-duo">
+              <button type="button" class="btn-tts" id="tts-global-memo-${idx}" onclick="speakElement('tts-global-memo-${idx}', 'global-memo-col-${idx}')"><span>🔊</span><span>Écouter</span></button>
+              <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+            </div>
+          </div>
+          <ul>
+            ${col.items.map(li => `<li>${li}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function setExplanationLanguage(lang) {
+      stopSpeech();
+      state.explanationLang = lang;
+      document.getElementById('lang-mode-analogie').className = lang === 'analogie' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('lang-mode-scientifique').className = lang === 'scientifique' ? 'seg-btn active-indigo' : 'seg-btn';
+      renderGlobalMemo();
+      renderDnaSection();
+      renderKaryotypeSection();
+      renderFertilizationSection();
+      if (state.divisionMode === 'compare') {
+        renderCompareView();
+      } else {
+        renderDivisionTab();
+      }
+      if (state.answered) {
+        renderQuizFeedbackOnly();
+      }
+    }
+
+    // =========================================================================
+    // LECTURE VOCALE HORS LIGNE (ACCESSIBILITÉ fr-CA)
+    // =========================================================================
+    function resetAllSpeakButtons() {
+      document.querySelectorAll('.btn-tts').forEach(btn => {
+        btn.classList.remove('speaking');
+        if (btn.id === 'tts-quiz-q-btn') {
+          btn.innerHTML = '<span>🔊</span><span>Écouter la question</span>';
+        } else if (btn.id === 'tts-compare-btn') {
+          btn.innerHTML = '<span>🔊</span><span>Écouter le tableau</span>';
+        } else {
+          btn.innerHTML = '<span>🔊</span><span>Écouter</span>';
+        }
+      });
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {
+        // Ignorer si non supporté
+      }
+      state.speakingId = null;
+      resetAllSpeakButtons();
+    }
+
+    function pickFrenchCanadaVoice(utter) {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const frCa = voices.find(v => v.lang && v.lang.toLowerCase().includes('fr-ca'));
+      const frAny = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+      if (frCa) utter.voice = frCa;
+      else if (frAny) utter.voice = frAny;
+    }
+
+    function formatTextForSpeech(raw) {
+      return raw
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, ' ')
+        .replace(/\[M\]/g, ' de la mère ')
+        .replace(/\[P\]/g, ' du père ')
+        .replace(/♀/g, ' femme ')
+        .replace(/♂/g, ' homme ')
+        .replace(/→/g, ' donne ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function speakElement(btnId, containerId) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const btn = document.getElementById(btnId);
+        const container = document.getElementById(containerId);
+        if (!btn || !container) return;
+
+        if (state.speakingId === btnId && window.speechSynthesis.speaking) {
+          stopSpeech();
+          return;
+        }
+
+        stopSpeech();
+        const clone = container.cloneNode(true);
+        clone.querySelectorAll('.audio-duo, .btn-tts, .btn-tts-stop, button').forEach(el => el.remove());
+        const text = formatTextForSpeech(clone.textContent || '');
+        if (!text) return;
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'fr-CA';
+        utter.rate = 0.96;
+        pickFrenchCanadaVoice(utter);
+        utter.onend = () => {
+          state.speakingId = null;
+          resetAllSpeakButtons();
+        };
+        utter.onerror = () => {
+          state.speakingId = null;
+          resetAllSpeakButtons();
+        };
+
+        state.speakingId = btnId;
+        btn.classList.add('speaking');
+        btn.innerHTML = '<span>🔊</span><span>Lecture...</span>';
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.error('Erreur lecture vocale :', err);
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    // =========================================================================
+    // NAVIGATION PAR ONGLETS, TIROIRS ESCAMOTABLES & TÉLÉCHARGEMENT
+    // =========================================================================
+    function switchTab(tabNum) {
+      stopSpeech();
+      state.activeTab = tabNum;
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById('tab-btn-' + n);
+        const panel = document.getElementById('panel-' + n);
+        const isActive = n === tabNum;
+        if (btn) {
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        if (panel) {
+          panel.classList.toggle('active', isActive);
+        }
+      });
+
+      if (tabNum === 2) {
+        renderDivisionTab();
+      }
+    }
+
+    function toggleGlobalDrawer(which) {
+      stopSpeech();
+      const guideDrawer = document.getElementById('drawer-global-guide');
+      const memoDrawer = document.getElementById('drawer-global-memo');
+      const guideBtn = document.getElementById('btn-global-guide');
+      const memoBtn = document.getElementById('btn-global-memo');
+      const guideArrow = document.getElementById('arrow-global-guide');
+      const memoArrow = document.getElementById('arrow-global-memo');
+
+      if (which === 'guide') {
+        const willOpen = !guideDrawer.classList.contains('open');
+        guideDrawer.classList.toggle('open', willOpen);
+        guideBtn.classList.toggle('open', willOpen);
+        guideBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        guideArrow.textContent = willOpen ? '▲' : '▼';
+
+        // Fermeture mutuelle automatique de l'autre tiroir
+        memoDrawer.classList.remove('open');
+        memoBtn.classList.remove('open');
+        memoBtn.setAttribute('aria-expanded', 'false');
+        memoArrow.textContent = '▼';
+      } else if (which === 'memo') {
+        const willOpen = !memoDrawer.classList.contains('open');
+        memoDrawer.classList.toggle('open', willOpen);
+        memoBtn.classList.toggle('open', willOpen);
+        memoBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        memoArrow.textContent = willOpen ? '▲' : '▼';
+
+        // Fermeture mutuelle automatique de l'autre tiroir
+        guideDrawer.classList.remove('open');
+        guideBtn.classList.remove('open');
+        guideBtn.setAttribute('aria-expanded', 'false');
+        guideArrow.textContent = '▼';
+      }
+    }
+
+    function toggleTabGuide(tabNum) {
+      stopSpeech();
+      const drawer = document.getElementById('drawer-tab-guide-' + tabNum);
+      const btn = document.getElementById('btn-tab-guide-' + tabNum);
+      const arrow = document.getElementById('arrow-tab-guide-' + tabNum);
+      if (!drawer || !btn || !arrow) return;
+      const willOpen = !drawer.classList.contains('open');
+      drawer.classList.toggle('open', willOpen);
+      btn.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      arrow.textContent = willOpen ? '▲' : '▼';
+    }
+
+    function downloadSimulator() {
+      try {
+        stopSpeech();
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'simulateur_noyau_mitose_meiose_hors_ligne.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        const toast = document.getElementById('toast');
+        if (toast) {
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+      } catch (err) {
+        console.error('Erreur lors du téléchargement :', err);
+      }
+    }
+
+    // =========================================================================
+    // ONGLET 1A : DE LA CELLULE AU NOYAU (3 PARTIES + ZOOM ADN)
+    // =========================================================================
+    const CELL_PARTS_DATA = {
+      membrane: {
+        title: '1. Membrane cellulaire (cytoplasmique)',
+        analogie: 'Comme la porte d\'entrée filtrée d\'une maison : elle entoure toute la cellule et décide ce qui a le droit d\'entrer (oxygène O₂, eau, nutriments) et ce qui doit sortir (déchets, CO₂).',
+        scientifique: 'Enveloppe souple et sélective qui délimite la cellule animale et contrôle les échanges avec le milieu extracellulaire (entrée d\'O₂, d\'eau et de nutriments; sortie de CO₂ et de déchets).'
+      },
+      cytoplasm: {
+        title: '2. Cytoplasme',
+        analogie: 'Comme l\'eau d\'une piscine dans laquelle flottent les équipements : ce liquide gélatineux remplit l\'espace entre la membrane et le noyau et permet aux substances de circuler partout.',
+        scientifique: 'Liquide semi-gélatineux (cytosol) compris entre la membrane cellulaire et le noyau. Il maintient les organites en place et assure la circulation intracellulaire des substances.'
+      },
+      nucleus: {
+        title: '3. Noyau (centre de contrôle)',
+        analogie: 'Comme le bureau du directeur contenant la bibliothèque de toutes nos recettes : il dirige toute la cellule et protège l\'ADN illustré dans le zoom à droite.',
+        scientifique: 'Organite central délimité par une enveloppe nucléaire qui dirige l\'ensemble des activités cellulaires et abrite l\'ADN (le génome), illustré dans le zoom à droite.'
+      }
+    };
+
+    function selectCellPart(part) {
+      stopSpeech();
+      state.selectedCellPart = part;
+      renderDnaSection();
+    }
+
+    function setDnaState(st) {
+      stopSpeech();
+      state.dnaState = st;
+      document.getElementById('dna-state-chromatin').className =
+        st === 'chromatin' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('dna-state-chromosomes').className =
+        st === 'chromosomes' ? 'seg-btn active' : 'seg-btn';
+      renderDnaSection();
+    }
+
+    function renderDnaSection() {
+      const svgBox = document.getElementById('dna-svg-container');
+      const expBox = document.getElementById('dna-explanation-box');
+      const partCard = document.getElementById('cell-part-info');
+      const isSci = state.explanationLang === 'scientifique';
+      const isChromatin = state.dnaState === 'chromatin';
+      const part = state.selectedCellPart;
+
+      ['membrane', 'cytoplasm', 'nucleus'].forEach(p => {
+        const b = document.getElementById('part-btn-' + p);
+        if (b) b.className = p === part ? 'part-chip active' : 'part-chip';
+      });
+
+      const partObj = CELL_PARTS_DATA[part];
+      partCard.innerHTML = `
+        <div class="callout-top">
+          <h4>${partObj.title}</h4>
+          <div class="audio-duo">
+            <button type="button" class="btn-tts" id="tts-part-btn" onclick="speakElement('tts-part-btn', 'cell-part-info')" title="Écouter cette explication">
+              <span>🔊</span><span>Écouter</span>
+            </button>
+            <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+          </div>
+        </div>
+        <p>${partObj[state.explanationLang]}</p>
+      `;
+
+      let zoomInterior = '';
+      let zoomTopLabel = '';
+      let zoomBottomLabel = '';
+
+      if (isSci && isChromatin) {
+        zoomTopLabel = 'Zoom noyau : Chromatine (ADN déroulé)';
+        zoomBottomLabel = '46 longs filaments fins roses [M] et bleus [P] emmêlés';
+        zoomInterior = `
+          <g fill="none" stroke-width="2.2" stroke-linecap="round" opacity="0.9">
+            <path d="M365,125 C395,75 475,90 495,130 C515,170 450,215 390,192 C345,175 375,105 440,115 C505,125 485,198 420,208 C365,216 355,142 425,148" stroke="${MOM_COLOR}" />
+            <path d="M485,112 C440,80 370,110 365,160 C360,210 440,232 485,188 C525,150 465,95 410,128 C360,158 398,220 458,205 C508,190 490,125 430,158" stroke="${DAD_COLOR}" />
+            <path d="M380,102 C435,68 508,112 498,168 C488,222 395,222 365,172 C340,128 415,82 470,120 C518,155 470,222 405,196 C355,175 388,120 452,140" stroke="${MOM_COLOR}" />
+            <path d="M402,190 C360,158 388,92 448,98 C508,104 508,182 452,212 C398,242 350,180 382,130 C415,85 492,115 480,170" stroke="${DAD_COLOR}" />
+          </g>
+        `;
+      } else if (isSci && !isChromatin) {
+        zoomTopLabel = 'Zoom noyau : Chromosomes condensés';
+        zoomBottomLabel = '23 paires rangées (1 rose [M] mère + 1 bleu [P] père)';
+        zoomInterior = `
+          <g transform="translate(390, 118)">
+            <g transform="translate(-14, 0)">
+              <rect x="-4" y="-26" width="6" height="52" rx="3" fill="${MOM_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-26" width="6" height="52" rx="3" fill="${MOM_COLOR}" transform="rotate(14)" />
+            </g>
+            <g transform="translate(14, 0)">
+              <rect x="-4" y="-26" width="6" height="52" rx="3" fill="${DAD_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-26" width="6" height="52" rx="3" fill="${DAD_COLOR}" transform="rotate(14)" />
+            </g>
+            <text x="0" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">Paire 1</text>
+          </g>
+          <g transform="translate(480, 122)">
+            <g transform="translate(-13, 0)">
+              <rect x="-3.5" y="-21" width="5.5" height="42" rx="3" fill="${MOM_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-21" width="5.5" height="42" rx="3" fill="${MOM_COLOR}" transform="rotate(14)" />
+            </g>
+            <g transform="translate(13, 0)">
+              <rect x="-3.5" y="-21" width="5.5" height="42" rx="3" fill="${DAD_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-21" width="5.5" height="42" rx="3" fill="${DAD_COLOR}" transform="rotate(14)" />
+            </g>
+            <text x="0" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">Paire 2</text>
+          </g>
+          <g transform="translate(395, 198)">
+            <g transform="translate(-12, 0)">
+              <rect x="-3" y="-16" width="5" height="32" rx="2.5" fill="${MOM_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-16" width="5" height="32" rx="2.5" fill="${MOM_COLOR}" transform="rotate(14)" />
+            </g>
+            <g transform="translate(12, 0)">
+              <rect x="-3" y="-16" width="5" height="32" rx="2.5" fill="${DAD_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-16" width="5" height="32" rx="2.5" fill="${DAD_COLOR}" transform="rotate(14)" />
+            </g>
+            <text x="0" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">... Paire 22</text>
+          </g>
+          <g transform="translate(476, 198)">
+            <g transform="translate(-12, 0)">
+              <rect x="-3" y="-17" width="5" height="34" rx="2.5" fill="${MOM_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-17" width="5" height="34" rx="2.5" fill="${MOM_COLOR}" transform="rotate(14)" />
+            </g>
+            <g transform="translate(12, 0)">
+              <rect x="-3" y="-17" width="5" height="34" rx="2.5" fill="${DAD_COLOR}" transform="rotate(-14)" />
+              <rect x="-2" y="-17" width="5" height="34" rx="2.5" fill="${DAD_COLOR}" transform="rotate(14)" />
+            </g>
+            <text x="0" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">Paire 23</text>
+          </g>
+        `;
+      } else if (!isSci && isChromatin) {
+        zoomTopLabel = '🍝 Analogie dans le noyau : Spaghetti';
+        zoomBottomLabel = 'Fils de spaghetti entremêlés directement dans le noyau';
+        zoomInterior = `
+          <g fill="none" stroke="#eab308" stroke-width="5" stroke-linecap="round">
+            <path d="M362,130 C385,78 465,82 495,125 C520,162 465,215 405,195 C355,178 380,105 445,115 C508,125 492,195 430,210 C372,222 355,152 425,158" />
+            <path d="M482,110 C435,78 368,112 365,162 C362,212 442,230 488,185 C522,152 460,92 405,128 C358,158 402,218 462,202" />
+            <path d="M385,98 C442,72 510,118 492,172 C475,222 390,218 370,168" />
+          </g>
+          <g fill="none" stroke="#ca8a04" stroke-width="2" stroke-linecap="round" opacity="0.8">
+            <path d="M375,140 C405,95 475,105 490,155" />
+            <path d="M395,185 C435,135 485,145 475,195" />
+          </g>
+        `;
+      } else {
+        zoomTopLabel = '🍝 Analogie : « Ce qui se ressemble s\'assemble »';
+        zoomBottomLabel = 'Pâtes classées par paires identiques dans le noyau';
+        zoomInterior = `
+          <g transform="translate(392, 112)">
+            <path d="M-10,-22 Q-3,-16 -10,-10 Q-17,-4 -10,2 Q-3,8 -10,14 Q-17,20 -10,24" fill="none" stroke="${MOM_COLOR}" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M10,-22 Q17,-16 10,-10 Q3,-4 10,2 Q17,8 10,14 Q3,20 10,24" fill="none" stroke="${DAD_COLOR}" stroke-width="5.5" stroke-linecap="round" />
+            <text x="0" y="36" text-anchor="middle" font-size="9" font-weight="800" fill="#78350f">Fusillis</text>
+          </g>
+          <g transform="translate(478, 112)">
+            <path d="M-8,-18 C-22,-8 -22,12 -8,22" fill="none" stroke="${MOM_COLOR}" stroke-width="7.5" stroke-linecap="round" />
+            <path d="M8,-18 C22,-8 22,12 8,22" fill="none" stroke="${DAD_COLOR}" stroke-width="7.5" stroke-linecap="round" />
+            <text x="0" y="36" text-anchor="middle" font-size="9" font-weight="800" fill="#78350f">Macaronis</text>
+          </g>
+          <g transform="translate(392, 192)">
+            <polygon points="-16,-16 -6,-20 -6,18 -16,22" fill="${MOM_COLOR}" />
+            <polygon points="6,-16 16,-20 16,18 6,22" fill="${DAD_COLOR}" />
+            <text x="0" y="33" text-anchor="middle" font-size="9" font-weight="800" fill="#78350f">Pennes</text>
+          </g>
+          <g transform="translate(478, 192)">
+            <polygon points="-22,-12 -12,-4 -12,12 -22,20 -17,4" fill="${MOM_COLOR}" />
+            <polygon points="-2,-12 -12,-4 -12,12 -2,20 -7,4" fill="${MOM_COLOR}" />
+            <polygon points="2,-12 12,-4 12,12 2,20 7,4" fill="${DAD_COLOR}" />
+            <polygon points="22,-12 12,-4 12,12 22,20 17,4" fill="${DAD_COLOR}" />
+            <text x="0" y="33" text-anchor="middle" font-size="9" font-weight="800" fill="#78350f">Farfalles</text>
+          </g>
+        `;
+      }
+
+      svgBox.innerHTML = `
+        <svg viewBox="0 0 580 315" role="img" aria-label="Cellule animale et zoom à l'intérieur du noyau">
+          <defs>
+            <radialGradient id="cytoGrad" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="${part === 'cytoplasm' ? '#bbf7d0' : '#f1f5f9'}" />
+              <stop offset="100%" stop-color="${part === 'cytoplasm' ? '#86efac' : '#cbd5e1'}" />
+            </radialGradient>
+            <radialGradient id="nucZoomBg" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="${isSci ? '#ffffff' : '#fffbeb'}" />
+              <stop offset="100%" stop-color="${isSci ? '#eef2ff' : '#fef3c7'}" />
+            </radialGradient>
+          </defs>
+
+          <text x="125" y="24" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e293b">Cellule animale</text>
+
+          <g style="cursor:pointer;" onclick="selectCellPart('cytoplasm')">
+            <path d="M 42,102 C 62,54 185,50 212,98 C 238,145 225,228 175,248 C 122,268 48,244 32,190 C 18,145 25,135 42,102 Z"
+                  fill="url(#cytoGrad)"
+                  stroke="${part === 'membrane' ? '#10b981' : '#64748b'}"
+                  stroke-width="${part === 'membrane' ? '6' : '3.5'}" />
+          </g>
+
+          <path d="M 42,102 C 62,54 185,50 212,98 C 238,145 225,228 175,248 C 122,268 48,244 32,190 C 18,145 25,135 42,102 Z"
+                fill="none" stroke="transparent" stroke-width="14" style="cursor:pointer;"
+                onclick="selectCellPart('membrane')" />
+
+          <ellipse cx="76" cy="112" rx="12" ry="6" transform="rotate(-25 76 112)" fill="#94a3b8" opacity="0.55" pointer-events="none" />
+          <ellipse cx="176" cy="206" rx="13" ry="6" transform="rotate(20 176 206)" fill="#94a3b8" opacity="0.55" pointer-events="none" />
+          <circle cx="84" cy="205" r="5" fill="#94a3b8" opacity="0.55" pointer-events="none" />
+
+          <g style="cursor:pointer;" onclick="selectCellPart('nucleus')">
+            <circle cx="132" cy="155" r="42"
+                    fill="${part === 'nucleus' ? '#c7d2fe' : '#e0e7ff'}"
+                    stroke="${part === 'nucleus' ? '#4f46e5' : '#6366f1'}"
+                    stroke-width="${part === 'nucleus' ? '4.5' : '3'}" />
+            <path d="M116,146 C126,132 146,138 148,154 C150,170 124,174 118,158" fill="none" stroke="${MOM_COLOR}" stroke-width="2" />
+            <path d="M144,142 C130,134 115,148 122,164 C128,176 148,166 142,150" fill="none" stroke="${DAD_COLOR}" stroke-width="2" />
+          </g>
+
+          <text x="125" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="${part === 'membrane' ? '#059669' : '#475569'}" style="cursor:pointer;" onclick="selectCellPart('membrane')">
+            Membrane cellulaire
+          </text>
+          <text x="74" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="${part === 'cytoplasm' ? '#059669' : '#475569'}" style="cursor:pointer;" onclick="selectCellPart('cytoplasm')">
+            Cytoplasme
+          </text>
+          <text x="132" y="212" text-anchor="middle" font-size="10.5" font-weight="900" fill="${part === 'nucleus' ? '#3730a3' : '#4338ca'}" style="cursor:pointer;" onclick="selectCellPart('nucleus')">
+            Noyau
+          </text>
+
+          <polygon points="132,113 435,43 435,267 132,197" fill="#6366f1" opacity="0.08" pointer-events="none" />
+          <line x1="132" y1="113" x2="435" y2="43" stroke="#6366f1" stroke-width="2" stroke-dasharray="6 5" />
+          <line x1="132" y1="197" x2="435" y2="267" stroke="#6366f1" stroke-width="2" stroke-dasharray="6 5" />
+
+          <text x="435" y="24" text-anchor="middle" font-size="12.5" font-weight="800" fill="${isSci ? '#312e81' : '#92400e'}">
+            ${zoomTopLabel}
+          </text>
+          <circle cx="435" cy="155" r="112" fill="url(#nucZoomBg)" stroke="${isSci ? '#4f46e5' : '#f59e0b'}" stroke-width="4.5" />
+
+          ${zoomInterior}
+
+          <rect x="275" y="278" width="310" height="24" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="430" y="294" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">
+            ${zoomBottomLabel}
+          </text>
+        </svg>
+      `;
+
+      const duoBtns = `
+        <div class="audio-duo">
+          <button type="button" class="btn-tts" id="tts-dna-btn" onclick="speakElement('tts-dna-btn', 'dna-explanation-box')">
+            <span>🔊</span><span>Écouter</span>
+          </button>
+          <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+        </div>
+      `;
+
+      if (isSci && isChromatin) {
+        expBox.innerHTML = `
+          <div class="info-callout">
+            <div class="callout-top">
+              <h3>Chromatine : l'ADN décondensé entre deux divisions (cellule au repos)</h3>
+              ${duoBtns}
+            </div>
+            <p>À l'intérieur du <strong>noyau</strong> de la cellule, lorsque celle-ci n'est pas en division, ses <strong>46 molécules d'ADN</strong> sont déroulées sous forme de fins filaments entremêlés appelés <strong>chromatine</strong>.</p>
+            <p>Sous cette forme ouverte, l'ADN est accessible pour la lecture des gènes et le métabolisme cellulaire quotidien, mais demeure invisible au microscope optique.</p>
+            <p><strong>Nécessité de la condensation :</strong> Répliquer et répartir 46 longs filaments emmêlés sans cassure ni erreur est impossible; la cellule doit d'abord les condenser en chromosomes.</p>
+            <span class="highlight-chip">Dans le noyau • ADN déroulé (Chromatine)</span>
+          </div>
+        `;
+      } else if (isSci && !isChromatin) {
+        expBox.innerHTML = `
+          <div class="info-callout">
+            <div class="callout-top">
+              <h3>Chromosomes : l'ADN condensé et apparié</h3>
+              ${duoBtns}
+            </div>
+            <p>Avant la division cellulaire, la cellule compacte étroitement chaque filament de chromatine en bâtonnets denses appelés <strong>chromosomes</strong>, observables au microscope optique.</p>
+            <p>Les <strong>46 chromosomes</strong> humains forment <strong>23 paires homologues</strong> : un chromosome maternel (rose [M]) et un chromosome paternel (bleu [P]).</p>
+            <p><strong>Chromatides simples ou doubles :</strong> Un chromosome est simple (1 chromatide, comme dans le caryotype) au repos ou en fin de division, et doublé en X (2 chromatides sœurs) après la réplication de l'ADN.</p>
+            <span class="highlight-chip">Dans le noyau • 23 paires homologues</span>
+          </div>
+        `;
+      } else if (!isSci && isChromatin) {
+        expBox.innerHTML = `
+          <div class="info-callout amber">
+            <div class="callout-top">
+              <h3>Analogie : du spaghetti dans le noyau</h3>
+              ${duoBtns}
+            </div>
+            <p><strong>Même ingrédient (l'ADN), mais tout emmêlé comme du spaghetti!</strong> Impossible de tout doubler et séparer proprement sans tout mélanger.</p>
+            <p>Imagine 46 longs fils de spaghetti tout entremêlés directement à l'intérieur du noyau : si la cellule essayait de les copier et de les partager en deux lots identiques dans cet état, ce serait le chaos garanti!</p>
+            <span class="highlight-chip">Même ingrédient (ADN) • Forme déroulée et emmêlée</span>
+          </div>
+        `;
+      } else {
+        expBox.innerHTML = `
+          <div class="info-callout amber">
+            <div class="callout-top">
+              <h3>Analogie : « Ce qui se ressemble s'assemble ! »</h3>
+              ${duoBtns}
+            </div>
+            <p><strong>Ce qui se ressemble s'assemble !</strong> La cellule compacte et classe son ADN par paires identiques (fusillis avec fusillis, macaronis avec macaronis). C'est toujours le même ingrédient (l'ADN), mais bien classé pour la division!</p>
+            <p>Dans chaque paire assortie se trouvent une pâte venue de la <strong>mère (rose [M])</strong> et une pâte identique venue du <strong>père (bleu [P])</strong>. Une fois bien rangées, la cellule peut tout doubler et partager sans en oublier une seule!</p>
+            <span class="highlight-chip">Même ingrédient (ADN) • Classé par paires identiques</span>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // ONGLET 1B : EXPLORATEUR DU CARYOTYPE (23 PAIRES, XX/XY, GAMÈTES)
+    // =========================================================================
+    function initGameteAutosomes() {
+      const arr = [];
+      let hasMom = false;
+      let hasDad = false;
+      for (let i = 0; i < 22; i++) {
+        const fromMom = Math.random() < 0.5;
+        if (fromMom) hasMom = true;
+        else hasDad = true;
+        arr.push(fromMom);
+      }
+      if (!hasMom) arr[0] = true;
+      if (!hasDad) arr[1] = false;
+      state.gameteAutosomes = arr;
+      state.gamete23IsMom = Math.random() < 0.5;
+      state.spermSexChrom = Math.random() < 0.5 ? 'X' : 'Y';
+    }
+
+    function randomizeGamete() {
+      stopSpeech();
+      initGameteAutosomes();
+      renderKaryotypeSection();
+    }
+
+    function setKaryoPloidy(ploidy) {
+      stopSpeech();
+      state.karyoPloidy = ploidy;
+      if (ploidy === 'haploid' && state.gameteAutosomes.length !== 22) {
+        initGameteAutosomes();
+      }
+      renderKaryotypeSection();
+    }
+
+    function setKaryoSex(sex) {
+      stopSpeech();
+      state.karyoSex = sex;
+      renderKaryotypeSection();
+    }
+
+    function forceSpermSex(chrom) {
+      stopSpeech();
+      state.karyoPloidy = 'haploid';
+      state.karyoSex = 'XY';
+      state.spermSexChrom = chrom;
+      state.selectedPair = 23;
+      renderKaryotypeSection();
+    }
+
+    function selectPair(pairNum) {
+      stopSpeech();
+      state.selectedPair = pairNum;
+      renderKaryotypeSection();
+    }
+
+    function renderKaryotypeSection() {
+      if (state.gameteAutosomes.length !== 22) {
+        initGameteAutosomes();
+      }
+
+      const isDiploid = state.karyoPloidy === 'diploid';
+      const isXX = state.karyoSex === 'XX';
+
+      document.getElementById('ploidy-diploid').className = isDiploid ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('ploidy-haploid').className = !isDiploid ? 'seg-btn active' : 'seg-btn';
+
+      document.getElementById('sex-label').textContent = isDiploid ? 'Sexe génétique :' : 'Origine du gamète :';
+      const btnXX = document.getElementById('sex-xx');
+      const btnXY = document.getElementById('sex-xy');
+      btnXX.textContent = isDiploid ? '♀ Femme (XX)' : '♀ Ovule (Mère XX)';
+      btnXY.textContent = isDiploid ? '♂ Homme (XY)' : '♂ Spermatozoïde (Père XY)';
+      btnXX.className = isXX ? 'seg-btn active-mom' : 'seg-btn';
+      btnXY.className = !isXX ? 'seg-btn active-dad' : 'seg-btn';
+
+      const summaryChip = document.getElementById('karyo-summary-chip');
+      if (isDiploid) {
+        summaryChip.textContent = `Cellule normale (Diploïde — 46 chromosomes / 23 paires • ${isXX ? 'XX' : 'XY'})`;
+      } else if (isXX) {
+        summaryChip.textContent = 'Ovule : gamète femelle (Haploïde — 23 chromosomes • toujours X)';
+      } else {
+        summaryChip.textContent = `Spermatozoïde ${state.spermSexChrom} : gamète mâle (Haploïde — 23 chromosomes)`;
+      }
+
+      const gameteBar = document.getElementById('gamete-bar');
+      const spermBtns = document.getElementById('sperm-direct-btns');
+      if (!isDiploid) {
+        gameteBar.className = 'gamete-bar visible';
+        if (!isXX) {
+          spermBtns.style.display = 'flex';
+          document.getElementById('btn-sperm-x').className =
+            state.spermSexChrom === 'X' ? 'seg-btn active-mom' : 'seg-btn';
+          document.getElementById('btn-sperm-y').className =
+            state.spermSexChrom === 'Y' ? 'seg-btn active-dad' : 'seg-btn';
+        } else {
+          spermBtns.style.display = 'none';
+        }
+
+        let momCount = state.gameteAutosomes.filter(Boolean).length;
+        const pair23IsMom = isXX ? state.gamete23IsMom : (state.spermSexChrom === 'X');
+        if (pair23IsMom) momCount++;
+        const dadCount = 23 - momCount;
+
+        document.getElementById('gamete-tally').innerHTML = `
+          <span>Tirage aléatoire :</span>
+          <span style="color:${MOM_COLOR};">● ${momCount} [M] de la mère</span>
+          <span>|</span>
+          <span style="color:${DAD_COLOR};">● ${dadCount} [P] du père</span>
+          <span style="color:#065f46;">(= 23)</span>
+        `;
+      } else {
+        gameteBar.className = 'gamete-bar';
+      }
+
+      const grid = document.getElementById('karyo-grid');
+      let cardsHtml = '';
+
+      for (let pair = 1; pair <= 23; pair++) {
+        const isSexPair = pair === 23;
+        const isSelected = state.selectedPair === pair;
+        const rodHeight = isSexPair ? 32 : Math.round(38 - ((pair - 1) / 21) * 18);
+
+        let svgContent = '';
+        let labelText = isSexPair
+          ? (isDiploid ? `Paire 23 (${isXX ? 'XX' : 'XY'})` : `23e : ${isXX ? 'X' : state.spermSexChrom}`)
+          : (isDiploid ? `Paire ${pair}` : `Chr. ${pair}`);
+
+        if (!isSexPair) {
+          if (isDiploid) {
+            svgContent = `
+              <rect x="20" y="${42 - rodHeight}" width="7" height="${rodHeight}" rx="3.5" fill="${MOM_COLOR}" />
+              <text x="23.5" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="${MOM_COLOR}">M</text>
+              <rect x="33" y="${42 - rodHeight}" width="7" height="${rodHeight}" rx="3.5" fill="${DAD_COLOR}" />
+              <text x="36.5" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="${DAD_COLOR}">P</text>
+            `;
+          } else {
+            const fromMom = state.gameteAutosomes[pair - 1];
+            const color = fromMom ? MOM_COLOR : DAD_COLOR;
+            const letter = fromMom ? 'M' : 'P';
+            svgContent = `
+              <rect x="26.5" y="${42 - rodHeight}" width="7.5" height="${rodHeight}" rx="3.75" fill="${color}" />
+              <text x="30" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="${color}">${letter}</text>
+            `;
+          }
+        } else {
+          if (isDiploid) {
+            if (isXX) {
+              svgContent = `
+                <rect x="20" y="10" width="7" height="32" rx="3.5" fill="${MOM_COLOR}" />
+                <text x="22" y="51" text-anchor="middle" font-size="7.2" font-weight="900" fill="${MOM_COLOR}">X(M)</text>
+                <rect x="33" y="10" width="7" height="32" rx="3.5" fill="${DAD_COLOR}" />
+                <text x="39" y="51" text-anchor="middle" font-size="7.2" font-weight="900" fill="${DAD_COLOR}">X(P)</text>
+              `;
+            } else {
+              svgContent = `
+                <rect x="20" y="10" width="7" height="32" rx="3.5" fill="${MOM_COLOR}" />
+                <text x="22" y="51" text-anchor="middle" font-size="7.2" font-weight="900" fill="${MOM_COLOR}">X(M)</text>
+                <rect x="33" y="23" width="7" height="19" rx="3.5" fill="${DAD_COLOR}" />
+                <text x="39" y="51" text-anchor="middle" font-size="7.2" font-weight="900" fill="${DAD_COLOR}">Y(P)</text>
+              `;
+            }
+          } else {
+            if (isXX) {
+              const ovuleColor = state.gamete23IsMom ? MOM_COLOR : DAD_COLOR;
+              const ovuleTag = state.gamete23IsMom ? 'X (M)' : 'X (P)';
+              svgContent = `
+                <rect x="26.5" y="10" width="7.5" height="32" rx="3.75" fill="${ovuleColor}" />
+                <text x="30" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="${ovuleColor}">${ovuleTag}</text>
+              `;
+            } else if (state.spermSexChrom === 'X') {
+              svgContent = `
+                <rect x="26.5" y="10" width="7.5" height="32" rx="3.75" fill="${MOM_COLOR}" />
+                <text x="30" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="${MOM_COLOR}">X (M)</text>
+              `;
+            } else {
+              svgContent = `
+                <rect x="26.5" y="23" width="7.5" height="19" rx="3.75" fill="${DAD_COLOR}" />
+                <text x="30" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="${DAD_COLOR}">Y (P)</text>
+              `;
+            }
+          }
+        }
+
+        cardsHtml += `
+          <div class="pair-card ${isSexPair ? 'sex-pair' : ''} ${isSelected ? 'selected' : ''}"
+               onclick="selectPair(${pair})"
+               role="button"
+               tabindex="0"
+               aria-label="${labelText}">
+            <svg viewBox="0 0 60 54" style="width:100%; height:50px; display:block;">
+              ${svgContent}
+            </svg>
+            <div class="pair-label">${labelText}</div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = cardsHtml;
+
+      const inspector = document.getElementById('karyo-inspector');
+      const p = state.selectedPair;
+      const ttsDuoHtml = `
+        <div class="audio-duo">
+          <button type="button" class="btn-tts" id="tts-karyo-btn" onclick="speakElement('tts-karyo-btn', 'karyo-inspector')"><span>🔊</span><span>Écouter</span></button>
+          <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+        </div>
+      `;
+
+      if (p === 23) {
+        if (isDiploid && isXX) {
+          inspector.innerHTML = `
+            <div class="callout-top">
+              <h4>♀ Paire 23 : Femme (XX)</h4>
+              ${ttsDuoHtml}
+            </div>
+            <ul class="bullet-list">
+              <li class="mom-bullet"><strong>Origine :</strong> 1 chromosome <strong>X</strong> de la mère (<span style="color:${MOM_COLOR}; font-weight:800;">rose [M]</span>) + 1 chromosome <strong>X</strong> du père (<span style="color:${DAD_COLOR}; font-weight:800;">bleu [P]</span>).</li>
+              <li><strong>Quantité :</strong> Paire sexuelle n° 23 sur 23 (total : <strong>46 chromosomes</strong>).</li>
+              <li><strong>Impact sur ses gamètes :</strong> Ses ovules recevront <strong>toujours un X (100 %)</strong>.</li>
+            </ul>
+            <span class="highlight-chip">Cellule diploïde (46) • Femme XX</span>
+          `;
+        } else if (isDiploid && !isXX) {
+          inspector.innerHTML = `
+            <div class="callout-top">
+              <h4>♂ Paire 23 : Homme (XY)</h4>
+              ${ttsDuoHtml}
+            </div>
+            <ul class="bullet-list">
+              <li class="dad-bullet"><strong>Origine :</strong> 1 grand <strong>X</strong> de la mère (<span style="color:${MOM_COLOR}; font-weight:800;">rose [M]</span>) + 1 petit <strong>Y</strong> du père (<span style="color:${DAD_COLOR}; font-weight:800;">bleu [P]</span>).</li>
+              <li><strong>Quantité :</strong> Paire sexuelle n° 23 sur 23 (total : <strong>46 chromosomes</strong>).</li>
+              <li><strong>Impact sur ses gamètes :</strong> Ses spermatozoïdes portent soit <strong>X (50 %)</strong>, soit <strong>Y (50 %)</strong>.</li>
+            </ul>
+            <span class="highlight-chip">Cellule diploïde (46) • Homme XY</span>
+          `;
+        } else if (!isDiploid && isXX) {
+          const originTxt = state.gamete23IsMom ? 'le X de sa mère (rose [M])' : 'le X de son père (bleu [P])';
+          inspector.innerHTML = `
+            <div class="callout-top">
+              <h4>♀ Ovule (23e) : Toujours X (100 %)</h4>
+              ${ttsDuoHtml}
+            </div>
+            <ul class="bullet-list">
+              <li class="mom-bullet"><strong>Origine :</strong> Comme la mère est <strong>XX</strong>, elle donne obligatoirement un <strong>X</strong> (ici ${originTxt}).</li>
+              <li><strong>Quantité :</strong> <strong>1 seul</strong> chromosome sexuel (gamète haploïde à <strong>23 chromosomes</strong>).</li>
+              <li><strong>Impact sur le bébé :</strong> L'ovule apporte toujours un <strong>X</strong>; c'est le spermatozoïde qui détermine le sexe.</li>
+            </ul>
+            <span class="highlight-chip">Ovule haploïde (23) • 100 % chromosome X</span>
+          `;
+        } else {
+          const isSpermX = state.spermSexChrom === 'X';
+          inspector.innerHTML = `
+            <div class="callout-top">
+              <h4>♂ Spermatozoïde (23e) : 50 % X ou 50 % Y</h4>
+              ${ttsDuoHtml}
+            </div>
+            <ul class="bullet-list">
+              <li class="${isSpermX ? 'mom-bullet' : 'dad-bullet'}"><strong>Origine :</strong> Le père (XY) produit 50 % de spermatozoïdes <strong>X</strong> et 50 % de spermatozoïdes <strong>Y</strong>.</li>
+              <li><strong>Quantité :</strong> <strong>1 seul</strong> chromosome sexuel (ici <strong style="color:${isSpermX ? MOM_COLOR : DAD_COLOR};">${state.spermSexChrom}</strong>, total : <strong>23 chromosomes</strong>).</li>
+              <li><strong>Impact sur le bébé :</strong> Avec un ovule (X), ce spermatozoïde donnera <strong>${isSpermX ? 'une fille (XX)' : 'un garçon (XY)'}</strong>!</li>
+            </ul>
+            <span class="highlight-chip">Spermatozoïde (23) • ${isSpermX ? 'Chromosome X (50 %)' : 'Chromosome Y (50 %)'}</span>
+          `;
+        }
+      } else {
+        if (isDiploid) {
+          inspector.innerHTML = `
+            <div class="callout-top">
+              <h4>Paire n° ${p} (Homologues)</h4>
+              ${ttsDuoHtml}
+            </div>
+            <ul class="bullet-list">
+              <li><strong>Origine :</strong> 1 chromosome de la mère (<span style="color:${MOM_COLOR}; font-weight:800;">rose [M]</span>) + 1 chromosome du père (<span style="color:${DAD_COLOR}; font-weight:800;">bleu [P]</span>).</li>
+              <li><strong>Quantité :</strong> <strong>2 chromosomes</strong> de même taille portant les mêmes gènes.</li>
+              <li><strong>Rôle :</strong> Détermine des caractères communs aux deux sexes (groupe sanguin, yeux, etc.).</li>
+            </ul>
+            <span class="highlight-chip">Paire ${p} sur 23 • Cellule diploïde (46)</span>
+          `;
+        } else {
+          const fromMom = state.gameteAutosomes[p - 1];
+          inspector.innerHTML = `
+            <div class="callout-top">
+              <h4>Chromosome n° ${p} (Gamète)</h4>
+              ${ttsDuoHtml}
+            </div>
+            <ul class="bullet-list">
+              <li class="${fromMom ? 'mom-bullet' : 'dad-bullet'}"><strong>Origine :</strong> Tirage aléatoire conservant celui <strong style="color:${fromMom ? MOM_COLOR : DAD_COLOR};">${fromMom ? 'de la mère (rose [M])' : 'du père (bleu [P])'}</strong>.</li>
+              <li><strong>Quantité :</strong> <strong>1 seul</strong> chromosome n° ${p} (sur 23 au total dans ce gamète).</li>
+              <li><strong>Rôle :</strong> S'unira avec le chromosome n° ${p} de l'autre parent lors de la fécondation.</li>
+            </ul>
+            <span class="highlight-chip">Gamète haploïde (23) • Chromosome n° ${p}</span>
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // ONGLET 1C : ATELIER FÉCONDATION (23 + 23 = 46) — PONT BIOTECHNOLOGIE
+    // =========================================================================
+    function setFertOvumOrigin(isMomX) {
+      stopSpeech();
+      state.fertOvumIsMom = isMomX;
+      state.fertFused = false;
+      renderFertilizationSection();
+    }
+
+    function setFertSpermChrom(chrom) {
+      stopSpeech();
+      state.fertSpermChrom = chrom;
+      state.fertFused = false;
+      renderFertilizationSection();
+    }
+
+    function triggerFertilization() {
+      stopSpeech();
+      state.fertFused = true;
+      renderFertilizationSection();
+    }
+
+    function resetFertilization() {
+      stopSpeech();
+      state.fertFused = false;
+      renderFertilizationSection();
+    }
+
+    function renderFertilizationSection() {
+      const ovumIsMom = state.fertOvumIsMom;
+      const spermIsX = state.fertSpermChrom === 'X';
+      const fused = state.fertFused;
+
+      document.getElementById('fert-ovum-mom').className = ovumIsMom ? 'seg-btn active-mom' : 'seg-btn';
+      document.getElementById('fert-ovum-dad').className = !ovumIsMom ? 'seg-btn active-dad' : 'seg-btn';
+      document.getElementById('fert-sperm-x').className = spermIsX ? 'seg-btn active-mom' : 'seg-btn';
+      document.getElementById('fert-sperm-y').className = !spermIsX ? 'seg-btn active-dad' : 'seg-btn';
+
+      document.getElementById('btn-fert-fuse').style.display = fused ? 'none' : 'inline-flex';
+      document.getElementById('btn-fert-reset').style.display = fused ? 'inline-flex' : 'none';
+
+      const statusChip = document.getElementById('fert-status-chip');
+      if (!fused) {
+        statusChip.textContent = `2 gamètes haploïdes : Ovule (23, X) + Spermatozoïde (23, ${state.fertSpermChrom})`;
+      } else {
+        statusChip.textContent = spermIsX
+          ? 'Cellule-œuf diploïde : 46 chromosomes (XX — Fille)'
+          : 'Cellule-œuf diploïde : 46 chromosomes (XY — Garçon)';
+      }
+
+      const ovumSexColor = ovumIsMom ? MOM_COLOR : DAD_COLOR;
+      const spermSexColor = spermIsX ? MOM_COLOR : DAD_COLOR;
+      const spermSexHeight = spermIsX ? 36 : 21;
+      const spermSexY = spermIsX ? 132 : 147;
+
+      const svgBox = document.getElementById('fert-svg-box');
+      if (!fused) {
+        svgBox.innerHTML = `
+          <svg viewBox="0 0 580 300" role="img" aria-label="Ovule et spermatozoïde avant la fécondation">
+            <text x="165" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#be185d">Ovule (23 chromosomes)</text>
+            <circle cx="165" cy="150" r="95" fill="#fdf2f8" stroke="#ec4899" stroke-width="3.5" />
+            <circle cx="165" cy="150" r="64" fill="#ffffff" stroke="#f9a8d4" stroke-width="2" />
+            <text x="165" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="#831843">Noyau haploïde (23)</text>
+            <rect x="138" y="128" width="9" height="40" rx="4.5" fill="${MOM_COLOR}" />
+            <text x="142.5" y="181" text-anchor="middle" font-size="9" font-weight="900" fill="${MOM_COLOR}">1..22</text>
+            <rect x="178" y="132" width="9" height="36" rx="4.5" fill="${ovumSexColor}" />
+            <text x="182.5" y="181" text-anchor="middle" font-size="9" font-weight="900" fill="${ovumSexColor}">X</text>
+
+            <circle cx="290" cy="150" r="20" fill="#eef2ff" stroke="#6366f1" stroke-width="2" />
+            <text x="290" y="157" text-anchor="middle" font-size="22" font-weight="900" fill="#4f46e5">+</text>
+
+            <text x="415" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">Spermatozoïde (23 chr.)</text>
+            <path d="M 465,150 Q 498,125 522,150 T 568,146" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="410" cy="150" rx="58" ry="48" fill="#eff6ff" stroke="#2563eb" stroke-width="3.5" />
+            <text x="410" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">Noyau (23)</text>
+            <rect x="386" y="128" width="9" height="40" rx="4.5" fill="${DAD_COLOR}" />
+            <text x="390.5" y="181" text-anchor="middle" font-size="9" font-weight="900" fill="${DAD_COLOR}">1..22</text>
+            <rect x="424" y="${spermSexY}" width="9" height="${spermSexHeight}" rx="4.5" fill="${spermSexColor}" />
+            <text x="428.5" y="181" text-anchor="middle" font-size="9" font-weight="900" fill="${spermSexColor}">${state.fertSpermChrom}</text>
+
+            <text x="290" y="280" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">
+              Clique sur « Fusionner (Fécondation) » pour réunir les 23 + 23 chromosomes!
+            </text>
+          </svg>
+        `;
+      } else {
+        const resultLabel = spermIsX ? 'XX — Fille (46 chromosomes)' : 'XY — Garçon (46 chromosomes)';
+        const badgeFill = spermIsX ? '#fdf2f8' : '#eff6ff';
+        const badgeStroke = spermIsX ? '#ec4899' : '#2563eb';
+        const badgeText = spermIsX ? '#9d174d' : '#1e40af';
+
+        svgBox.innerHTML = `
+          <svg viewBox="0 0 580 312" role="img" aria-label="Cellule-œuf diploïde de 46 chromosomes après fécondation">
+            <rect x="95" y="12" width="390" height="30" rx="10" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="2" />
+            <text x="290" y="32" text-anchor="middle" font-size="13" font-weight="900" fill="${badgeText}">
+              Cellule-œuf (Zygote) : ${resultLabel}
+            </text>
+
+            <circle cx="290" cy="156" r="102" fill="#ecfdf5" stroke="#10b981" stroke-width="4" />
+            <circle cx="290" cy="156" r="73" fill="#ffffff" stroke="#6ee7b7" stroke-width="2.5" />
+            <text x="290" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">Noyau diploïde rétabli (23 paires = 46)</text>
+
+            <text x="242" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#475569">Paires 1 à 22</text>
+            <rect x="224" y="132" width="10" height="46" rx="5" fill="${MOM_COLOR}" />
+            <text x="229" y="192" text-anchor="middle" font-size="9" font-weight="900" fill="${MOM_COLOR}">M</text>
+            <rect x="248" y="132" width="10" height="46" rx="5" fill="${DAD_COLOR}" />
+            <text x="253" y="192" text-anchor="middle" font-size="9" font-weight="900" fill="${DAD_COLOR}">P</text>
+
+            <text x="338" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">23e paire (${spermIsX ? 'XX' : 'XY'})</text>
+            <rect x="320" y="134" width="10" height="44" rx="5" fill="${ovumSexColor}" />
+            <text x="325" y="192" text-anchor="middle" font-size="9" font-weight="900" fill="${ovumSexColor}">X</text>
+            <rect x="344" y="${spermIsX ? 134 : 153}" width="10" height="${spermIsX ? 44 : 25}" rx="5" fill="${spermSexColor}" />
+            <text x="349" y="192" text-anchor="middle" font-size="9" font-weight="900" fill="${spermSexColor}">${state.fertSpermChrom}</text>
+
+            <text x="290" y="280" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">
+              23 (ovule) + 23 (spermatozoïde) = 46 chromosomes!
+            </text>
+            <text x="290" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">
+              Cette cellule-œuf se divisera ensuite par mitose.
+            </text>
+          </svg>
+        `;
+      }
+
+      const expBox = document.getElementById('fert-explanation-box');
+      const mainPara = state.explanationLang === 'analogie'
+        ? 'La <strong>méiose</strong> coupe la recette génétique en deux moitiés (<strong>46 → 23</strong>) pour préparer les gamètes, et la <strong>fécondation</strong> réunit les deux moitiés pour reconstituer le livre complet (<strong>23 + 23 = 46</strong>).'
+        : 'La <strong>méiose</strong> réduit de moitié le nombre de chromosomes (<strong>2n = 46 → n = 23</strong>) lors de la gamétogenèse, et la <strong>fécondation</strong> rétablit la diploïdie de l\'espèce humaine (<strong>23 + 23 = 46</strong>) dans le zygote.';
+
+      expBox.innerHTML = `
+        <div class="info-callout">
+          <div class="callout-top">
+            <h3>Pourquoi la méiose et la fécondation se complètent</h3>
+            <div class="audio-duo">
+              <button type="button" class="btn-tts" id="tts-fert-btn" onclick="speakElement('tts-fert-btn', 'fert-explanation-box')">
+                <span>🔊</span><span>Écouter</span>
+              </button>
+              <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+            </div>
+          </div>
+          <p>${mainPara}</p>
+          <div class="bridge-box">
+            <strong>🧪 Lien direct avec les Biotechnologies :</strong><br />
+            • <strong>Insémination artificielle &amp; FIV :</strong> On aide cet ovule (23) et ce spermatozoïde (23) à se rencontrer <em>in vivo</em> ou <em>in vitro</em>.<br />
+            • <strong>Clonage reproductif :</strong> On retire le noyau haploïde (<strong>23 chr.</strong>) d'un ovule et on le remplace directement par un noyau diploïde complet (<strong>46 chr.</strong>) d'un donneur!
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ONGLET 2 : MITOSE VS MÉIOSE (DONNÉES, NAVIGATION ET ANIMATIONS SVG)
+    // =========================================================================
+    const DIVISION_DATA = {
+      mitosis: {
+        steps: [
+          {
+            short: 'Cellule mère (46)',
+            title: 'Étape 1 : Cellule mère diploïde (46 chromosomes)',
+            analogie: 'Au départ, la cellule mère possède sa bibliothèque complète de 46 chromosomes rangés en 23 paires (1 rose [M] de la mère et 1 bleu [P] du père).',
+            scientifique: 'La cellule mère somatique est diploïde (2n = 46 chromosomes) : elle renferme 23 paires de chromosomes homologues (1 maternel rose [M] et 1 paternel bleu [P]).',
+            role: 'Cellule diploïde (46) • Prête à se diviser'
+          },
+          {
+            short: 'Dédoublement (en X)',
+            title: 'Étape 2 : Dédoublement complet de l\'ADN',
+            analogie: 'Avant de partager, la cellule photocopie intégralement chacun de ses 46 chromosomes. Chaque chromosome prend alors la forme d\'un X formé de deux copies identiques.',
+            scientifique: 'Avant la division, l\'ADN est entièrement répliqué : chaque chromosome se compose désormais de deux chromatides sœurs identiques réunies en forme de X.',
+            role: 'Réplication exacte de chaque chromosome'
+          },
+          {
+            short: 'Séparation & pincement',
+            title: 'Étape 3 : Séparation des copies et pincement de la membrane',
+            analogie: 'Les chromosomes en X s\'alignent au centre, puis les deux copies identiques de chaque chromosome se séparent vers les deux côtés pendant que la membrane se pince au milieu.',
+            scientifique: 'Les chromatides sœurs de chaque chromosome se séparent et migrent vers les pôles opposés tandis que la cytocinèse pince la membrane plasmique au centre.',
+            role: 'Partage égal • Aucun enjambement'
+          },
+          {
+            short: '2 cellules identiques',
+            title: 'Étape 4 : Deux cellules filles identiques (46 chromosomes)',
+            analogie: 'La membrane se referme : on obtient 2 cellules filles 100 % identiques à la cellule mère (46 chromosomes chacune) pour faire grandir le corps ou réparer une blessure.',
+            scientifique: 'La division s\'achève par la formation de 2 cellules filles diploïdes (2n = 46) génétiquement identiques à la cellule mère, assurant la croissance et la régénération tissulaire.',
+            role: 'Résultat : 2 cellules diploïdes identiques (46)'
+          }
+        ]
+      },
+      meiosis_notes: {
+        steps: [
+          {
+            short: 'Cellule mère (46)',
+            title: 'Étape 1 : Cellule mère diploïde (46 chromosomes)',
+            analogie: 'Dans les ovaires ou les testicules, la cellule mère possède au départ 46 chromosomes rangés en 23 paires (1 rose [M] de la mère et 1 bleu [P] du père).',
+            scientifique: 'Dans les gonades (ovaires ou testicules), la cellule germinale diploïde (2n = 46) contient 23 paires de chromosomes homologues.',
+            role: 'Cellule diploïde (46) • Début de la méiose'
+          },
+          {
+            short: 'Enjambement (M / P)',
+            title: 'Étape 2 : Enjambement entre chromosomes homologues',
+            analogie: 'Les chromosomes d\'une même paire (mère et père) se rapprochent, se croisent et s\'échangent un bout d\'extrémité : ce mélange rend chaque futur gamète unique!',
+            scientifique: 'Les chromosomes homologues s\'apparient et réalisent un enjambement (crossing-over), échangeant des segments d\'ADN et créant de nouvelles combinaisons alléliques.',
+            role: 'Brassage génétique • Chromosomes bicolores'
+          },
+          {
+            short: 'Séparation des paires',
+            title: 'Étape 3 : Séparation des paires et pincement',
+            analogie: 'Contrairement à la mitose, on sépare les paires elles-mêmes : un seul chromosome (bicolore) de chaque paire part de chaque côté pendant que la membrane se pince.',
+            scientifique: 'Les paires de chromosomes homologues se disjoignent aléatoirement : un seul chromosome recombiné par paire migre vers chaque pôle lors du pincement cellulaire.',
+            role: 'Passage de 23 paires (46) à 23 chromosomes'
+          },
+          {
+            short: 'Gamètes à 23 chr.',
+            title: 'Étape 4 : Gamètes haploïdes différents (23 chromosomes)',
+            analogie: 'La méiose produit des gamètes (ovules ou spermatozoïdes) qui ne contiennent que 23 chromosomes non appariés et tous différents les uns des autres.',
+            scientifique: 'La division aboutit à des gamètes haploïdes (n = 23 chromosomes simples non appariés) génétiquement distincts les uns des autres.',
+            role: 'Résultat (Examen) : Gamètes haploïdes (23)'
+          }
+        ]
+      },
+      meiosis_reality: {
+        steps: [
+          {
+            short: 'Cellule mère (46)',
+            title: 'Étape 1 : Cellule mère diploïde (46 chromosomes)',
+            analogie: 'La cellule mère des organes reproducteurs contient 46 chromosomes rangés en 23 paires (1 rose [M] de la mère et 1 bleu [P] du père).',
+            scientifique: 'La cellule germinale diploïde (2n = 46) renferme 23 paires de chromosomes homologues.',
+            role: 'Cellule diploïde (46)'
+          },
+          {
+            short: 'Dédoublement & Enjambement',
+            title: 'Étape 2 : Dédoublement en X et enjambement',
+            analogie: 'La cellule photocopie son ADN une seule fois (chromosomes en X), puis chaque paire mère/père se croise et échange un bout d\'extrémité (enjambement).',
+            scientifique: 'Après une unique réplication de l\'ADN (chromosomes à 2 chromatides en X), les bivalents homologues effectuent un enjambement génétique.',
+            role: '1 seul dédoublement + échange mère/père'
+          },
+          {
+            short: '1re division (paires)',
+            title: 'Étape 3 : 1re division — Séparation des paires homologues',
+            analogie: 'La membrane se pince et sépare les paires : on obtient 2 cellules intermédiaires contenant chacune 23 chromosomes encore doubles (en X).',
+            scientifique: 'La méiose I sépare les chromosomes homologues : on obtient 2 cellules haploïdes intermédiaires à 23 chromosomes composés chacun de 2 chromatides (en X).',
+            role: '2 cellules intermédiaires (23 doubles)'
+          },
+          {
+            short: '2e division (sans copie)',
+            title: 'Étape 4 : 2e division cellulaire (SANS dédoublement!)',
+            analogie: 'Les 2 cellules intermédiaires se divisent immédiatement une 2e fois sans refaire de photocopie : les deux bras de chaque X se séparent en chromosomes simples.',
+            scientifique: 'La méiose II s\'enchaîne sans réplication intermédiaire de l\'ADN : les chromatides sœurs de chaque chromosome en X se séparent en chromosomes simples.',
+            role: 'Réduction de 46 à 23 chromosomes'
+          },
+          {
+            short: '4 gamètes uniques (23)',
+            title: 'Étape 5 : Quatre gamètes haploïdes uniques (23 chromosomes)',
+            analogie: 'On obtient finalement 4 gamètes (4 spermatozoïdes chez l\'homme, ou 1 ovule et 3 globules polaires chez la femme) portant chacun 23 chromosomes simples et uniques.',
+            scientifique: 'La méiose produit 4 cellules haploïdes (n = 23 chromosomes à 1 chromatide) génétiquement uniques grâce au brassage intrachromosomique et interchromosomique.',
+            role: 'Résultat complet : 4 gamètes haploïdes uniques (23)'
+          }
+        ]
+      }
+    };
+
+    function getDivisionKey() {
+      if (state.divisionMode === 'mitosis') return 'mitosis';
+      return state.meiosisVariant === 'reality' ? 'meiosis_reality' : 'meiosis_notes';
+    }
+
+    function clearAnimTimers() {
+      if (Array.isArray(state.animTimers)) {
+        state.animTimers.forEach(t => clearTimeout(t));
+      }
+      state.animTimers = [];
+    }
+
+    function setMeiosisVariant(variant) {
+      stopSpeech();
+      state.meiosisVariant = variant;
+      state.currentStep = 1;
+      document.getElementById('meiosis-notes').className = variant === 'notes' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('meiosis-reality').className = variant === 'reality' ? 'seg-btn active' : 'seg-btn';
+      renderDivisionTab();
+    }
+
+    function goToStep(stepNum) {
+      const maxSteps = DIVISION_DATA[getDivisionKey()].steps.length;
+      state.currentStep = Math.max(1, Math.min(maxSteps, stepNum));
+      renderDivisionTab();
+    }
+
+    function changeStep(delta) {
+      goToStep(state.currentStep + delta);
+    }
+
+    function setDivisionMode(mode) {
+      stopSpeech();
+      state.divisionMode = mode;
+      state.currentStep = 1;
+      document.getElementById('div-mode-mitosis').className = mode === 'mitosis' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('div-mode-meiosis').className = mode === 'meiosis' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('div-mode-compare').className = mode === 'compare' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('meiosis-variant-wrap').style.display = mode === 'meiosis' ? 'inline-flex' : 'none';
+
+      const stepWork = document.getElementById('division-step-workspace');
+      const compWork = document.getElementById('division-compare-workspace');
+      if (mode === 'compare') {
+        clearAnimTimers();
+        stepWork.style.display = 'none';
+        compWork.style.display = 'block';
+        renderCompareView();
+      } else {
+        stepWork.style.display = 'block';
+        compWork.style.display = 'none';
+        renderDivisionTab();
+      }
+    }
+
+    function renderCompareView() {
+      const compWork = document.getElementById('division-compare-workspace');
+      compWork.innerHTML = `
+        <div class="compare-grid">
+          <div class="compare-card mitosis-card">
+            <h3 style="color:#312e81;">🔵 Mitose : 1 cellule (46) → 2 cellules identiques (46)</h3>
+            <svg viewBox="0 0 420 185" style="width:100%; height:auto; display:block;" role="img" aria-label="Bilan visuel de la mitose">
+              <circle cx="72" cy="95" r="54" fill="#ffffff" stroke="#4f46e5" stroke-width="3" />
+              <text x="72" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#312e81">Mère (46)</text>
+              ${drawChromRod(56, 95, 46, MOM_COLOR)}
+              ${drawChromRod(70, 95, 46, DAD_COLOR)}
+              ${drawChromRod(84, 95, 30, MOM_COLOR)}
+              ${drawChromRod(96, 95, 30, DAD_COLOR)}
+
+              <text x="155" y="102" text-anchor="middle" font-size="24" font-weight="900" fill="#4f46e5">→</text>
+
+              <circle cx="242" cy="95" r="52" fill="#ffffff" stroke="#4f46e5" stroke-width="3" />
+              <text x="242" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#312e81">Fille 1 (46)</text>
+              ${drawChromRod(226, 95, 46, MOM_COLOR)}
+              ${drawChromRod(240, 95, 46, DAD_COLOR)}
+              ${drawChromRod(254, 95, 30, MOM_COLOR)}
+              ${drawChromRod(266, 95, 30, DAD_COLOR)}
+
+              <circle cx="358" cy="95" r="52" fill="#ffffff" stroke="#4f46e5" stroke-width="3" />
+              <text x="358" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#312e81">Fille 2 (46)</text>
+              ${drawChromRod(342, 95, 46, MOM_COLOR)}
+              ${drawChromRod(356, 95, 46, DAD_COLOR)}
+              ${drawChromRod(370, 95, 30, MOM_COLOR)}
+              ${drawChromRod(382, 95, 30, DAD_COLOR)}
+
+              <text x="210" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="#3730a3">Copies 100 % identiques • Aucun enjambement</text>
+            </svg>
+          </div>
+
+          <div class="compare-card meiosis-card">
+            <h3 style="color:#9d174d;">🩷 Méiose : 1 cellule (46) → Gamètes différents (23)</h3>
+            <svg viewBox="0 0 420 185" style="width:100%; height:auto; display:block;" role="img" aria-label="Bilan visuel de la méiose">
+              <circle cx="72" cy="95" r="54" fill="#ffffff" stroke="#7c3aed" stroke-width="3" />
+              <text x="72" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#4c1d95">Mère (46)</text>
+              ${drawChromRod(56, 95, 46, MOM_COLOR)}
+              ${drawChromRod(70, 95, 46, DAD_COLOR)}
+              ${drawChromRod(84, 95, 30, MOM_COLOR)}
+              ${drawChromRod(96, 95, 30, DAD_COLOR)}
+
+              <text x="155" y="102" text-anchor="middle" font-size="24" font-weight="900" fill="#ec4899">→</text>
+
+              <circle cx="242" cy="95" r="48" fill="#ecfdf5" stroke="#10b981" stroke-width="3" />
+              <text x="242" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">Gamète (23)</text>
+              ${drawChromRod(232, 95, 46, MOM_COLOR, DAD_COLOR)}
+              ${drawChromRod(252, 95, 30, DAD_COLOR, MOM_COLOR)}
+
+              <circle cx="358" cy="95" r="48" fill="#ecfdf5" stroke="#10b981" stroke-width="3" />
+              <text x="358" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">Gamète (23)</text>
+              ${drawChromRod(348, 95, 46, DAD_COLOR, MOM_COLOR)}
+              ${drawChromRod(368, 95, 30, MOM_COLOR, DAD_COLOR)}
+
+              <text x="210" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="#9d174d">Moitié moins de chromosomes (23) • Enjambement (bicolores)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div id="compare-table-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem; gap:0.5rem; flex-wrap:wrap;">
+            <strong style="font-size:0.98rem; color:var(--text);">Tableau synthèse : Les 4 différences essentielles pour l'examen</strong>
+            <div class="audio-duo">
+              <button type="button" class="btn-tts" id="tts-compare-btn" onclick="speakElement('tts-compare-btn', 'compare-table-container')">
+                <span>🔊</span><span>Écouter le tableau</span>
+              </button>
+              <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+            </div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Critère</th>
+                  <th>🔵 Mitose</th>
+                  <th>🩷 Méiose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Nombre de chromosomes</td>
+                  <td><strong>46 → 46</strong> (reste diploïde, par paires)</td>
+                  <td><strong>46 → 23</strong> (devient haploïde, non appariés)</td>
+                </tr>
+                <tr>
+                  <td>Cellules obtenues</td>
+                  <td><strong>2 cellules filles identiques</strong> à la cellule mère</td>
+                  <td><strong>Cellules différentes</strong> (2 en schéma simplifié; 4 en réalité)</td>
+                </tr>
+                <tr>
+                  <td>Enjambement (M / P)</td>
+                  <td><strong>Non</strong> (aucun échange entre mère et père)</td>
+                  <td><strong>Oui</strong> (échange de segments entre mère et père)</td>
+                </tr>
+                <tr>
+                  <td>Rôle dans le corps</td>
+                  <td><strong>Croissance</strong> du corps et <strong>réparation</strong> des tissus</td>
+                  <td><strong>Reproduction</strong> : fabrication des gamètes (ovules et spermatozoïdes)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDivisionTab() {
+      stopSpeech();
+      clearAnimTimers();
+      if (state.divisionMode === 'compare') {
+        renderCompareView();
+        return;
+      }
+      const key = getDivisionKey();
+      const infoSet = DIVISION_DATA[key];
+      const maxSteps = infoSet.steps.length;
+      const stepObj = infoSet.steps[state.currentStep - 1];
+
+      const nav = document.getElementById('steps-nav');
+      nav.innerHTML = infoSet.steps.map((s, idx) => `
+        <button type="button" class="step-pill ${state.currentStep === idx + 1 ? 'active' : ''}" onclick="goToStep(${idx + 1})">
+          <span class="num">Étape ${idx + 1} / ${maxSteps}</span>
+          <span class="lbl">${s.short}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('division-info').innerHTML = `
+        <div class="callout-top">
+          <h3>${stepObj.title}</h3>
+          <div class="audio-duo">
+            <button type="button" class="btn-tts" id="tts-div-btn" onclick="speakElement('tts-div-btn', 'division-info')">
+              <span>🔊</span><span>Écouter</span>
+            </button>
+            <button type="button" class="btn-tts-stop" onclick="stopSpeech()"><span>⏹</span><span>Arrêter</span></button>
+          </div>
+        </div>
+        <p>${stepObj[state.explanationLang]}</p>
+        <span class="highlight-chip">${stepObj.role}</span>
+      `;
+
+      const keypointBox = document.getElementById('meiosis-keypoint-box');
+      keypointBox.style.display = (state.divisionMode === 'meiosis' && state.meiosisVariant === 'reality' && state.currentStep === 4)
+        ? 'block' : 'none';
+
+      const replayBox = document.getElementById('crossing-replay-box');
+      replayBox.style.display = (state.divisionMode === 'meiosis' && state.currentStep === 2) ? 'block' : 'none';
+
+      document.getElementById('btn-step-prev').disabled = state.currentStep === 1;
+      document.getElementById('btn-step-next').disabled = state.currentStep === maxSteps;
+
+      renderDivisionSvg();
+    }
+
+    function drawChromRod(x, y, h, mainColor, tipColor = null, angle = 0) {
+      const w = 13;
+      const tipH = Math.round(h * 0.28);
+      const letter = mainColor === MOM_COLOR ? 'M' : 'P';
+      return `
+        <g transform="translate(${x}, ${y}) rotate(${angle})">
+          <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="${mainColor}" />
+          ${tipColor ? `<rect x="${-w / 2}" y="${h / 2 - tipH}" width="${w}" height="${tipH}" rx="${w / 2}" fill="${tipColor}" />` : ''}
+          <circle cx="0" cy="0" r="2.5" fill="#ffffff" opacity="0.9" />
+          <text x="0" y="${-h / 2 + 10.5}" text-anchor="middle" font-size="8" font-weight="900" fill="#ffffff">${letter}</text>
+        </g>
+      `;
+    }
+
+    function drawChromX(x, y, h, mainColor, tipColor = null, angle = 0) {
+      const w = 10;
+      const tipH = Math.round(h * 0.26);
+      const letter = mainColor === MOM_COLOR ? 'M' : 'P';
+      return `
+        <g transform="translate(${x}, ${y}) rotate(${angle})">
+          <g transform="rotate(-15)">
+            <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="${mainColor}" />
+            ${tipColor ? `<rect x="${-w / 2}" y="${h / 2 - tipH}" width="${w}" height="${tipH}" rx="${w / 2}" fill="${tipColor}" />` : ''}
+          </g>
+          <g transform="rotate(15)">
+            <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="${mainColor}" />
+          </g>
+          <circle cx="0" cy="0" r="3" fill="#ffffff" />
+          <text x="0" y="${-h / 2 - 4}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${mainColor}">${letter}</text>
+        </g>
+      `;
+    }
+
+    function renderDivisionSvg() {
+      const svg = document.getElementById('division-svg');
+      const mode = state.divisionMode;
+      const step = state.currentStep;
+      const isReality = state.meiosisVariant === 'reality';
+
+      let content = `
+        <defs>
+          <radialGradient id="cellGrad" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#e0e7ff" />
+          </radialGradient>
+          <radialGradient id="gameteGrad" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#d1fae5" />
+          </radialGradient>
+        </defs>
+      `;
+
+      if (mode === 'mitosis') {
+        if (step === 1) {
+          content += `
+            <circle cx="360" cy="200" r="144" fill="url(#cellGrad)" stroke="#4f46e5" stroke-width="4" />
+            <rect x="210" y="20" width="300" height="30" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" />
+            <text x="360" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">46 chromosomes (23 paires)</text>
+
+            <text x="295" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Grande paire</text>
+            ${drawChromRod(278, 190, 84, MOM_COLOR)}
+            ${drawChromRod(312, 190, 84, DAD_COLOR)}
+
+            <text x="425" y="140" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Petite paire</text>
+            ${drawChromRod(410, 190, 54, MOM_COLOR)}
+            ${drawChromRod(440, 190, 54, DAD_COLOR)}
+
+            <text x="360" y="374" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Cellule mère avec 1 chromosome mère (rose [M]) et 1 père (bleu [P]) par paire</text>
+          `;
+        } else if (step === 2) {
+          content += `
+            <circle cx="360" cy="200" r="146" fill="url(#cellGrad)" stroke="#4f46e5" stroke-width="4" />
+            <rect x="185" y="20" width="350" height="30" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" />
+            <text x="360" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">Dédoublement de l'ADN (chromosomes en X)</text>
+
+            <text x="292" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Grande paire doublée</text>
+            ${drawChromX(268, 195, 84, MOM_COLOR)}
+            ${drawChromX(316, 195, 84, DAD_COLOR)}
+
+            <text x="432" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Petite paire doublée</text>
+            ${drawChromX(412, 195, 54, MOM_COLOR)}
+            ${drawChromX(452, 195, 54, DAD_COLOR)}
+
+            <text x="360" y="374" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Chaque chromosome possède maintenant deux bras identiques prêts à se séparer</text>
+          `;
+        } else if (step === 3) {
+          content += `
+            <path d="M 105,200 C 105,100 275,100 360,157 C 445,100 615,100 615,200 C 615,300 445,300 360,243 C 275,300 105,300 105,200 Z"
+                  fill="url(#cellGrad)" stroke="#4f46e5" stroke-width="4" />
+            <path d="M 360,118 L 360,148" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" />
+            <polygon points="354,144 366,144 360,154" fill="#4f46e5" />
+            <path d="M 360,282 L 360,252" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" />
+            <polygon points="354,256 366,256 360,246" fill="#4f46e5" />
+            <text x="360" y="106" text-anchor="middle" font-size="11.5" font-weight="800" fill="#312e81">
+              Pincement de la membrane cellulaire au centre
+            </text>
+
+            <text x="205" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">46 chromosomes</text>
+            ${drawChromRod(168, 200, 76, MOM_COLOR, null, -5)}
+            ${drawChromRod(194, 200, 76, DAD_COLOR, null, -5)}
+            ${drawChromRod(220, 200, 50, MOM_COLOR, null, -5)}
+            ${drawChromRod(244, 200, 50, DAD_COLOR, null, -5)}
+
+            <text x="515" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">46 chromosomes</text>
+            ${drawChromRod(476, 200, 76, MOM_COLOR, null, 5)}
+            ${drawChromRod(502, 200, 76, DAD_COLOR, null, 5)}
+            ${drawChromRod(528, 200, 50, MOM_COLOR, null, 5)}
+            ${drawChromRod(552, 200, 50, DAD_COLOR, null, 5)}
+
+            <text x="360" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
+              Les deux copies de chaque chromosome migrent vers les deux futures cellules filles
+            </text>
+          `;
+        } else {
+          content += `
+            <circle cx="205" cy="200" r="122" fill="url(#cellGrad)" stroke="#4f46e5" stroke-width="4" />
+            <rect x="82" y="40" width="246" height="28" rx="9" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" />
+            <text x="205" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">Cellule fille 1 : 46 chr. (23 paires)</text>
+            ${drawChromRod(168, 200, 78, MOM_COLOR)}
+            ${drawChromRod(194, 200, 78, DAD_COLOR)}
+            ${drawChromRod(220, 200, 52, MOM_COLOR)}
+            ${drawChromRod(244, 200, 52, DAD_COLOR)}
+
+            <circle cx="515" cy="200" r="122" fill="url(#cellGrad)" stroke="#4f46e5" stroke-width="4" />
+            <rect x="392" y="40" width="246" height="28" rx="9" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" />
+            <text x="515" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">Cellule fille 2 : 46 chr. (23 paires)</text>
+            ${drawChromRod(478, 200, 78, MOM_COLOR)}
+            ${drawChromRod(504, 200, 78, DAD_COLOR)}
+            ${drawChromRod(530, 200, 52, MOM_COLOR)}
+            ${drawChromRod(554, 200, 52, DAD_COLOR)}
+
+            <rect x="95" y="346" width="530" height="32" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" />
+            <text x="360" y="366" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">
+              Résultat : 2 cellules filles diploïdes 100 % identiques à la cellule mère!
+            </text>
+          `;
+        }
+      }
+
+      if (mode === 'meiosis') {
+        if (step === 1) {
+          content += `
+            <circle cx="360" cy="200" r="144" fill="url(#cellGrad)" stroke="#7c3aed" stroke-width="4" />
+            <rect x="185" y="20" width="350" height="30" rx="10" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5" />
+            <text x="360" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#4c1d95">Cellule mère diploïde : 46 chromosomes</text>
+
+            <text x="295" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Grande paire</text>
+            ${drawChromRod(278, 190, 84, MOM_COLOR)}
+            ${drawChromRod(312, 190, 84, DAD_COLOR)}
+
+            <text x="425" y="140" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Petite paire</text>
+            ${drawChromRod(410, 190, 54, MOM_COLOR)}
+            ${drawChromRod(440, 190, 54, DAD_COLOR)}
+
+            <text x="360" y="374" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Cellule mère dans les organes reproducteurs avant la fabrication des gamètes</text>
+          `;
+        } else if (step === 2) {
+          content += `
+            <circle cx="360" cy="205" r="146" fill="url(#cellGrad)" stroke="#7c3aed" stroke-width="4" />
+            <rect x="120" y="16" width="480" height="32" rx="10" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.5" />
+            <text id="crossing-banner" x="360" y="37" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9d174d">
+              Phase 1/4 : Rapprochement des paires homologues...
+            </text>
+
+            <rect x="228" y="120" width="144" height="164" rx="16" fill="#ffffff" opacity="0.88" stroke="#f9a8d4" stroke-width="2" />
+            <text x="300" y="274" text-anchor="middle" font-size="11" font-weight="800" fill="#4c1d95">Grande paire</text>
+
+            <rect x="386" y="136" width="122" height="148" rx="16" fill="#ffffff" opacity="0.88" stroke="#f9a8d4" stroke-width="2" />
+            <text x="447" y="274" text-anchor="middle" font-size="11" font-weight="800" fill="#4c1d95">Petite paire</text>
+
+            <g id="crossing-layer"></g>
+          `;
+        } else if (step === 3) {
+          content += `
+            <path d="M 105,200 C 105,100 275,100 360,157 C 445,100 615,100 615,200 C 615,300 445,300 360,243 C 275,300 105,300 105,200 Z"
+                  fill="url(#cellGrad)" stroke="#7c3aed" stroke-width="4" />
+            <path d="M 360,118 L 360,148" stroke="#ec4899" stroke-width="3" stroke-linecap="round" />
+            <polygon points="354,144 366,144 360,154" fill="#ec4899" />
+            <path d="M 360,282 L 360,252" stroke="#ec4899" stroke-width="3" stroke-linecap="round" />
+            <polygon points="354,256 366,256 360,246" fill="#ec4899" />
+            <text x="360" y="106" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be185d">
+              ${isReality ? '1re division : pincement et séparation des paires' : 'Séparation des paires et pincement de la membrane'}
+            </text>
+
+            <text x="205" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#4c1d95">
+              ${isReality ? 'Cellule intermédiaire 1 (23 doubles)' : '23 chromosomes'}
+            </text>
+            ${isReality
+              ? `${drawChromX(182, 200, 80, MOM_COLOR, DAD_COLOR, -6)}${drawChromX(232, 200, 52, DAD_COLOR, MOM_COLOR, -6)}`
+              : `${drawChromRod(185, 200, 80, MOM_COLOR, DAD_COLOR, -6)}${drawChromRod(230, 200, 52, DAD_COLOR, MOM_COLOR, -6)}`
+            }
+
+            <text x="515" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#4c1d95">
+              ${isReality ? 'Cellule intermédiaire 2 (23 doubles)' : '23 chromosomes'}
+            </text>
+            ${isReality
+              ? `${drawChromX(488, 200, 80, DAD_COLOR, MOM_COLOR, 6)}${drawChromX(538, 200, 52, MOM_COLOR, DAD_COLOR, 6)}`
+              : `${drawChromRod(490, 200, 80, DAD_COLOR, MOM_COLOR, 6)}${drawChromRod(535, 200, 52, MOM_COLOR, DAD_COLOR, 6)}`
+            }
+
+            <text x="360" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
+              ${isReality
+                ? 'On obtient 2 cellules intermédiaires contenant encore des chromosomes doublés en X'
+                : 'Chaque côté ne reçoit qu\'un seul chromosome (bicolore) de chaque paire!'}
+            </text>
+          `;
+        } else if (step === 4 && !isReality) {
+          content += `
+            <circle cx="205" cy="200" r="118" fill="url(#gameteGrad)" stroke="#10b981" stroke-width="4" />
+            <rect x="92" y="42" width="226" height="28" rx="9" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5" />
+            <text x="205" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">Gamète 1 : 23 chr. (haploïde)</text>
+            ${drawChromRod(184, 200, 80, MOM_COLOR, DAD_COLOR)}
+            ${drawChromRod(226, 200, 52, DAD_COLOR, MOM_COLOR)}
+
+            <circle cx="515" cy="200" r="118" fill="url(#gameteGrad)" stroke="#10b981" stroke-width="4" />
+            <rect x="402" y="42" width="226" height="28" rx="9" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5" />
+            <text x="515" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">Gamète 2 : 23 chr. (haploïde)</text>
+            ${drawChromRod(494, 200, 80, DAD_COLOR, MOM_COLOR)}
+            ${drawChromRod(536, 200, 52, MOM_COLOR, DAD_COLOR)}
+
+            <rect x="75" y="344" width="570" height="32" rx="10" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.5" />
+            <text x="360" y="364" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9d174d">Résultat (Essentiel examen) : 2 gamètes haploïdes différents à 23 chromosomes!</text>
+          `;
+        } else if (step === 4 && isReality) {
+          content += `
+            <rect x="100" y="14" width="520" height="30" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8" />
+            <text x="360" y="34" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400e">
+              2e division (SANS dédoublement!) : les 2 cellules pincent leur membrane
+            </text>
+
+            <path d="M 140,126 C 140,74 295,74 360,104 C 425,74 580,74 580,126 C 580,178 425,178 360,148 C 295,178 140,178 140,126 Z"
+                  fill="url(#cellGrad)" stroke="#7c3aed" stroke-width="3.5" />
+            <text x="115" y="130" text-anchor="end" font-size="11" font-weight="800" fill="#4c1d95">Cellule 1</text>
+            ${drawChromRod(215, 126, 52, MOM_COLOR, null, -6)}
+            ${drawChromRod(242, 126, 36, DAD_COLOR, MOM_COLOR, -6)}
+            ${drawChromRod(478, 126, 52, MOM_COLOR, DAD_COLOR, 6)}
+            ${drawChromRod(505, 126, 36, DAD_COLOR, null, 6)}
+
+            <path d="M 140,266 C 140,214 295,214 360,244 C 425,214 580,214 580,266 C 580,318 425,318 360,288 C 295,318 140,318 140,266 Z"
+                  fill="url(#cellGrad)" stroke="#7c3aed" stroke-width="3.5" />
+            <text x="115" y="270" text-anchor="end" font-size="11" font-weight="800" fill="#4c1d95">Cellule 2</text>
+            ${drawChromRod(215, 266, 52, DAD_COLOR, MOM_COLOR, -6)}
+            ${drawChromRod(242, 266, 36, MOM_COLOR, null, -6)}
+            ${drawChromRod(478, 266, 52, DAD_COLOR, null, 6)}
+            ${drawChromRod(505, 266, 36, MOM_COLOR, DAD_COLOR, 6)}
+
+            <text x="360" y="366" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">
+              Les deux bras de chaque X se séparent directement en chromosomes simples (23 par futur gamète)!
+            </text>
+          `;
+        } else {
+          const gametes = [
+            { cx: 105, c1: MOM_COLOR, t1: null,      c2: DAD_COLOR, t2: MOM_COLOR, label: 'Gamète 1 (23)' },
+            { cx: 275, c1: MOM_COLOR, t1: DAD_COLOR, c2: DAD_COLOR, t2: null,      label: 'Gamète 2 (23)' },
+            { cx: 445, c1: DAD_COLOR, t1: MOM_COLOR, c2: MOM_COLOR, t2: null,      label: 'Gamète 3 (23)' },
+            { cx: 615, c1: DAD_COLOR, t1: null,      c2: MOM_COLOR, t2: DAD_COLOR, label: 'Gamète 4 (23)' }
+          ];
+          content += `<text x="360" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="#065f46">Résultat final : 4 gamètes haploïdes uniques (23 chromosomes chacun)</text>`;
+          gametes.forEach(g => {
+            content += `
+              <circle cx="${g.cx}" cy="200" r="74" fill="url(#gameteGrad)" stroke="#10b981" stroke-width="3.5" />
+              <text x="${g.cx}" y="106" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">${g.label}</text>
+              ${drawChromRod(g.cx - 14, 200, 66, g.c1, g.t1)}
+              ${drawChromRod(g.cx + 14, 200, 44, g.c2, g.t2)}
+            `;
+          });
+          content += `
+            <rect x="50" y="324" width="620" height="32" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+            <text x="360" y="344" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">
+              Chacun des 4 gamètes possède 23 chromosomes simples et une combinaison génétique unique!
+            </text>
+          `;
+        }
+      }
+
+      svg.innerHTML = content;
+
+      if (mode === 'meiosis' && step === 2) {
+        startCrossingAnimation();
+      }
+    }
+
+    function startCrossingAnimation() {
+      clearAnimTimers();
+      const layer = document.getElementById('crossing-layer');
+      const banner = document.getElementById('crossing-banner');
+      if (!layer || !banner) return;
+
+      const isReality = state.meiosisVariant === 'reality';
+      const drawFn = isReality ? drawChromX : drawChromRod;
+
+      banner.textContent = isReality
+        ? 'Phase 1/4 : Dédoublement des chromosomes en X'
+        : 'Phase 1/4 : Rapprochement des paires homologues';
+      layer.innerHTML = `
+        ${drawFn(272, 195, 78, MOM_COLOR, null, 0)}
+        ${drawFn(328, 195, 78, DAD_COLOR, null, 0)}
+        ${drawFn(424, 199, 52, MOM_COLOR, null, 0)}
+        ${drawFn(470, 199, 52, DAD_COLOR, null, 0)}
+      `;
+
+      const t1 = setTimeout(() => {
+        if (!document.getElementById('crossing-layer')) return;
+        banner.textContent = 'Phase 2/4 : Enjambement — les chromosomes se chevauchent!';
+        layer.innerHTML = `
+          ${drawFn(292, 195, 78, MOM_COLOR, null, 18)}
+          ${drawFn(308, 195, 78, DAD_COLOR, null, -18)}
+          ${drawFn(440, 199, 52, MOM_COLOR, null, 18)}
+          ${drawFn(454, 199, 52, DAD_COLOR, null, -18)}
+          <circle cx="300" cy="215" r="12" fill="#fef08a" stroke="#f59e0b" stroke-width="2" />
+          <text x="300" y="219" text-anchor="middle" font-size="11" font-weight="900" fill="#b45309">⚡</text>
+          <circle cx="447" cy="213" r="10" fill="#fef08a" stroke="#f59e0b" stroke-width="2" />
+          <text x="447" y="217" text-anchor="middle" font-size="9.5" font-weight="900" fill="#b45309">⚡</text>
+        `;
+      }, 900);
+
+      const t2 = setTimeout(() => {
+        if (!document.getElementById('crossing-layer')) return;
+        banner.textContent = 'Phase 3/4 : Échange de segments d\'ADN entre la mère et le père!';
+        layer.innerHTML = `
+          ${drawFn(292, 195, 78, MOM_COLOR, DAD_COLOR, 16)}
+          ${drawFn(308, 195, 78, DAD_COLOR, MOM_COLOR, -16)}
+          ${drawFn(440, 199, 52, MOM_COLOR, DAD_COLOR, 16)}
+          ${drawFn(454, 199, 52, DAD_COLOR, MOM_COLOR, -16)}
+          <circle cx="300" cy="215" r="13" fill="#d1fae5" stroke="#10b981" stroke-width="2" />
+          <text x="300" y="219" text-anchor="middle" font-size="12" font-weight="900" fill="#065f46">⇄</text>
+          <circle cx="447" cy="213" r="11" fill="#d1fae5" stroke="#10b981" stroke-width="2" />
+          <text x="447" y="217" text-anchor="middle" font-size="10" font-weight="900" fill="#065f46">⇄</text>
+        `;
+      }, 1900);
+
+      const t3 = setTimeout(() => {
+        if (!document.getElementById('crossing-layer')) return;
+        banner.textContent = 'Phase 4/4 : Chromosomes recombinés (mélange mère/père réussi)!';
+        layer.innerHTML = `
+          ${drawFn(276, 195, 78, MOM_COLOR, DAD_COLOR, 4)}
+          ${drawFn(324, 195, 78, DAD_COLOR, MOM_COLOR, -4)}
+          ${drawFn(426, 199, 52, MOM_COLOR, DAD_COLOR, 4)}
+          ${drawFn(468, 199, 52, DAD_COLOR, MOM_COLOR, -4)}
+        `;
+      }, 2950);
+
+      state.animTimers = [t1, t2, t3];
+    }
+
+    // =========================================================================
+    // ONGLET 3 : DÉFIS RAPIDES (BANQUE DE 20 QUESTIONS ALÉATOIRES + AUDIO)
+    // =========================================================================
+    const QUIZ_BANK = [
+      {
+        cat: 'Les 3 parties de la cellule',
+        q: 'Quelle partie de la cellule animale contrôle les échanges avec l\'extérieur (entrée de nutriments et d\'oxygène, sortie des déchets)?',
+        options: [
+          'La membrane cellulaire (cytoplasmique).',
+          'Le noyau.',
+          'La chromatine.',
+          'La 23e paire de chromosomes.'
+        ],
+        correct: 0,
+        analogie: 'Comme la porte d\'entrée filtrée d\'une maison, la membrane cellulaire entoure la cellule et contrôle tout ce qui entre et sort, tandis que le cytoplasme fait circuler les substances et que le noyau protège l\'ADN.',
+        scientifique: 'La membrane cellulaire forme une barrière sélective qui régule les échanges entre le milieu intracellulaire et le milieu extracellulaire, tandis que le cytoplasme assure le transport interne et que le noyau renferme l\'ADN.'
+      },
+      {
+        cat: 'Les 3 parties de la cellule',
+        q: 'Quel est le rôle principal du cytoplasme dans une cellule humaine?',
+        options: [
+          'Il renferme les 23 paires de chromosomes.',
+          'Il maintient les organites en place et assure le transport des substances dans la cellule.',
+          'Il bloque complètement l\'entrée de l\'eau et de l\'oxygène.',
+          'Il décide si le bébé sera un garçon ou une fille.'
+        ],
+        correct: 1,
+        analogie: 'Comme l\'eau d\'une piscine où flottent les équipements, le cytoplasme soutient les organites et permet aux nutriments de circuler dans toute la cellule.',
+        scientifique: 'Le cytoplasme (cytosol) est le milieu semi-gélatineux situé entre la membrane plasmique et l\'enveloppe nucléaire : il soutient les organites et permet la circulation intracellulaire.'
+      },
+      {
+        cat: 'Les 3 parties de la cellule',
+        q: 'Où se trouve l\'ADN (le génome) dans une cellule animale?',
+        options: [
+          'À l\'extérieur de la membrane cellulaire.',
+          'Uniquement dans le cytoplasme.',
+          'À l\'intérieur du noyau, qui agit comme le centre de contrôle de la cellule.',
+          'Dans les globules rouges qui n\'ont pas de noyau.'
+        ],
+        correct: 2,
+        analogie: 'Le noyau est comme le bureau du directeur qui abrite toute la bibliothèque de recettes génétiques (l\'ADN) de la cellule.',
+        scientifique: 'Le noyau est délimité par une enveloppe nucléaire et abrite l\'ensemble du génome (ADN) qui dirige les activités cellulaires.'
+      },
+      {
+        cat: 'Chromatine & Analogie des pâtes',
+        q: 'Pourquoi la cellule compacte-t-elle sa chromatine en chromosomes classés par paires (comme des fusillis avec des fusillis) juste avant de se diviser?',
+        options: [
+          'Pour détruire les gènes du père et ne garder que ceux de la mère.',
+          'Pour pouvoir tout doubler et séparer proprement les 23 paires sans emmêler ni oublier d\'ADN.',
+          'Pour transformer l\'ADN en un ingrédient complètement différent.',
+          'Pour réduire le nombre de chromosomes de 46 à 12.'
+        ],
+        correct: 1,
+        analogie: 'Qu\'il soit en chromatine (spaghetti) ou en chromosomes (fusillis, macaronis), l\'ADN reste le même ingrédient, mais « ce qui se ressemble s\'assemble » permet de tout copier et partager sans erreur.',
+        scientifique: 'La condensation de la chromatine en chromosomes homologues appariés évite l\'enchevêtrement des molécules d\'ADN et garantit une ségrégation équitable lors de la division.'
+      },
+      {
+        cat: 'Chromatine vs Chromosomes',
+        q: 'Quelle affirmation compare correctement la chromatine et les chromosomes?',
+        options: [
+          'La chromatine est faite de protéines et les chromosomes sont faits de sucre.',
+          'La chromatine se trouve dans le cytoplasme et les chromosomes dans la membrane.',
+          'Ce sont deux formes différentes du même ADN : déroulé au repos (chromatine) et condensé avant la division (chromosomes).',
+          'Les humains ont 46 chromatines mais seulement 2 chromosomes.'
+        ],
+        correct: 2,
+        analogie: 'Comme les spaghettis et les fusillis sont faits de la même pâte, la chromatine et les chromosomes sont faits exactement du même ADN sous deux formes différentes.',
+        scientifique: 'La chromatine et les chromosomes représentent deux états de compaction de l\'ADN nucléaire : décondensé lorsque la cellule est au repos (entre deux divisions) et fortement condensé durant la division.'
+      },
+      {
+        cat: 'Forme des chromosomes',
+        q: 'Pourquoi un chromosome prend-il parfois la forme d\'un X plutôt que celle d\'un simple bâtonnet?',
+        options: [
+          'Parce qu\'il s\'est dédoublé en deux copies identiques juste avant de se séparer lors d\'une division.',
+          'Parce qu\'il appartient uniquement aux femmes (XX).',
+          'Parce qu\'il a perdu la moitié de ses gènes.',
+          'Parce qu\'il est en train de se dérouler en chromatine.'
+        ],
+        correct: 0,
+        analogie: 'Quand la cellule photocopie un bâtonnet d\'ADN avant de se diviser, les deux copies restent attachées par le milieu, ce qui dessine un X!',
+        scientifique: 'Après la réplication de l\'ADN, un chromosome est constitué de deux chromatides sœurs identiques reliées par leur centromère, lui conférant une forme en X.'
+      },
+      {
+        cat: '46 vs 23 chromosomes',
+        q: 'Combien de chromosomes contient une cellule normale (diploïde) de la peau humaine, comparativement à un gamète (haploïde) comme un ovule?',
+        options: [
+          '23 chromosomes dans la cellule de peau et 46 dans l\'ovule.',
+          '46 paires dans la cellule de peau et 23 paires dans l\'ovule.',
+          '46 chromosomes (23 paires) dans la cellule de peau et 23 chromosomes non appariés dans l\'ovule.',
+          '92 chromosomes dans la cellule de peau et 46 dans l\'ovule.'
+        ],
+        correct: 2,
+        analogie: 'Une cellule normale possède toute la bibliothèque complète (46 chromosomes = 23 paires), tandis qu\'un gamète n\'emporte qu\'un seul tome de chaque paire (23 chromosomes).',
+        scientifique: 'Les cellules somatiques humaines sont diploïdes (2n = 46 chromosomes, soit 23 paires), alors que les gamètes sont haploïdes (n = 23 chromosomes non appariés).'
+      },
+      {
+        cat: 'Paires homologues',
+        q: 'Dans une cellule humaine normale à 46 chromosomes, d\'où proviennent les deux chromosomes d\'une même paire (par exemple la paire n° 7)?',
+        options: [
+          'Les deux proviennent uniquement de la mère.',
+          'Les deux proviennent uniquement du père.',
+          'Un chromosome vient de la mère (ovule) et l\'autre vient du père (spermatozoïde).',
+          'Ils sont fabriqués à partir de rien après la naissance.'
+        ],
+        correct: 2,
+        analogie: 'Dans chacune des 23 paires, il y a un tome rose [M] reçu de la mère et un tome bleu [P] assorti reçu du père.',
+        scientifique: 'Chaque paire de chromosomes homologues est formée d\'un chromosome d\'origine maternelle (transmis par l\'ovule) et d\'un chromosome d\'origine paternelle (transmis par le spermatozoïde).'
+      },
+      {
+        cat: 'Détermination XX / XY',
+        q: 'Lors de la fécondation chez l\'humain, pourquoi est-ce le spermatozoïde du père qui détermine le sexe génétique du bébé?',
+        options: [
+          'Parce que l\'ovule de la mère contient 50 % de chromosomes X et 50 % de chromosomes Y.',
+          'Parce que le père possède 46 chromosomes Y dans toutes ses cellules.',
+          'Parce que la mère ne transmet aucun chromosome sexuel à son ovule.',
+          'Parce que l\'ovule porte toujours un X (100 %), alors que le spermatozoïde porte soit un X (50 %), soit un Y (50 %).'
+        ],
+        correct: 3,
+        analogie: 'La mère (XX) ne peut donner qu\'un X dans son ovule; c\'est donc le spermatozoïde du père (XY) qui tranche entre X (fille XX) et Y (garçon XY).',
+        scientifique: 'La femme étant XX, 100 % de ses ovocytes portent un chromosome X; l\'homme étant XY, il produit 50 % de spermatozoïdes X et 50 % de spermatozoïdes Y, déterminant le sexe du zygote.'
+      },
+      {
+        cat: 'Détermination XX / XY',
+        q: 'Un spermatozoïde humain contenant 22 autosomes et un chromosome sexuel X féconde un ovule normal. Quel sera le caryotype de la cellule-œuf obtenue?',
+        options: [
+          '46 chromosomes avec une 23e paire XX (fille).',
+          '46 chromosomes avec une 23e paire XY (garçon).',
+          '23 chromosomes avec un seul chromosome X.',
+          '46 chromosomes avec une 23e paire YY.'
+        ],
+        correct: 0,
+        analogie: 'L\'ovule apporte toujours un X (23 chromosomes) et le spermatozoïde apporte ici un autre X (23 chromosomes) : 23 + 23 = 46 chromosomes avec la paire XX (une fille)!',
+        scientifique: 'La fusion de l\'ovocyte (22 + X) et d\'un spermatozoïde (22 + X) rétablit un zygote diploïde à 46 chromosomes dont la 23e paire est XX (sexe féminin).'
+      },
+      {
+        cat: 'Fécondation (23 + 23 = 46)',
+        q: 'Quel est le rôle essentiel de la fécondation sur le nombre de chromosomes de l\'espèce humaine?',
+        options: [
+          'Elle réduit le nombre de chromosomes de 46 à 23.',
+          'Elle réunit deux gamètes haploïdes de 23 chromosomes pour rétablir une cellule-œuf diploïde de 46 chromosomes.',
+          'Elle multiplie le nombre de chromosomes à 92 pour toute la vie.',
+          'Elle sépare une cellule de 46 chromosomes en quatre spermatozoïdes.'
+        ],
+        correct: 1,
+        analogie: 'La fécondation recolle les deux moitiés de la recette (23 de l\'ovule + 23 du spermatozoïde) pour reformer une cellule complète de 46 chromosomes.',
+        scientifique: 'La fécondation assure la fusion des noyaux haploïdes des deux gamètes (n = 23 + n = 23) afin de rétablir le nombre diploïde caractéristique de l\'espèce (2n = 46).'
+      },
+      {
+        cat: 'Utilité de la Mitose',
+        q: 'À quoi sert principalement la mitose dans le corps humain?',
+        options: [
+          'À assurer la croissance du corps et la réparation des tissus blessés en produisant des cellules identiques à 46 chromosomes.',
+          'À fabriquer des ovules et des spermatozoïdes à 23 chromosomes.',
+          'À mélanger les gènes du père et de la mère par enjambement.',
+          'À réduire de moitié le nombre de chromosomes avant la fécondation.'
+        ],
+        correct: 0,
+        analogie: 'La mitose est une photocopieuse conforme : elle fabrique des cellules identiques (46 → 46) pour faire grandir l\'enfant ou remplacer des cellules usées.',
+        scientifique: 'La mitose produit deux cellules filles diploïdes (2n = 46) génétiquement identiques à la cellule mère, permettant la croissance de l\'organisme et la régénération des tissus.'
+      },
+      {
+        cat: 'Mitose en situation réelle',
+        q: 'Tu te coupes légèrement le doigt en cuisinant et, quelques jours plus tard, de nouvelles cellules de peau ont refermé la plaie. Quel type de division cellulaire a permis cette guérison?',
+        options: [
+          'La méiose, car elle produit des gamètes.',
+          'La mitose, car elle produit des cellules de peau identiques à 46 chromosomes.',
+          'La fécondation, car elle fusionne deux ovules.',
+          'L\'enjambement, car il change le groupe sanguin de la peau.'
+        ],
+        correct: 1,
+        analogie: 'Pour réparer une coupure, il faut fabriquer des copies exactes des cellules de peau voisines (46 chromosomes) : c\'est le travail de la mitose!',
+        scientifique: 'La cicatrisation repose sur la prolifération par mitose de cellules somatiques diploïdes (46 chromosomes) identiques aux cellules épidermiques voisines.'
+      },
+      {
+        cat: 'Comparaison Mitose vs Méiose',
+        q: 'Laquelle de ces affirmations décrit une différence vraie entre la mitose et la méiose?',
+        options: [
+          'La mitose donne des cellules à 23 chromosomes, alors que la méiose donne des cellules à 46 chromosomes.',
+          'La mitose produit des cellules génétiquement différentes, alors que la méiose produit des clones identiques.',
+          'La mitose conserve le nombre de chromosomes (46 → 46) sans enjambement, alors que la méiose le réduit de moitié (46 → 23) avec enjambement.',
+          'La mitose a lieu uniquement dans les ovaires et la méiose uniquement dans les os.'
+        ],
+        correct: 2,
+        analogie: 'La mitose photocopie à l\'identique (46 → 46), tandis que la méiose mélange les cartes (enjambement) et coupe le paquet en deux (46 → 23).',
+        scientifique: 'La mitose maintient la diploïdie (46 → 46) sans recombinaison, alors que la méiose réduit la ploïdie de moitié (46 → 23) tout en réalisant un brassage génétique par enjambement.'
+      },
+      {
+        cat: 'Rôle de l\'enjambement',
+        q: 'Quel est l\'effet principal de l\'enjambement lors de la méiose?',
+        options: [
+          'Il coupe la membrane cellulaire en quatre morceaux.',
+          'Il permet aux chromosomes homologues maternel et paternel d\'échanger des segments d\'ADN, créant ainsi de la diversité génétique.',
+          'Il empêche le dédoublement des chromosomes avant la 1re division.',
+          'Il rend tous les gamètes parfaitement identiques les uns aux autres.'
+        ],
+        correct: 1,
+        analogie: 'Lors de l\'enjambement, le chromosome de la mère et celui du père se croisent et échangent un bout d\'extrémité, créant des chromosomes bicolores uniques!',
+        scientifique: 'L\'enjambement (crossing-over) permet un échange réciproque de segments chromatidiens entre chromosomes homologues, augmentant considérablement la diversité génétique des gamètes.'
+      },
+      {
+        cat: 'Diversité génétique',
+        q: 'Pourquoi deux frères ou sœurs ayant exactement les mêmes parents biologiques ne se ressemblent-ils pas comme des jumeaux identiques?',
+        options: [
+          'Parce que leurs cellules de peau contiennent 23 chromosomes au lieu de 46.',
+          'Parce que la mitose mélange les chromosomes avant chaque repas.',
+          'Parce que l\'enjambement et le tirage au sort des 23 chromosomes lors de la méiose rendent chaque ovule et chaque spermatozoïde unique.',
+          'Parce que le père transmet 40 chromosomes et la mère seulement 6.'
+        ],
+        correct: 2,
+        analogie: 'Chaque ovule et chaque spermatozoïde est un tirage au sort unique (mélange rose [M] et bleu [P] remanié par enjambement) : deux fécondations ne donnent jamais le même tirage!',
+        scientifique: 'La recombinaison par enjambement et la ségrégation indépendante des 23 paires lors de la méiose génèrent des gamètes uniques, produisant des zygotes génétiquement distincts.'
+      },
+      {
+        cat: 'Passage de 46 à 23 en Méiose',
+        q: 'En réalité biologique, pourquoi la méiose fait-elle passer le nombre de chromosomes de 46 dans la cellule mère à 23 dans chacun des 4 gamètes?',
+        options: [
+          'Parce que l\'ADN est dédoublé deux fois de suite avant chaque division.',
+          'Parce que la moitié des chromosomes est détruite dans le cytoplasme.',
+          'Parce qu\'il y a un seul dédoublement de l\'ADN au départ, suivi de deux divisions cellulaires successives (donc aucun dédoublement avant la 2e division).',
+          'Parce que les chromosomes du père disparaissent lors de la 2e division.'
+        ],
+        correct: 2,
+        analogie: 'On fait une seule photocopie de l\'ADN au début, puis on divise deux fois de suite : sans deuxième photocopie, chaque gamète final reçoit la moitié (23 chromosomes)!',
+        scientifique: 'La méiose comporte une unique réplication de l\'ADN suivie de deux divisions successives (méiose I et méiose II) sans réplication intermédiaire, réduisant le génome de 2n = 46 à n = 23.'
+      },
+      {
+        cat: 'Lecture d\'un caryotype',
+        q: 'En observant le caryotype d\'une cellule humaine, tu comptes 23 paires de chromosomes et tu remarques que la 23e paire est formée d\'un grand chromosome X et d\'un petit chromosome Y. De quelle cellule s\'agit-il?',
+        options: [
+          'D\'un ovule humain (gamète femelle).',
+          'D\'un spermatozoïde humain (gamète mâle).',
+          'D\'une cellule normale (diploïde) d\'une femme.',
+          'D\'une cellule normale (diploïde) d\'un homme.'
+        ],
+        correct: 3,
+        analogie: 'Les chromosomes sont rangés par 23 paires (donc 46 au total : cellule normale) et la paire XY désigne un homme.',
+        scientifique: 'La présence de 23 paires homologues (2n = 46) indique une cellule somatique diploïde, et la formule gonosomique XY correspond au sexe masculin.'
+      },
+      {
+        cat: 'Lecture d\'un caryotype',
+        q: 'Sur un caryotype, tu observes 23 chromosomes simples (non placés en paires) et le 23e chromosome est un petit chromosome Y. Que peux-tu affirmer avec certitude?',
+        options: [
+          'Il s\'agit d\'un ovule produit par une femme.',
+          'Il s\'agit d\'une cellule normale de la peau d\'un homme.',
+          'Il s\'agit d\'un spermatozoïde (gamète mâle haploïde) produit par un homme.',
+          'Il s\'agit d\'une cellule en train de faire la mitose.'
+        ],
+        correct: 2,
+        analogie: 'Il n\'y a que 23 chromosomes tout seuls (c\'est donc un gamète) et la présence du petit chromosome Y prouve que c\'est un spermatozoïde!',
+        scientifique: 'Un caryotype haploïde de 23 chromosomes non appariés comportant le gonosome Y correspond obligatoirement à un spermatozoïde humain.'
+      },
+      {
+        cat: 'Lien vers les Biotechnologies',
+        q: 'Lors du clonage reproductif (comme pour la brebis Dolly), on retire le noyau à 23 chromosomes d\'un ovule pour le remplacer par le noyau complet d\'une cellule adulte. Combien de chromosomes contient ce noyau adulte inséré?',
+        options: [
+          '23 chromosomes (haploïde), comme un spermatozoïde.',
+          '46 chromosomes (diploïde, 23 paires chez l\'humain), soit tout le bagage génétique de l\'individu à cloner.',
+          '0 chromosome, car l\'ADN est dans la membrane.',
+          '92 chromosomes (46 paires).'
+        ],
+        correct: 1,
+        analogie: 'En glissant directement le disque dur complet (46 chromosomes chez l\'humain) dans l\'ovule vidé, l\'embryon a déjà toutes ses paires sans fécondation!',
+        scientifique: 'Le transfert d\'un noyau somatique diploïde (2n = 46 chez l\'humain) dans un ovocyte énucléé fournit l\'intégralité du génome nucléaire du donneur sans fécondation.'
+      }
+    ];
+
+    const QUIZ_SESSION_SIZE = 8;
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function buildRandomQuizSession() {
+      const selected = shuffleArray(QUIZ_BANK).slice(0, QUIZ_SESSION_SIZE);
+      state.activeQuestions = selected.map(item => {
+        const taggedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.correct
+        }));
+        const shuffledOptions = shuffleArray(taggedOptions);
+        const newCorrectIdx = shuffledOptions.findIndex(o => o.isCorrect);
+        return {
+          cat: item.cat,
+          q: item.q,
+          options: shuffledOptions.map(o => o.text),
+          correct: newCorrectIdx,
+          analogie: item.analogie,
+          scientifique: item.scientifique
+        };
+      });
+    }
+
+    function speakQuizQuestion() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const btn = document.getElementById('tts-quiz-q-btn');
+        if (!btn) return;
+
+        if (state.speakingId === 'tts-quiz-q-btn' && window.speechSynthesis.speaking) {
+          stopSpeech();
+          return;
+        }
+
+        stopSpeech();
+        const q = state.activeQuestions[state.qIndex];
+        if (!q) return;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        const optionsText = q.options.map((opt, idx) => `Choix ${letters[idx]} : ${opt}`).join(' ');
+        const fullText = formatTextForSpeech(`Question ${state.qIndex + 1} sur ${state.activeQuestions.length}. ${q.q} ${optionsText}`);
+
+        const utter = new SpeechSynthesisUtterance(fullText);
+        utter.lang = 'fr-CA';
+        utter.rate = 0.96;
+        pickFrenchCanadaVoice(utter);
+        utter.onend = () => {
+          state.speakingId = null;
+          resetAllSpeakButtons();
+        };
+        utter.onerror = () => {
+          state.speakingId = null;
+          resetAllSpeakButtons();
+        };
+
+        state.speakingId = 'tts-quiz-q-btn';
+        btn.classList.add('speaking');
+        btn.innerHTML = '<span>🔊</span><span>Lecture...</span>';
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.error('Erreur lecture vocale question :', err);
+      }
+    }
+
+    function renderQuiz() {
+      stopSpeech();
+      if (!Array.isArray(state.activeQuestions) || state.activeQuestions.length === 0) {
+        buildRandomQuizSession();
+      }
+      const q = state.activeQuestions[state.qIndex];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('quiz-score-pill').textContent = `Score : ${state.score} / ${state.activeQuestions.length}`;
+      document.getElementById('quiz-counter').textContent = `Question ${state.qIndex + 1} sur ${state.activeQuestions.length} (tirage aléatoire sur ${QUIZ_BANK.length})`;
+      document.getElementById('quiz-progress').style.width = `${((state.qIndex + 1) / state.activeQuestions.length) * 100}%`;
+
+      document.getElementById('q-category').textContent = q.cat;
+      document.getElementById('q-text').textContent = q.q;
+
+      const optList = document.getElementById('q-options');
+      optList.innerHTML = q.options.map((optText, idx) => `
+        <button type="button" class="opt-btn" id="opt-${idx}" onclick="answerQuiz(${idx})">
+          <span class="opt-letter">${letters[idx]}</span>
+          <span>${optText}</span>
+        </button>
+      `).join('');
+
+      const fb = document.getElementById('q-feedback');
+      fb.className = 'feedback-banner';
+      document.getElementById('btn-next-q').style.display = 'none';
+      state.answered = false;
+    }
+
+    function renderQuizFeedbackOnly() {
+      const q = state.activeQuestions[state.qIndex];
+      if (!q) return;
+      document.getElementById('q-feedback-text').textContent = q[state.explanationLang];
+    }
+
+    function answerQuiz(chosenIdx) {
+      if (state.answered) return;
+      stopSpeech();
+      state.answered = true;
+
+      const q = state.activeQuestions[state.qIndex];
+      const isRight = chosenIdx === q.correct;
+      if (isRight) state.score++;
+
+      document.getElementById('quiz-score-pill').textContent = `Score : ${state.score} / ${state.activeQuestions.length}`;
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById('opt-' + idx);
+        btn.disabled = true;
+        if (idx === q.correct) {
+          btn.classList.add('correct');
+        } else if (idx === chosenIdx && !isRight) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      const fb = document.getElementById('q-feedback');
+      const fbTitle = document.getElementById('q-feedback-title');
+      const fbText = document.getElementById('q-feedback-text');
+
+      if (isRight) {
+        fb.className = 'feedback-banner visible ok';
+        fbTitle.textContent = '✅ Bonne réponse !';
+      } else {
+        fb.className = 'feedback-banner visible ko';
+        fbTitle.textContent = '❌ Pas tout à fait — voici pourquoi :';
+      }
+      fbText.textContent = q[state.explanationLang];
+
+      const nextBtn = document.getElementById('btn-next-q');
+      nextBtn.textContent = state.qIndex === state.activeQuestions.length - 1 ? 'Voir mon résultat final 🏆' : 'Question suivante ▶';
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    function nextQuestion() {
+      stopSpeech();
+      if (state.qIndex < state.activeQuestions.length - 1) {
+        state.qIndex++;
+        renderQuiz();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      stopSpeech();
+      document.getElementById('quiz-active-area').style.display = 'none';
+      const summary = document.getElementById('quiz-summary-area');
+      summary.style.display = 'block';
+
+      const pct = Math.round((state.score / state.activeQuestions.length) * 100);
+      let emoji = '🏆';
+      let title = 'Excellent travail !';
+      if (pct < 50) {
+        emoji = '🔬';
+        title = 'Continue de t\'entraîner !';
+      } else if (pct < 80) {
+        emoji = '👏';
+        title = 'Bon résultat !';
+      }
+
+      document.getElementById('final-emoji').textContent = emoji;
+      document.getElementById('final-title').textContent = `${title} (${state.score} / ${state.activeQuestions.length} — ${pct} %)`;
+      document.getElementById('final-msg').textContent =
+        'Recommence pour tirer une nouvelle série aléatoire de 8 questions parmi les 20 de la banque!';
+    }
+
+    function restartQuiz() {
+      stopSpeech();
+      buildRandomQuizSession();
+      state.qIndex = 0;
+      state.score = 0;
+      state.answered = false;
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'block';
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGlobalMemo();
+      renderDnaSection();
+      initGameteAutosomes();
+      renderKaryotypeSection();
+      renderFertilizationSection();
+      renderDivisionTab();
+      buildRandomQuizSession();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

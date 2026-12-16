@@ -1,0 +1,3876 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur : Immunité et vaccination (3e secondaire)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --analogie-color: #7e22ce;
+      --analogie-bg: #faf5ff;
+      --analogie-border: #d8b4fe;
+      --valid-color: #059669;
+      --valid-bg: #ecfdf5;
+      --valid-border: #a7f3d0;
+      --warn-color: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger-color: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --info-color: #0284c7;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       1. EN-TÊTE STANDARDISÉ SUR 3 LIGNES
+    ========================================================================= */
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 14px 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e11d48, #4f46e5);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .brand-lines h1 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .brand-lines .subtitle-course {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .brand-lines .subtitle-credits {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       2. BARRE D'OUTILS COMMUNE SOUS L'EN-TÊTE
+    ========================================================================= */
+    .common-toolbar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .common-toolbar-inner {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bascule Analogie <-> Scientifique */
+    .vocab-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      gap: 4px;
+    }
+
+    .vocab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vocab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text);
+    }
+
+    .vocab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.28);
+    }
+
+    .vocab-btn.active.analogie-active {
+      background: #7e22ce;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(126, 34, 206, 0.28);
+    }
+
+    /* Boutons communs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled,
+    .btn.is-disabled {
+      background: #e2e8f0 !important;
+      border: 1.5px dashed #94a3b8 !important;
+      color: #64748b !important;
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-guide-global {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .btn-guide-global:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
+    .btn-help {
+      background: #faf5ff;
+      border-color: #c084fc;
+      color: #6b21a8;
+    }
+
+    .btn-help:hover:not(:disabled) {
+      background: #f3e8ff;
+    }
+
+    .btn-valid {
+      background: var(--valid-color);
+      border-color: var(--valid-color);
+      color: #ffffff;
+    }
+
+    .btn-valid:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-audio {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .btn-audio:hover:not(:disabled) {
+      background: #dcfce7;
+    }
+
+    .btn-audio.speaking,
+    .btn-audio.auto-on {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       3. TIROIRS DÉPLIABLES COMMUNS (MODE D'EMPLOI GLOBAL & AIDE-MÉMOIRE)
+    ========================================================================= */
+    .top-drawer {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: none;
+    }
+
+    .top-drawer.open {
+      display: block;
+    }
+
+    .drawer-card {
+      background: var(--surface);
+      border: 2px solid #c084fc;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(107, 33, 168, 0.08);
+    }
+
+    .drawer-card.guide-global-card {
+      border-color: #60a5fa;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    }
+
+    .memo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .guide-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+    }
+
+    .guide-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .guide-col h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .guide-col ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .memo-section-block {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .memo-section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .memo-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .memo-section-head h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .lexique-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .lexique-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .lexique-table th {
+      background: #eef2ff;
+      color: #1e1b4b;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .lexique-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .lexique-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rigor-note {
+      background: var(--warn-bg);
+      border-left: 4px solid #f59e0b;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       4. BARRE DE LÉGENDE DES 5 ACTEURS + BARRE D'ONGLETS
+    ========================================================================= */
+    .legend-bar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .legend-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .legend-icon {
+      font-size: 1.35rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+    }
+
+    .legend-info {
+      min-width: 0;
+    }
+
+    .legend-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tabs-bar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .tabs-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================================
+       5. CONTENEUR PRINCIPAL & MODE D'EMPLOI PROPRE À CHAQUE ONGLET
+    ========================================================================= */
+    main {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+
+    .tab-guide-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .analogie-context-pill {
+      display: none;
+      background: var(--analogie-bg);
+      border: 1.5px solid var(--analogie-border);
+      color: #581c87;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      flex: 1;
+    }
+
+    body.mode-analogie .analogie-context-pill {
+      display: block;
+    }
+
+    .btn-guide-toggle {
+      background: #ffffff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      margin-left: auto;
+    }
+
+    .btn-guide-toggle:hover {
+      background: #eff6ff;
+    }
+
+    .tab-guide-drawer {
+      display: none;
+      background: #ffffff;
+      border: 2px solid #60a5fa;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .tab-guide-drawer.open {
+      display: block;
+    }
+
+    .tab-guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .tab-challenge-note {
+      margin-top: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: #78350f;
+    }
+
+    /* =========================================================================
+       6. GRILLE DE SIMULATION : PANNEAU DE CONTRÔLE + SCÈNE CANVAS
+    ========================================================================= */
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .control-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .panel-section {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .panel-section.active {
+      display: flex;
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .group-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .btn-action {
+      width: 100%;
+      justify-content: space-between;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      text-align: left;
+    }
+
+    .btn-virus { background: #faf5ff; border-color: #c084fc; color: #581c87; }
+    .btn-virus:hover:not(:disabled) { background: #f3e8ff; }
+
+    .btn-bacillus { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .btn-bacillus:hover:not(:disabled) { background: #d1fae5; }
+
+    .btn-strep { background: #fdf2f8; border-color: #f9a8d4; color: #831843; }
+    .btn-strep:hover:not(:disabled) { background: #fce7f3; }
+
+    .btn-cocktail { background: #eef2ff; border-color: #818cf8; color: #312e81; font-weight: 800; }
+    .btn-cocktail:hover:not(:disabled) { background: #e0e7ff; }
+
+    .btn-star { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+    .btn-star:hover:not(:disabled) { background: #fef3c7; }
+
+    .btn-square { background: #ecfeff; border-color: #67e8f9; color: #164e63; }
+    .btn-square:hover:not(:disabled) { background: #cffafe; }
+
+    .btn-triangle { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .btn-triangle:hover:not(:disabled) { background: #fee2e2; }
+
+    /* Cartes scénarios (Onglet 2) */
+    .scenario-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: left;
+      font-family: Arial, Helvetica, sans-serif;
+      transition: all 0.15s ease;
+    }
+
+    .scenario-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .scenario-btn.scen-1 { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .scenario-btn.scen-2 { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+    .scenario-btn.scen-3 { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+
+    .scenario-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .scenario-desc {
+      font-size: 0.77rem;
+      line-height: 1.38;
+      margin-top: 2px;
+      opacity: 0.92;
+    }
+
+    .steps-box {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-line {
+      padding: 3px 7px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .step-line.active-step {
+      background: var(--valid-bg);
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      font-weight: 800;
+    }
+
+    .step-line.done-step {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    /* Onglet 3 : Vaccination & Défi prédiction */
+    .vac-select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .prediction-box {
+      background: #eef2ff;
+      border: 1.5px solid #a5b4fc;
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pred-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-pred {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .btn-pred:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-pred.selected-safe {
+      background: var(--valid-bg);
+      border-color: var(--valid-color);
+      color: #065f46;
+    }
+
+    .btn-pred.selected-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-color);
+      color: #7f1d1d;
+    }
+
+    .prediction-feedback {
+      font-size: 0.78rem;
+      padding: 7px 9px;
+      border-radius: 8px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .prediction-feedback.info {
+      display: block;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: #0c4a6e;
+    }
+
+    .prediction-feedback.correct {
+      display: block;
+      background: var(--valid-bg);
+      border: 1px solid var(--valid-border);
+      color: #065f46;
+    }
+
+    .prediction-feedback.wrong {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    /* Carte État du patient */
+    .patient-card {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .health-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .health-track {
+      width: 100%;
+      height: 13px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .health-fill {
+      height: 100%;
+      background: var(--valid-color);
+      border-radius: 99px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+      width: 100%;
+    }
+
+    .memory-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.8rem;
+    }
+
+    .mem-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--warn-bg);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    /* =========================================================================
+       7. ZONE CANVAS + JOURNAL D'OBSERVATION
+    ========================================================================= */
+    .canvas-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-card {
+      background: #0f172a;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 510px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .canvas-top-bar {
+      position: absolute;
+      top: 0;
+      inset-x: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid #334155;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #f8fafc;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    .canvas-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .canvas-counters {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .canvas-step-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #c7d2fe;
+    }
+
+    .hud-scan-box {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: #f8fafc;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .hud-scan-box.show {
+      display: flex;
+    }
+
+    #canvas-wrapper {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 510px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Journal d'observation (encadré clair avec bouton d'écoute en haut à droite) */
+    .log-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .log-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .log-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .log-body {
+      font-size: 0.89rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .sim-workspace {
+        grid-template-columns: 1fr;
+      }
+      .legend-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tabs-list,
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. EN-TÊTE STANDARDISÉ SUR 3 LIGNES
+  ========================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">&#128737;&#65039;</div>
+        <div class="brand-lines">
+          <h1>Simulateur : Immunité et vaccination</h1>
+          <div class="subtitle-course">Science et technologie &bull; 3e secondaire (Québec)</div>
+          <div class="subtitle-credits">Conception pédagogique : Michaël Lainesse &bull; Développement assisté par IA (Gemini) &bull; Décembre 2026</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button type="button" class="btn btn-primary" onclick="downloadOffline()">
+          &#128190; Télécharger (.html hors ligne)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. BARRE D'OUTILS COMMUNE SOUS L'EN-TÊTE
+  ========================================================================== -->
+  <div class="common-toolbar">
+    <div class="common-toolbar-inner">
+      <div class="toolbar-left">
+        <button type="button" class="btn btn-guide-global" onclick="toggleGlobalGuide()">
+          &#128216; Mode d'emploi
+        </button>
+
+        <button type="button" class="btn btn-help" onclick="toggleMemo()">
+          &#128214; Aide-mémoire
+        </button>
+
+        <div class="vocab-toggle" role="group" aria-label="Mode de vocabulaire">
+          <button type="button" class="vocab-btn active analogie-active" id="btn-mode-analogy" onclick="setMode('analogy')">
+            &#128054; Analogie
+          </button>
+          <button type="button" class="vocab-btn" id="btn-mode-science" onclick="setMode('science')">
+            &#128300; Scientifique
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" id="btn-auto-tts" onclick="toggleAutoTTS()" class="btn btn-audio" title="Activer ou désactiver la lecture vocale automatique du journal">
+          &#128264; Lecture auto : OFF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       3. TIROIR GLOBAL : MODE D'EMPLOI DU SIMULATEUR
+  ========================================================================== -->
+  <section id="globalGuideDrawer" class="top-drawer">
+    <div class="drawer-card guide-global-card">
+      <div class="memo-header">
+        <h2 style="font-size:1.05rem; font-weight:800; color:#1e3a8a;">&#128216; Mode d'emploi général du simulateur</h2>
+        <button type="button" class="btn" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleGlobalGuide()">Fermer &times;</button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#1d4ed8;">&#129517; Parcours recommandé dans les 3 onglets</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnGlobal1" onclick="toggleSpeakElement('globalGuideBody1', 'audioBtnGlobal1')">&#128266; Écouter</button>
+          </div>
+          <ul id="globalGuideBody1">
+            <li><strong>Onglet 1 — Spécificité Clé-Serrure :</strong> Teste comment chaque anticorps (ou chien de garde) ne se fixe qu'à son antigène (code-barres) complémentaire, puis élimine les complexes immobilisés.</li>
+            <li><strong>Onglet 2 — Scénario d'Infection (5 étapes) :</strong> Compare la 1re infection lente, la 2e attaque rapide grâce à la mémoire immunitaire et l'effet d'un variant muté.</li>
+            <li><strong>Onglet 3 — Vaccination &amp; Mémoire :</strong> Administre un vaccin sans danger (santé à 100 %), prédis le résultat puis vérifie la protection lors d'une vraie infection.</li>
+          </ul>
+        </div>
+
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#6b21a8;">&#128736;&#65039; Outils disponibles en haut</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnGlobal2" onclick="toggleSpeakElement('globalGuideBody2', 'audioBtnGlobal2')">&#128266; Écouter</button>
+          </div>
+          <ul id="globalGuideBody2">
+            <li><strong>Aide-mémoire :</strong> Regroupe le tableau de correspondance Analogie &harr; Scientifique et la distinction essentielle entre un vaccin et un anticorps.</li>
+            <li><strong>Bascule Analogie &harr; Scientifique :</strong> Passe instantanément de l'histoire imagée (<em>Méchant, Code-barres, Détective, Chien de garde, Policier</em>) au vocabulaire scientifique officiel.</li>
+            <li><strong>Lecture vocale (&#128266;) :</strong> Chaque petit encadré dispose de son propre bouton d'écoute hors ligne sans lecture des émojis.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       4. TIROIR GLOBAL : AIDE-MÉMOIRE DES CONCEPTS (LECTURE PAR PETIT ENCADRÉ)
+  ========================================================================== -->
+  <section id="memoDrawer" class="top-drawer">
+    <div class="drawer-card">
+      <div class="memo-header">
+        <h2 style="font-size:1.05rem; font-weight:800;">&#128214; Aide-mémoire — Immunité spécifique et vaccination</h2>
+        <button type="button" class="btn" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleMemo()">Fermer &times;</button>
+      </div>
+
+      <!-- Section 1 : Tableau Analogie <-> Science -->
+      <div class="memo-section-block">
+        <div class="memo-section-head">
+          <h3>1. Correspondance Analogie &harr; Termes scientifiques (3e secondaire)</h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemo1" onclick="toggleSpeakElement('memoLexiqueSpeak', 'audioBtnMemo1')">&#128266; Écouter</button>
+        </div>
+        <div id="memoLexiqueSpeak" class="lexique-table-wrap">
+          <table class="lexique-table">
+            <thead>
+              <tr>
+                <th>Repère</th>
+                <th>&#128054; Mode Analogie</th>
+                <th>&#128300; Terme Scientifique</th>
+                <th>Rôle dans le système immunitaire</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>&#128126; &#128138; &#128255;</td>
+                <td style="font-weight:800; color:#7e22ce;">Méchant (Microbe)</td>
+                <td style="font-weight:800; color:#4338ca;">Agent pathogène</td>
+                <td>Micro-organisme (virus ou bactérie) qui envahit l'organisme et peut causer une maladie.</td>
+              </tr>
+              <tr>
+                <td>&#127775; &#128998; &#128314;</td>
+                <td style="font-weight:800; color:#7e22ce;">Code-barres d'identité</td>
+                <td style="font-weight:800; color:#4338ca;">Antigène</td>
+                <td>Protéine ou molécule située à la surface de l'intrus permettant de l'identifier.</td>
+              </tr>
+              <tr>
+                <td>&#128373;&#65039; / CPA</td>
+                <td style="font-weight:800; color:#7e22ce;">Globule Détective</td>
+                <td style="font-weight:800; color:#4338ca;">Globule blanc CPA</td>
+                <td>Cellule présentatrice d'antigène qui analyse l'intrus et déclenche la fabrication des bons anticorps.</td>
+              </tr>
+              <tr>
+                <td>&#128054; / Y</td>
+                <td style="font-weight:800; color:#7e22ce;">Chien de garde</td>
+                <td style="font-weight:800; color:#4338ca;">Anticorps (en Y)</td>
+                <td>Protéine spécifique qui se fixe uniquement à l'antigène complémentaire (principe clé-serrure) pour neutraliser le microbe.</td>
+              </tr>
+              <tr>
+                <td>&#128110; / Macro</td>
+                <td style="font-weight:800; color:#7e22ce;">Policier-nettoyeur</td>
+                <td style="font-weight:800; color:#4338ca;">Macrophage (Phagocytose)</td>
+                <td>Globule blanc qui engloutit et digère les microbes déjà neutralisés par les anticorps.</td>
+              </tr>
+              <tr>
+                <td>&#128737;&#65039; &#127775;</td>
+                <td style="font-weight:800; color:#7e22ce;">Patrouille de réserve</td>
+                <td style="font-weight:800; color:#4338ca;">Mémoire immunitaire</td>
+                <td>Conservation d'anticorps et de cellules mémoire après une infection ou un vaccin pour neutraliser immédiatement le même microbe plus tard.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 2 : Distinction Vaccin vs Anticorps -->
+      <div class="memo-section-block">
+        <div class="memo-section-head">
+          <h3>2. Astuce d'examen : Vaccin vs Anticorps</h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemo2" onclick="toggleSpeakElement('memoTipSpeak', 'audioBtnMemo2')">&#128266; Écouter</button>
+        </div>
+        <div id="memoTipSpeak" class="rigor-note">
+          <strong>Ne pas confondre vaccin et anticorps :</strong><br>
+          &bull; Un <strong>vaccin</strong> contient des <strong>antigènes inoffensifs</strong> (agent pathogène inactivé/affaibli ou fragments d'antigènes isolés) : il <em>entraîne</em> notre corps à fabriquer lui-même ses anticorps et sa <strong>mémoire immunitaire</strong> avant toute vraie maladie.<br>
+          &bull; Un <strong>anticorps</strong> est la <strong>protéine de défense</strong> produite par nos propres globules blancs pour verrouiller un antigène précis selon la complémentarité clé-serrure.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. BARRE DE LÉGENDE DYNAMIQUE (5 ACTEURS)
+  ========================================================================== -->
+  <div class="legend-bar">
+    <div class="legend-grid">
+      <div class="legend-card">
+        <div class="legend-icon">&#128126;</div>
+        <div class="legend-info">
+          <div id="leg-path-title" class="legend-title">Méchant (Microbe)</div>
+          <div id="leg-path-sub" class="legend-sub">Virus, Bacille, Streptocoque</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <div class="legend-icon" style="font-size:1rem;">&#127775;&#128998;&#128314;</div>
+        <div class="legend-info">
+          <div id="leg-ag-title" class="legend-title">Code-barres</div>
+          <div id="leg-ag-sub" class="legend-sub">Forme géométrique sur l'intrus</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <div id="leg-det-icon" class="legend-icon">&#128373;&#65039;</div>
+        <div class="legend-info">
+          <div id="leg-det-title" class="legend-title">Globule Détective</div>
+          <div id="leg-det-sub" class="legend-sub">Identifie le code-barres du méchant</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <div id="leg-ab-icon" class="legend-icon" style="color:#d97706;">&#128054;</div>
+        <div class="legend-info">
+          <div id="leg-ab-title" class="legend-title">Chien de Garde</div>
+          <div id="leg-ab-sub" class="legend-sub">Immobilise seulement le méchant</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <div id="leg-phago-icon" class="legend-icon">&#128110;</div>
+        <div class="legend-info">
+          <div id="leg-phago-title" class="legend-title">Policier-Nettoyeur</div>
+          <div id="leg-phago-sub" class="legend-sub">Élimine les méchants immobilisés</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       6. BARRE D'ONGLETS DES 3 ACTIVITÉS
+  ========================================================================== -->
+  <div class="tabs-bar">
+    <div class="tabs-list">
+      <button type="button" onclick="setTab('specificity')" id="tab-specificity" class="tab-btn active">
+        1. Spécificité Clé-Serrure
+      </button>
+      <button type="button" onclick="setTab('infection')" id="tab-infection" class="tab-btn">
+        2. Scénario d'Infection (5 étapes)
+      </button>
+      <button type="button" onclick="setTab('vaccine')" id="tab-vaccine" class="tab-btn">
+        3. Vaccination &amp; Mémoire
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       7. CONTENEUR PRINCIPAL
+  ========================================================================== -->
+  <main>
+    <!-- Barre supérieure de l'onglet actif : rappel analogique + bouton Mode d'emploi -->
+    <div class="tab-guide-bar">
+      <div class="analogie-context-pill" id="tabAnalogiePill">
+        &#128054; <strong>Repère analogique actif :</strong> Chaque <strong>chien de garde</strong> porte un collier adapté à un seul <strong>code-barres</strong>. Les <strong>policiers-nettoyeurs</strong> n'interviennent que lorsque le méchant est déjà immobilisé !
+      </div>
+      <button type="button" class="btn btn-guide-toggle" onclick="toggleTabGuide()">
+        &#128216; Mode d'emploi : Quoi faire dans cet onglet ?
+      </button>
+    </div>
+
+    <!-- Tiroir dépliable Mode d'emploi propre à l'onglet actif -->
+    <div id="tabGuideDrawer" class="tab-guide-drawer">
+      <div class="tab-guide-header">
+        <strong id="tabGuideTitle" style="font-size:0.96rem; color:#1e3a8a;">&#128216; Mode d'emploi — 1. Spécificité Clé-Serrure</strong>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleTabGuide()">Fermer &times;</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#1d4ed8;">&#127918; Ce que tu peux faire</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnTabFaire" onclick="toggleSpeakElement('tabGuideFaireBody', 'audioBtnTabFaire')">&#128266; Écouter</button>
+          </div>
+          <ul id="tabGuideFaireBody"></ul>
+        </div>
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#065f46;">&#129504; Ce que tu dois comprendre</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnTabComprendre" onclick="toggleSpeakElement('tabGuideComprendreBody', 'audioBtnTabComprendre')">&#128266; Écouter</button>
+          </div>
+          <ul id="tabGuideComprendreBody"></ul>
+        </div>
+      </div>
+      <div id="tabGuideChallenge" class="tab-challenge-note"></div>
+    </div>
+
+    <!-- Espace de travail principal : Contrôles à gauche + Canvas & Journal à droite -->
+    <div class="sim-workspace">
+
+      <!-- COLONNE GAUCHE : PANNEAUX D'ACTION + ÉTAT DU PATIENT -->
+      <aside class="control-column">
+
+        <!-- ONGLET 1 : SPÉCIFICITÉ CLÉ-SERRURE -->
+        <div id="panel-specificity" class="card panel-section active">
+          <h2 class="panel-title">&#128273; Spécificité Clé-Serrure</h2>
+          <p id="spec-intro" class="panel-desc">
+            Ajoute des microbes et lâche des chiens de garde : seul le chien possédant le récepteur complémentaire peut verrouiller le méchant.
+          </p>
+
+          <div id="spec-add-label" class="group-label">1. Ajouter des microbes (+3 à la fois) :</div>
+          <div class="action-stack">
+            <button type="button" onclick="addSpecMicrobes('virus', 'STAR')" class="btn btn-action btn-virus">
+              <span id="spec-btn-virus">+ 3 Virus (Code-barres Étoile)</span>
+              <span>&#128126; &#127775;</span>
+            </button>
+            <button type="button" onclick="addSpecMicrobes('bacillus', 'SQUARE')" class="btn btn-action btn-bacillus">
+              <span id="spec-btn-bacillus">+ 3 Bacilles (Code-barres Carré)</span>
+              <span>&#128138; &#128998;</span>
+            </button>
+            <button type="button" onclick="addSpecMicrobes('strep', 'TRIANGLE')" class="btn btn-action btn-strep">
+              <span id="spec-btn-strep">+ 3 Streptocoques (Code-barres Triangle)</span>
+              <span>&#128255; &#128314;</span>
+            </button>
+            <button type="button" onclick="addSpecCocktail()" class="btn btn-action btn-cocktail">
+              <span id="spec-btn-cocktail">&#129514; Cocktail des 3 microbes (1 de chaque)</span>
+              <span>&#127775;&#128998;&#128314;</span>
+            </button>
+          </div>
+
+          <div id="spec-ab-label" class="group-label" style="margin-top:6px;">2. Lâcher 4 Chiens de garde :</div>
+          <div class="action-stack">
+            <button type="button" onclick="releaseSpecAntibodies('STAR')" class="btn btn-action btn-star">
+              <span class="spec-btn-ab-text" data-shape="Étoile &#127775;">Lâcher 4 Chiens Étoile &#127775;</span>
+              <span class="spec-btn-ab-icon" data-emoji="&#127775;">&#128054; &#127775;</span>
+            </button>
+            <button type="button" onclick="releaseSpecAntibodies('SQUARE')" class="btn btn-action btn-square">
+              <span class="spec-btn-ab-text" data-shape="Carré &#128998;">Lâcher 4 Chiens Carré &#128998;</span>
+              <span class="spec-btn-ab-icon" data-emoji="&#128998;">&#128054; &#128998;</span>
+            </button>
+            <button type="button" onclick="releaseSpecAntibodies('TRIANGLE')" class="btn btn-action btn-triangle">
+              <span class="spec-btn-ab-text" data-shape="Triangle &#128314;">Lâcher 4 Chiens Triangle &#128314;</span>
+              <span class="spec-btn-ab-icon" data-emoji="&#128314;">&#128054; &#128314;</span>
+            </button>
+          </div>
+
+          <div style="padding-top:6px; border-top:1px solid var(--border-light);">
+            <button type="button" id="btnSpecPhago" onclick="sendSpecPhagocytes()" class="btn btn-primary" style="width:100%; padding:11px;">
+              <span id="spec-phago-icon">&#128110;</span>
+              <span id="spec-phago-text">Envoyer Policiers-Nettoyeurs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ONGLET 2 : SCÉNARIO D'INFECTION (5 ÉTAPES) -->
+        <div id="panel-infection" class="card panel-section">
+          <h2 class="panel-title">&#129440; Scénario d'Infection (5 étapes)</h2>
+          <p id="inf-intro" class="panel-desc">
+            Compare la première attaque lente (avec analyse du Détective), la riposte rapide grâce aux chiens de garde en mémoire, et l'effet d'un variant qui change de code-barres.
+          </p>
+
+          <div class="action-stack">
+            <button type="button" onclick="startInfectionScenario('primary')" class="scenario-btn scen-1">
+              <span style="font-size:1.3rem;">1&#65039;&#8419;</span>
+              <div>
+                <div class="scenario-title">1re Infection (Virus Étoile &#127775;)</div>
+                <div id="inf-btn1-desc" class="scenario-desc">
+                  5 étapes lentes : Infiltration &rarr; Scan Détective &rarr; Production &rarr; Neutralisation &rarr; Nettoyage (Santé baisse).
+                </div>
+              </div>
+            </button>
+
+            <button type="button" onclick="startInfectionScenario('secondary')" class="scenario-btn scen-2">
+              <span style="font-size:1.3rem;">2&#65039;&#8419;</span>
+              <div>
+                <div class="scenario-title">2e Infection (Même Virus Étoile &#127775;)</div>
+                <div id="inf-btn2-desc" class="scenario-desc">
+                  Mémoire active ! Les chiens de garde déjà à l'écran attaquent immédiatement (Santé reste à 100 %).
+                </div>
+              </div>
+            </button>
+
+            <button type="button" onclick="startInfectionScenario('variant')" class="scenario-btn scen-3">
+              <span style="font-size:1.3rem;">3&#65039;&#8419;</span>
+              <div>
+                <div class="scenario-title">Infection par un Variant (Virus Triangle &#128314;)</div>
+                <div id="inf-btn3-desc" class="scenario-desc">
+                  Même corps de Virus, mais code-barres muté &#128314;. Les anciens chiens &#127775; l'ignorent &rarr; 5 étapes recommencent !
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="steps-box">
+            <div style="font-weight:800; color:var(--text); font-size:0.74rem; text-transform:uppercase; margin-bottom:2px;">
+              Chronologie en 5 étapes :
+            </div>
+            <div id="step-indicator-1" class="step-line">1. Infiltration des microbes dans le sang</div>
+            <div id="step-indicator-2" class="step-line">2. Détection et analyse du code-barres par le Détective (2,5 s)</div>
+            <div id="step-indicator-3" class="step-line">3. Production d'un surplus de chiens de garde ciblés</div>
+            <div id="step-indicator-4" class="step-line">4. Neutralisation clé-serrure (1 par microbe)</div>
+            <div id="step-indicator-5" class="step-line">5. Nettoyage par les policiers et conservation de la mémoire</div>
+          </div>
+        </div>
+
+        <!-- ONGLET 3 : VACCINATION & MÉMOIRE -->
+        <div id="panel-vaccine" class="card panel-section">
+          <h2 class="panel-title">&#128137; Vaccination &amp; Mémoire</h2>
+          <p id="vac-intro" class="panel-desc">
+            Entraîne le système immunitaire sans danger (0 % de perte de santé) pour produire des chiens de garde de mémoire permanents, puis prédis et teste une vraie infection.
+          </p>
+
+          <div>
+            <label for="vaccine-type-select" class="group-label" style="display:block; margin-bottom:5px;">
+              1. Composition du vaccin :
+            </label>
+            <select id="vaccine-type-select" class="vac-select">
+              <option id="opt-vac-isolated" value="isolated">&#10024; Codes-barres isolés (Formes géométriques seules)</option>
+              <option id="opt-vac-inactivated" value="inactivated" selected>&#128564; Microbe inactivé (Affaibli et inoffensif)</option>
+            </select>
+          </div>
+
+          <div class="group-label">2. Administrer un vaccin :</div>
+          <div class="action-stack">
+            <button type="button" onclick="administerVaccine('STAR')" class="btn btn-action btn-primary">
+              <span>&#128137; Vacciner : Étoile &#127775;</span>
+              <span style="font-size:0.74rem; background:rgba(255,255,255,0.2); padding:2px 7px; border-radius:6px;">0 % danger</span>
+            </button>
+            <button type="button" onclick="administerVaccine('SQUARE')" class="btn btn-action btn-square" style="background:#0284c7; border-color:#0284c7; color:#ffffff;">
+              <span>&#128137; Vacciner : Carré &#128998;</span>
+              <span style="font-size:0.74rem; background:rgba(255,255,255,0.2); padding:2px 7px; border-radius:6px;">0 % danger</span>
+            </button>
+          </div>
+
+          <div class="prediction-box">
+            <div style="font-size:0.8rem; font-weight:800; color:#312e81;">
+              &#127919; Défi : prédis le résultat avant d'infecter !
+            </div>
+            <div class="pred-grid">
+              <button type="button" id="btn-pred-protected" onclick="makeVaccinePrediction(true)" class="btn-pred">
+                &#128737;&#65039; Protégé (Santé 100 %)
+              </button>
+              <button type="button" id="btn-pred-sick" onclick="makeVaccinePrediction(false)" class="btn-pred">
+                &#129298; Malade (Santé baisse)
+              </button>
+            </div>
+            <div id="vaccine-prediction-feedback" class="prediction-feedback"></div>
+          </div>
+
+          <div class="group-label">3. Tester une vraie infection après vaccin :</div>
+          <div class="action-stack">
+            <button type="button" onclick="testPostVaccineInfection('virus', 'STAR')" class="btn btn-action btn-star">
+              <span>&#129440; Infecter : Virus Étoile</span>
+              <span>&#128126; &#127775;</span>
+            </button>
+            <button type="button" onclick="testPostVaccineInfection('bacillus', 'SQUARE')" class="btn btn-action btn-square">
+              <span>&#129440; Infecter : Bacille Carré</span>
+              <span>&#128138; &#128998;</span>
+            </button>
+            <button type="button" onclick="testPostVaccineInfection('strep', 'TRIANGLE')" class="btn btn-action btn-triangle">
+              <span>&#129440; Infecter : Streptocoque Triangle</span>
+              <span>&#128255; &#128314;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CARTE ÉTAT DU PATIENT + RÉINITIALISATION -->
+        <div class="card patient-card">
+          <div>
+            <div class="health-header">
+              <span style="font-size:0.83rem; font-weight:800; color:var(--text);">Santé du patient :</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="health-status-badge" style="display:none;"></span>
+                <span id="health-text" style="font-size:0.95rem; font-weight:800; color:var(--valid-color);">100 %</span>
+              </div>
+            </div>
+            <div class="health-track">
+              <div id="health-bar" class="health-fill"></div>
+            </div>
+          </div>
+
+          <div class="memory-row">
+            <span style="font-weight:800; color:var(--text-muted);">Mémoire acquise :</span>
+            <div id="memory-badges" style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px;">
+              <span style="color:#94a3b8; font-style:italic;">Aucune</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="resetSimulation()" class="btn btn-danger-soft" style="width:100%;">
+            &#8634; Réinitialiser la scène
+          </button>
+        </div>
+      </aside>
+
+      <!-- COLONNE DROITE : CANVAS DE SIMULATION + JOURNAL D'OBSERVATION -->
+      <section class="canvas-column">
+        <div class="canvas-card">
+          <div class="canvas-top-bar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="status-dot" class="status-dot"></span>
+              <span id="canvas-step-title" class="canvas-title">
+                Mode Libre : Spécificité Clé-Serrure
+              </span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+              <div class="canvas-counters">
+                <span id="counter-active" style="color:#fda4af;">Actifs : 0</span>
+                <span style="color:#64748b;">|</span>
+                <span id="counter-locked" style="color:#6ee7b7;">Neutralisés : 0</span>
+              </div>
+              <span id="canvas-step-badge" class="canvas-step-pill">
+                Prêt pour l'expérimentation
+              </span>
+            </div>
+          </div>
+
+          <!-- Overlay HUD pendant l'analyse du Détective / CPA -->
+          <div id="hud-scan-overlay" class="hud-scan-box">
+            <span id="hud-scan-icon" style="font-size:1.5rem;">&#128373;&#65039;</span>
+            <div>
+              <div id="hud-scan-header" style="font-size:0.8rem; font-weight:800; color:#fcd34d;">Détective : Analyse du code-barres...</div>
+              <div id="hud-scan-body" style="font-size:0.75rem; color:#e2e8f0;">Code-barres détecté : &#127775; Étoile (2,5 s)</div>
+            </div>
+          </div>
+
+          <div id="canvas-wrapper">
+            <canvas id="simCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- JOURNAL D'OBSERVATION (PETIT ENCADRÉ CLAIR AVEC BOUTON AUDIO EN HAUT À DROITE) -->
+        <footer class="log-card">
+          <div class="log-header">
+            <div class="log-title">&#128221; Journal d'observation en direct</div>
+            <button type="button" id="btn-speak-log" onclick="toggleSpeakElement('observation-log', 'btn-speak-log')" class="btn btn-audio" title="Lire le journal d'observation à voix haute">
+              &#128266; Écouter
+            </button>
+          </div>
+          <div id="observation-log" class="log-body">
+            Principe Clé-Serrure : chaque chien de garde possède un collier-récepteur spécifique pour un seul type de code-barres.
+          </div>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- =========================================================================
+       8. MOTEUR DE SIMULATION, SYNTHÈSE VOCALE HORS LIGNE & EXPORT HTML
+  ========================================================================== -->
+  <script>
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+        const r = Array.isArray(radii) ? radii[0] : (radii || 0);
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+        this.closePath();
+        return this;
+      };
+    }
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+
+    /* -----------------------------------------------------------------------
+       A. ÉTAT GLOBAL DE L'APPLICATION
+    ----------------------------------------------------------------------- */
+    const state = {
+      mode: 'analogy',          // 'analogy' | 'science'
+      tab: 'specificity',       // 'specificity' | 'infection' | 'vaccine'
+      health: 100,
+      step: 0,                  // 0 = libre, 1..5 = étapes séquentielles
+      isVaccineFlow: false,
+      activeSequenceAntigen: null,
+      memoryAntigens: new Set(),
+      entities: [],
+      runId: 0,
+      timers: [],
+      phagoTriggeredForRun: false,
+      vaccinePrediction: null,
+      bannerState: { key: 'spec_ready', params: {}, color: 'emerald' },
+      logState: { key: 'default', params: {} },
+      scanHudState: { active: false, antigenType: null },
+      autoTTS: false
+    };
+
+    const ANTIGEN_META = {
+      STAR:     { label: 'Étoile',   emoji: '🌟', color: '#fbbf24' },
+      SQUARE:   { label: 'Carré',    emoji: '🟦', color: '#06b6d4' },
+      TRIANGLE: { label: 'Triangle', emoji: '🔺', color: '#ef4444' }
+    };
+
+    const SCIENCE_ICONS_SVG = {
+      cpa: `<svg viewBox="0 0 36 36" width="26" height="26" style="vertical-align:middle;" aria-hidden="true">
+        <path d="M18 3 L20.5 8.5 L26.5 6 L25 12 L31.5 14 L27 18.5 L31 24.5 L24.5 24.5 L25 31 L19.5 27.5 L16 33 L14.5 26.5 L8 29 L10 22.5 L4 20 L9 16 L6 10 L12.5 11 L14 4.5 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="18" cy="18" r="5.5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.4"/>
+      </svg>`,
+      macrophage: `<svg viewBox="0 0 36 36" width="26" height="26" style="vertical-align:middle;" aria-hidden="true">
+        <path d="M27 10 C21 4, 10 4, 6 10 C3 15, 3 21, 6 26 C10 32, 21 32, 27 26 C22 24, 19 21, 19 18 C19 15, 22 12, 27 10 Z" fill="#f1f5f9" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M13 12 C8 12, 7 24, 13 24 C16 24, 16 20, 13.5 19.5 C12 19, 12 17, 13.5 16.5 C16 16, 16 12, 13 12 Z" fill="#4f46e5" stroke="#1e1b4b" stroke-width="1.3"/>
+        <circle cx="17" cy="11" r="1.4" fill="#38bdf8"/>
+        <circle cx="17" cy="25" r="1.4" fill="#38bdf8"/>
+      </svg>`
+    };
+
+    const TRANSLATIONS = {
+      analogy: {
+        legPathTitle: "Méchant (Microbe)",
+        legPathSub: "Virus, Bacille, Streptocoque",
+        legAgTitle: "Code-barres",
+        legAgSub: "Forme géométrique sur l'intrus",
+        legDetIcon: "🕵️",
+        legDetTitle: "Globule Détective",
+        legDetSub: "Identifie le code-barres du méchant",
+        legAbIcon: "🐶",
+        legAbTitle: "Chien de Garde",
+        legAbSub: "Immobilise seulement le méchant",
+        legPhagoIcon: "👮",
+        legPhagoTitle: "Policier-Nettoyeur",
+        legPhagoSub: "Élimine les méchants immobilisés",
+        specIntro: "Ajoute des microbes et lâche des chiens de garde : seul le chien possédant le récepteur complémentaire peut verrouiller le méchant.",
+        specAddLabel: "1. Ajouter des microbes (+3 à la fois) :",
+        specBtnVirus: "+ 3 Virus (Code-barres Étoile)",
+        specBtnBacillus: "+ 3 Bacilles (Code-barres Carré)",
+        specBtnStrep: "+ 3 Streptocoques (Code-barres Triangle)",
+        specBtnCocktail: "🧪 Cocktail des 3 microbes (1 de chaque)",
+        specAbLabel: "2. Lâcher 4 Chiens de garde :",
+        specBtnPrefix: "Lâcher 4 Chiens",
+        specPhagoBtn: "Envoyer Policiers-Nettoyeurs",
+        infIntro: "Compare la première attaque lente (avec analyse du Détective), la riposte rapide grâce aux chiens de garde en mémoire, et l'effet d'un variant qui change de code-barres.",
+        infBtn1Desc: "5 étapes lentes : Infiltration → Scan Détective → Production → Neutralisation → Nettoyage (Santé baisse).",
+        infBtn2Desc: "Mémoire active ! Les chiens de garde déjà à l'écran attaquent immédiatement (Santé reste à 100 %).",
+        infBtn3Desc: "Même corps de Virus, mais code-barres muté 🔺. Les anciens chiens 🌟 l'ignorent → 5 étapes recommencent !",
+        steps: [
+          "1. Infiltration des microbes dans le sang",
+          "2. Détection et analyse du code-barres par le Détective (2,5 s)",
+          "3. Production d'un surplus de chiens de garde ciblés",
+          "4. Neutralisation clé-serrure (1 par microbe)",
+          "5. Nettoyage par les policiers et conservation de la mémoire"
+        ],
+        vacIntro: "Entraîne le système immunitaire sans danger (0 % de perte de santé) pour produire des chiens de garde de mémoire permanents, puis prédis et teste une vraie infection.",
+        optVacIsolated: "✨ Codes-barres isolés (Formes géométriques seules)",
+        optVacInactivated: "😴 Microbe inactivé (Affaibli et inoffensif)"
+      },
+      science: {
+        legPathTitle: "Agent Pathogène",
+        legPathSub: "Virus, Bacille, Streptocoque",
+        legAgTitle: "Antigène",
+        legAgSub: "Protéine de surface spécifique",
+        legDetIcon: SCIENCE_ICONS_SVG.cpa,
+        legDetTitle: "Globule Blanc CPA",
+        legDetSub: "Analyse et présente l'antigène",
+        legAbIcon: "Y",
+        legAbTitle: "Anticorps en Y",
+        legAbSub: "Immobilise seulement le microbe",
+        legPhagoIcon: SCIENCE_ICONS_SVG.macrophage,
+        legPhagoTitle: "Macrophage",
+        legPhagoSub: "Phagocytose des complexes neutralisés",
+        specIntro: "Ajoute des agents pathogènes et libère des anticorps : seul l'anticorps dont le site de fixation est complémentaire à l'antigène peut le neutraliser.",
+        specAddLabel: "1. Ajouter des agents pathogènes (+3) :",
+        specBtnVirus: "+ 3 Virus (Antigène Étoile)",
+        specBtnBacillus: "+ 3 Bacilles (Antigène Carré)",
+        specBtnStrep: "+ 3 Streptocoques (Antigène Triangle)",
+        specBtnCocktail: "🧪 Cocktail des 3 pathogènes (1 de chaque)",
+        specAbLabel: "2. Libérer 4 Anticorps en Y :",
+        specBtnPrefix: "Libérer 4 Anticorps",
+        specPhagoBtn: "Envoyer Macrophages (Phagocytose)",
+        infIntro: "Compare la réponse primaire lente (avec détection préalable par CPA), la riposte secondaire rapide grâce aux anticorps en mémoire, et l'effet d'un variant muté.",
+        infBtn1Desc: "5 étapes lentes : Infiltration → Détection CPA → Production → Neutralisation → Phagocytose (Santé baisse).",
+        infBtn2Desc: "Mémoire immunitaire active ! Les anticorps déjà présents attaquent immédiatement (Santé reste à 100 %).",
+        infBtn3Desc: "Même corps de Virus, mais antigène muté 🔺. Les anciens anticorps 🌟 l'ignorent → 5 étapes recommencent !",
+        steps: [
+          "1. Infiltration des agents pathogènes dans le sang",
+          "2. Détection et analyse de l'antigène par le CPA (2,5 s)",
+          "3. Production d'un surplus d'anticorps en Y ciblés",
+          "4. Neutralisation clé-serrure (complexe immun)",
+          "5. Phagocytose par les macrophages et mémoire immunitaire"
+        ],
+        vacIntro: "Entraîne le système immunitaire sans danger (0 % de perte de santé) pour produire des anticorps de mémoire permanents, puis prédis et teste une vraie infection.",
+        optVacIsolated: "✨ Antigènes isolés (Protéines de surface seules)",
+        optVacInactivated: "😴 Agent pathogène inactivé (Affaibli et inoffensif)"
+      }
+    };
+
+    /* -----------------------------------------------------------------------
+       B. TOAST & EXPORT HTML HORS LIGNE
+    ----------------------------------------------------------------------- */
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function downloadOffline() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Simulateur_Immunite_Vaccination_Sec3.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Fichier HTML hors ligne téléchargé !");
+    }
+
+    /* -----------------------------------------------------------------------
+       C. SYNTHÈSE VOCALE HORS LIGNE (SANS LECTURE DES ÉMOJIS)
+    ----------------------------------------------------------------------- */
+    let activeAudioBtnId = null;
+    let cachedFrenchVoice = null;
+
+    function pickFrenchVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length === 0) return cachedFrenchVoice;
+      cachedFrenchVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr-ca')) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr')) ||
+        null;
+      return cachedFrenchVoice;
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = pickFrenchVoice;
+    }
+
+    function formatTextForSpeech(rawText) {
+      return String(rawText || '')
+        .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}️‍]/gu, ' ')
+        .replace(/[✓✔✕✖✗✘•·●○■□▪▫▲▼◆◇★☆→←↔⇒⇔↑↓=]/g, ' ')
+        .replace(/Écouter|Arrêter|Lire|Fermer\s*×/g, ' ')
+        .replace(/1re/g, 'première')
+        .replace(/2e/g, 'deuxième')
+        .replace(/3e/g, 'troisième')
+        .replace(/(\d+)\s*%/g, '$1 pour cent')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function resetAudioBtnLabel(btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.remove('speaking');
+      btn.innerHTML = '&#128266; Écouter';
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      if (activeAudioBtnId) {
+        resetAudioBtnLabel(activeAudioBtnId);
+        activeAudioBtnId = null;
+      }
+    }
+
+    function toggleSpeakText(rawText, btnId, forceStart = false) {
+      if (!('speechSynthesis' in window)) {
+        if (!forceStart) showToast("La lecture vocale n'est pas prise en charge par ce navigateur.");
+        return;
+      }
+      const wasSameBtn = (activeAudioBtnId === btnId);
+      stopSpeech();
+      if (wasSameBtn && !forceStart) return;
+
+      const cleanText = formatTextForSpeech(rawText);
+      if (!cleanText) return;
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const voice = pickFrenchVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = (voice && voice.lang) ? voice.lang : 'fr-CA';
+      utterance.rate = 0.96;
+
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.classList.add('speaking');
+        btn.innerHTML = '&#9209;&#65039; Arrêter';
+      }
+      activeAudioBtnId = btnId;
+
+      utterance.onend = () => {
+        if (activeAudioBtnId === btnId) {
+          resetAudioBtnLabel(btnId);
+          activeAudioBtnId = null;
+        }
+      };
+      utterance.onerror = () => {
+        if (activeAudioBtnId === btnId) {
+          resetAudioBtnLabel(btnId);
+          activeAudioBtnId = null;
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleSpeakElement(elId, btnId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const items = el.querySelectorAll('li');
+      if (items.length > 0) {
+        const joined = Array.from(items)
+          .map(li => (li.innerText || li.textContent || '').trim())
+          .filter(Boolean)
+          .join('. ');
+        toggleSpeakText(joined, btnId, false);
+        return;
+      }
+      toggleSpeakText(el.innerText || el.textContent, btnId, false);
+    }
+
+    function toggleAutoTTS() {
+      state.autoTTS = !state.autoTTS;
+      const autoBtn = document.getElementById('btn-auto-tts');
+      if (autoBtn) {
+        autoBtn.classList.toggle('auto-on', state.autoTTS);
+        autoBtn.innerHTML = state.autoTTS
+          ? '&#128266; Lecture auto : ON'
+          : '&#128264; Lecture auto : OFF';
+      }
+      if (state.autoTTS) {
+        const logEl = document.getElementById('observation-log');
+        if (logEl) toggleSpeakText(logEl.innerText || logEl.textContent, 'btn-speak-log', true);
+      } else {
+        stopSpeech();
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       D. TIROIRS DÉPLIABLES : MODE D'EMPLOI GLOBAL, AIDE-MÉMOIRE & MODE D'EMPLOI PAR ONGLET
+    ----------------------------------------------------------------------- */
+    function toggleGlobalGuide() {
+      stopSpeech();
+      const drawer = document.getElementById('globalGuideDrawer');
+      const memo = document.getElementById('memoDrawer');
+      if (memo) memo.classList.remove('open');
+      if (drawer) {
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleMemo() {
+      stopSpeech();
+      const drawer = document.getElementById('memoDrawer');
+      const guide = document.getElementById('globalGuideDrawer');
+      if (guide) guide.classList.remove('open');
+      if (drawer) {
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleTabGuide() {
+      stopSpeech();
+      const drawer = document.getElementById('tabGuideDrawer');
+      if (drawer) {
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function getTabGuideContent(tabKey) {
+      const isAnalogy = state.mode === 'analogy';
+      if (tabKey === 'specificity') {
+        return {
+          title: "📘 Mode d'emploi — 1. Spécificité Clé-Serrure",
+          faire: isAnalogy ? [
+            "Clique sur <strong>+ 3 Virus</strong>, <strong>+ 3 Bacilles</strong>, <strong>+ 3 Streptocoques</strong> ou sur le <strong>Cocktail des 3 microbes</strong> pour faire entrer des intrus.",
+            "Lâche ensuite un type de <strong>Chien de garde</strong> (Étoile, Carré ou Triangle).",
+            "Observe quels méchants sont immobilisés (<strong>Neutralisé</strong>) et lesquels repoussent les chiens non compatibles.",
+            "Clique sur <strong>Envoyer Policiers-Nettoyeurs</strong> pour éliminer uniquement les méchants déjà immobilisés."
+          ] : [
+            "Clique sur <strong>+ 3 Virus</strong>, <strong>+ 3 Bacilles</strong>, <strong>+ 3 Streptocoques</strong> ou sur le <strong>Cocktail des 3 pathogènes</strong> pour introduire des intrus.",
+            "Libère ensuite un type d'<strong>Anticorps en Y</strong> (Étoile, Carré ou Triangle).",
+            "Observe quels agents pathogènes sont neutralisés (<strong>complexe immun</strong>) et lesquels repoussent les anticorps non complémentaires.",
+            "Clique sur <strong>Envoyer Macrophages (Phagocytose)</strong> pour digérer uniquement les complexes déjà neutralisés."
+          ],
+          comprendre: isAnalogy ? [
+            "<strong>Principe clé-serrure :</strong> Un chien de garde Étoile ne peut verrouiller que les microbes portant le code-barres Étoile ; il ignore les codes-barres Carré et Triangle.",
+            "<strong>Travail d'équipe :</strong> Les policiers-nettoyeurs n'interviennent jamais sur un microbe libre — il doit d'abord être immobilisé par un chien de garde."
+          ] : [
+            "<strong>Principe clé-serrure :</strong> Le site de fixation d'un anticorps en Y est complémentaire à un seul antigène spécifique.",
+            "<strong>Phagocytose ciblée :</strong> Les macrophages éliminent les agents pathogènes neutralisés par les anticorps."
+          ],
+          challenge: isAnalogy
+            ? "💡 <strong>Défi d'observation :</strong> Ajoute le <strong>Cocktail des 3 microbes</strong>, puis lâche uniquement des <strong>Chiens Carré</strong>. Combien de microbes restent actifs ?"
+            : "💡 <strong>Défi d'observation :</strong> Ajoute le <strong>Cocktail des 3 pathogènes</strong>, puis libère uniquement des <strong>Anticorps Carré</strong>. Combien de pathogènes restent actifs ?"
+        };
+      }
+
+      if (tabKey === 'infection') {
+        return {
+          title: "📘 Mode d'emploi — 2. Scénario d'Infection (5 étapes)",
+          faire: isAnalogy ? [
+            "Clique sur <strong>1re Infection (Virus Étoile)</strong> et observe les <strong>5 étapes</strong> ainsi que la baisse de <strong>Santé du patient</strong> pendant l'analyse du Détective.",
+            "Quand la mémoire Étoile est acquise, clique sur <strong>2e Infection (Même Virus Étoile)</strong> et compare la rapidité d'attaque.",
+            "Clique enfin sur <strong>Infection par un Variant (Virus Triangle)</strong> pour observer ce qui arrive quand le microbe change de code-barres."
+          ] : [
+            "Clique sur <strong>1re Infection (Virus Étoile)</strong> et observe les <strong>5 étapes</strong> ainsi que la baisse de <strong>Santé du patient</strong> pendant la détection par le CPA.",
+            "Une fois la mémoire Étoile acquise, clique sur <strong>2e Infection (Même Virus Étoile)</strong> et compare la vitesse de neutralisation.",
+            "Clique enfin sur <strong>Infection par un Variant (Virus Triangle)</strong> pour observer l'effet d'une mutation de l'antigène."
+          ],
+          comprendre: isAnalogy ? [
+            "<strong>1re infection (lente) :</strong> Sans chiens en mémoire, le Détective doit analyser le code-barres pendant 2,5 s avant la production — pendant ce temps, la santé baisse.",
+            "<strong>2e infection (rapide) :</strong> Des chiens Étoile patrouillent déjà en réserve : ils verrouillent immédiatement le virus et la santé reste à <strong>100 %</strong>.",
+            "<strong>Variant muté :</strong> Son nouveau code-barres Triangle n'est pas reconnu par les chiens Étoile : les 5 étapes recommencent."
+          ] : [
+            "<strong>Réponse primaire (lente) :</strong> Le globule blanc CPA doit identifier l'antigène avant la production d'anticorps spécifiques, ce qui laisse le temps au pathogène d'affecter la santé.",
+            "<strong>Réponse secondaire (mémoire) :</strong> Les anticorps et cellules mémoire déjà présents neutralisent immédiatement le même antigène (Santé maintenue à <strong>100 %</strong>).",
+            "<strong>Variant muté :</strong> Une modification de l'antigène contourne les anciens anticorps et exige une nouvelle réponse primaire."
+          ],
+          challenge: isAnalogy
+            ? "💡 <strong>Défi d'observation :</strong> Explique pourquoi la barre de santé reste à <strong>100 %</strong> lors de la 2e infection, mais baisse lors de l'attaque du Variant."
+            : "💡 <strong>Défi d'observation :</strong> Explique pourquoi la mémoire immunitaire acquise contre l'antigène Étoile ne protège pas contre le variant Triangle."
+        };
+      }
+
+      return {
+        title: "📘 Mode d'emploi — 3. Vaccination & Mémoire",
+        faire: isAnalogy ? [
+          "Choisis la composition du vaccin (<strong>Codes-barres isolés</strong> ou <strong>Microbe inactivé</strong>), puis clique sur <strong>Vacciner : Étoile</strong>. Vérifie que la santé reste à <strong>100 %</strong>.",
+          "Avant de lancer une vraie infection, clique sur ta prédiction dans le <strong>Défi</strong> (<em>Protégé</em> ou <em>Malade</em>).",
+          "Teste ensuite les 3 boutons d'infection (<strong>Virus Étoile</strong>, <strong>Bacille Carré</strong>, <strong>Streptocoque Triangle</strong>) pour vérifier ta prédiction."
+        ] : [
+          "Choisis la composition du vaccin (<strong>Antigènes isolés</strong> ou <strong>Agent pathogène inactivé</strong>), puis clique sur <strong>Vacciner : Étoile</strong>. Observe que la santé demeure à <strong>100 %</strong>.",
+          "Avant de tester une infection réelle, engage-toi sur une prédiction dans le <strong>Défi</strong> (<em>Protégé</em> ou <em>Malade</em>).",
+          "Lance ensuite chacune des 3 infections réelles (<strong>Virus Étoile</strong>, <strong>Bacille Carré</strong>, <strong>Streptocoque Triangle</strong>) pour valider ton raisonnement."
+        ],
+        comprendre: isAnalogy ? [
+          "<strong>Entraînement sans danger :</strong> Le vaccin présente seulement le code-barres (ou un microbe affaibli). Le Détective l'analyse et produit des chiens de garde de mémoire sans perte de santé.",
+          "<strong>Protection ciblée :</strong> Le vaccin Étoile protège contre le Virus Étoile, mais le patient tombe malade face au Bacille Carré ou au Streptocoque Triangle tant qu'il n'est pas vacciné contre eux."
+        ] : [
+          "<strong>Immunité active sans maladie :</strong> Le vaccin introduit des antigènes inoffensifs qui déclenchent la production d'anticorps et de cellules mémoire sans dommage pour l'organisme.",
+          "<strong>Spécificité vaccinale :</strong> Un vaccin protège uniquement contre l'agent pathogène portant l'antigène correspondant."
+        ],
+        challenge: isAnalogy
+          ? "💡 <strong>Défi d'observation :</strong> Vaccine le patient contre <strong>Étoile</strong> ET <strong>Carré</strong>, puis teste les 3 microbes. Lequel réussit encore à faire baisser la santé ?"
+          : "💡 <strong>Défi d'observation :</strong> Vaccine le patient contre <strong>Étoile</strong> ET <strong>Carré</strong>, puis teste les 3 agents pathogènes. Lequel provoque encore une baisse de santé ?"
+      };
+    }
+
+    function updateTabGuideUI() {
+      const data = getTabGuideContent(state.tab);
+      document.getElementById('tabGuideTitle').textContent = data.title;
+      document.getElementById('tabGuideFaireBody').innerHTML = data.faire.map(li => `<li>${li}</li>`).join('');
+      document.getElementById('tabGuideComprendreBody').innerHTML = data.comprendre.map(li => `<li>${li}</li>`).join('');
+      document.getElementById('tabGuideChallenge').innerHTML = data.challenge;
+    }
+
+    /* -----------------------------------------------------------------------
+       E. DIMENSIONNEMENT FLUIDE DU CANVAS
+    ----------------------------------------------------------------------- */
+    function resizeCanvas() {
+      if (!canvasWrapper || !canvas) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      const w = Math.max(Math.floor(rect.width || canvasWrapper.clientWidth || 760), 320);
+      const h = Math.max(Math.floor(rect.height || canvasWrapper.clientHeight || 510), 420);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
+    }
+
+    /* -----------------------------------------------------------------------
+       F. GESTION DES TIMERS, BASCULE VOCABULAIRE ET ONGLETS
+    ----------------------------------------------------------------------- */
+    function scheduleTask(fn, delayMs) {
+      const currentRun = state.runId;
+      const id = setTimeout(() => {
+        if (state.runId === currentRun) {
+          fn();
+        }
+      }, delayMs);
+      state.timers.push(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      state.timers.forEach(id => clearTimeout(id));
+      state.timers = [];
+    }
+
+    function setMode(mode) {
+      stopSpeech();
+      state.mode = mode;
+      const isAnalogy = mode === 'analogy';
+      document.body.classList.toggle('mode-analogie', isAnalogy);
+
+      const btnA = document.getElementById('btn-mode-analogy');
+      const btnS = document.getElementById('btn-mode-science');
+      if (btnA) {
+        btnA.classList.toggle('active', isAnalogy);
+        btnA.classList.toggle('analogie-active', isAnalogy);
+      }
+      if (btnS) {
+        btnS.classList.toggle('active', !isAnalogy);
+      }
+
+      const t = TRANSLATIONS[mode];
+      document.getElementById('leg-path-title').textContent = t.legPathTitle;
+      document.getElementById('leg-path-sub').textContent = t.legPathSub;
+      document.getElementById('leg-ag-title').textContent = t.legAgTitle;
+      document.getElementById('leg-ag-sub').textContent = t.legAgSub;
+      document.getElementById('leg-det-icon').innerHTML = t.legDetIcon;
+      document.getElementById('leg-det-title').textContent = t.legDetTitle;
+      document.getElementById('leg-det-sub').textContent = t.legDetSub;
+      document.getElementById('leg-ab-icon').textContent = t.legAbIcon;
+      document.getElementById('leg-ab-title').textContent = t.legAbTitle;
+      document.getElementById('leg-ab-sub').textContent = t.legAbSub;
+      document.getElementById('leg-phago-icon').innerHTML = t.legPhagoIcon;
+      document.getElementById('leg-phago-title').textContent = t.legPhagoTitle;
+      document.getElementById('leg-phago-sub').textContent = t.legPhagoSub;
+
+      // Onglet 1
+      document.getElementById('spec-intro').textContent = t.specIntro;
+      document.getElementById('spec-add-label').textContent = t.specAddLabel;
+      document.getElementById('spec-btn-virus').textContent = t.specBtnVirus;
+      document.getElementById('spec-btn-bacillus').textContent = t.specBtnBacillus;
+      document.getElementById('spec-btn-strep').textContent = t.specBtnStrep;
+      document.getElementById('spec-btn-cocktail').textContent = t.specBtnCocktail;
+      document.getElementById('spec-ab-label').textContent = t.specAbLabel;
+      document.querySelectorAll('.spec-btn-ab-text').forEach(el => {
+        el.textContent = `${t.specBtnPrefix} ${el.dataset.shape}`;
+      });
+      document.querySelectorAll('.spec-btn-ab-icon').forEach(el => {
+        el.textContent = isAnalogy ? `🐶 ${el.dataset.emoji}` : `Y ${el.dataset.emoji}`;
+      });
+      document.getElementById('spec-phago-icon').innerHTML = isAnalogy ? '👮' : SCIENCE_ICONS_SVG.macrophage;
+      document.getElementById('spec-phago-text').textContent = t.specPhagoBtn;
+
+      // Onglet 2
+      document.getElementById('inf-intro').textContent = t.infIntro;
+      document.getElementById('inf-btn1-desc').textContent = t.infBtn1Desc;
+      document.getElementById('inf-btn2-desc').textContent = t.infBtn2Desc;
+      document.getElementById('inf-btn3-desc').textContent = t.infBtn3Desc;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('step-indicator-' + i);
+        if (el) el.textContent = t.steps[i - 1];
+      }
+
+      // Onglet 3
+      document.getElementById('vac-intro').textContent = t.vacIntro;
+      document.getElementById('opt-vac-isolated').textContent = t.optVacIsolated;
+      document.getElementById('opt-vac-inactivated').textContent = t.optVacInactivated;
+
+      updateTabGuideUI();
+      updateCanvasCounters();
+      renderBannerFromState();
+      renderLogFromState(false);
+      refreshScanHUD();
+    }
+
+    function setTab(tabName) {
+      stopSpeech();
+      state.tab = tabName;
+      const tabs = ['specificity', 'infection', 'vaccine'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (btn) btn.classList.toggle('active', t === tabName);
+        if (panel) panel.classList.toggle('active', t === tabName);
+      });
+      updateTabGuideUI();
+      resetSimulation();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetVaccinePredictionUI() {
+      state.vaccinePrediction = null;
+      const btnProt = document.getElementById('btn-pred-protected');
+      const btnSick = document.getElementById('btn-pred-sick');
+      const fb = document.getElementById('vaccine-prediction-feedback');
+      if (btnProt) btnProt.className = 'btn-pred';
+      if (btnSick) btnSick.className = 'btn-pred';
+      if (fb) {
+        fb.className = 'prediction-feedback';
+        fb.innerHTML = '';
+      }
+    }
+
+    function resetSimulation() {
+      state.runId++;
+      clearAllTimers();
+      stopSpeech();
+      state.entities = [];
+      state.health = 100;
+      state.step = 0;
+      state.isVaccineFlow = false;
+      state.activeSequenceAntigen = null;
+      state.phagoTriggeredForRun = false;
+      state.memoryAntigens.clear();
+
+      resetVaccinePredictionUI();
+      hideScanHUD();
+      updateStepIndicators(0);
+      updateHealthAndMemoryUI();
+      updateCanvasCounters();
+
+      if (state.tab === 'specificity') {
+        setBannerState('spec_ready', {}, 'emerald');
+        setLogState('default', {}, false);
+      } else if (state.tab === 'infection') {
+        setBannerState('inf_ready', {}, 'indigo');
+        setLogState('inf_intro_log', {}, false);
+      } else {
+        setBannerState('vac_ready', {}, 'indigo');
+        setLogState('vac_intro_log', {}, false);
+      }
+    }
+
+    function updateHealthAndMemoryUI(isDropping = false, isStabilized = false) {
+      const hVal = Math.max(0, Math.round(state.health));
+      const textEl = document.getElementById('health-text');
+      const barEl = document.getElementById('health-bar');
+      const badgeEl = document.getElementById('health-status-badge');
+
+      textEl.textContent = `${hVal} %`;
+      barEl.style.width = `${hVal}%`;
+
+      if (hVal > 65) {
+        textEl.style.color = '#059669';
+        barEl.style.backgroundColor = '#059669';
+      } else if (hVal > 35) {
+        textEl.style.color = '#d97706';
+        barEl.style.backgroundColor = '#d97706';
+      } else {
+        textEl.style.color = '#dc2626';
+        barEl.style.backgroundColor = '#dc2626';
+      }
+
+      if (badgeEl) {
+        if (isDropping) {
+          badgeEl.style.display = 'inline-block';
+          badgeEl.textContent = '📉 Santé en baisse';
+          badgeEl.style.cssText = 'display:inline-block; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:99px; background:#fef2f2; border:1px solid #f87171; color:#b91c1c;';
+        } else if (isStabilized) {
+          badgeEl.style.display = 'inline-block';
+          badgeEl.textContent = '🛡️ Stabilisée';
+          badgeEl.style.cssText = 'display:inline-block; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:99px; background:#ecfdf5; border:1px solid #34d399; color:#065f46;';
+        } else {
+          badgeEl.style.display = 'none';
+        }
+      }
+
+      const memEl = document.getElementById('memory-badges');
+      if (state.memoryAntigens.size === 0) {
+        memEl.innerHTML = `<span style="color:#94a3b8; font-style:italic;">Aucune</span>`;
+      } else {
+        memEl.innerHTML = Array.from(state.memoryAntigens).map(ag => {
+          const info = ANTIGEN_META[ag];
+          return `<span class="mem-badge">${info.emoji} ${info.label}</span>`;
+        }).join('');
+      }
+    }
+
+    function updateCanvasCounters() {
+      const targets = state.entities.filter(
+        e => (e instanceof Microbe || e instanceof IsolatedAntigen) && !e.isPhagocytosed
+      );
+      const lockedCount = targets.filter(t => t.isLocked).length;
+      const activeCount = targets.length - lockedCount;
+
+      const activeEl = document.getElementById('counter-active');
+      const lockedEl = document.getElementById('counter-locked');
+      if (activeEl) activeEl.textContent = `Actifs : ${activeCount}`;
+      if (lockedEl) lockedEl.textContent = `Neutralisés : ${lockedCount}`;
+
+      const btnPhago = document.getElementById('btnSpecPhago');
+      const phagoText = document.getElementById('spec-phago-text');
+      if (btnPhago && phagoText) {
+        const baseLabel = TRANSLATIONS[state.mode].specPhagoBtn;
+        const hasLocked = lockedCount > 0;
+        btnPhago.disabled = !hasLocked;
+        phagoText.textContent = hasLocked ? baseLabel : `${baseLabel} (désactivé)`;
+      }
+    }
+
+    function setBannerState(key, params = {}, color = 'indigo') {
+      state.bannerState = { key, params, color };
+      renderBannerFromState();
+    }
+
+    function renderBannerFromState() {
+      const { key, params, color } = state.bannerState;
+      const isAnalogy = state.mode === 'analogy';
+      const ag = params.antigenType ? ANTIGEN_META[params.antigenType] : null;
+      const agStr = ag ? `${ag.emoji} ${ag.label}` : '';
+      const abLabel = isAnalogy ? 'Chiens' : 'Anticorps';
+      const pathLabel = isAnalogy ? 'microbes' : 'pathogènes';
+
+      let title = "";
+      let badge = "";
+
+      switch (key) {
+        case 'spec_ready':
+          title = "Mode Libre : Spécificité Clé-Serrure";
+          badge = "Prêt pour l'expérimentation";
+          break;
+        case 'spec_added':
+          title = "Spécificité Clé-Serrure";
+          badge = `3 ${pathLabel} (${agStr}) ajoutés`;
+          break;
+        case 'spec_cocktail':
+          title = "Spécificité Clé-Serrure";
+          badge = `Cocktail des 3 ${pathLabel} ajouté`;
+          break;
+        case 'spec_ab_released':
+          title = "Spécificité Clé-Serrure";
+          badge = `4 ${abLabel} ${agStr} lâchés`;
+          break;
+        case 'spec_no_target':
+          title = "Aucune cible immobilisée";
+          badge = `Verrouillez d'abord les ${pathLabel} !`;
+          break;
+        case 'spec_phago':
+          title = isAnalogy ? "Nettoyage en cours" : "Phagocytose en cours";
+          badge = `${params.count || 0} complexe(s) éliminé(s)`;
+          break;
+        case 'inf_ready':
+          title = "Scénario d'Infection (5 étapes)";
+          badge = "Choisissez un scénario à gauche";
+          break;
+        case 'inf_secondary':
+          title = "2e Infection : Riposte Mémoire !";
+          badge = "Attaque immédiate — Santé 100 %";
+          break;
+        case 'vac_ready':
+          title = "Vaccination & Mémoire Immunitaire";
+          badge = "Administrez un vaccin ou testez";
+          break;
+        case 'vac_protected':
+          title = `Protégé par le Vaccin (${agStr}) !`;
+          badge = "Riposte mémoire instantanée (100 %)";
+          break;
+        case 'seq_step':
+          title = params.customTitle || (params.isVaccine
+            ? `Vaccination (${agStr}) — Santé 100 %`
+            : params.isVariant
+              ? `Variant Muté : Virus ${agStr}`
+              : params.isUnvaccinated
+                ? `Non vacciné contre ${agStr} !`
+                : `1re Infection : Virus ${agStr}`);
+          badge = `Étape ${params.stepNum}/5 : ${params.stepLabel}`;
+          break;
+        case 'seq_step5':
+          title = isAnalogy ? "Étape 5/5 : Nettoyage & Mémoire" : "Étape 5/5 : Phagocytose & Mémoire";
+          badge = "Élimination des complexes neutralisés";
+          break;
+        default:
+          title = "Simulateur : Immunité & Vaccination";
+          badge = "En cours";
+      }
+
+      document.getElementById('canvas-step-title').textContent = title;
+      const badgeEl = document.getElementById('canvas-step-badge');
+      const dotEl = document.getElementById('status-dot');
+      badgeEl.textContent = badge;
+
+      const palette = {
+        emerald: { bg: '#064e3b', border: '#34d399', text: '#a7f3d0', dot: '#34d399' },
+        amber:   { bg: '#78350f', border: '#fbbf24', text: '#fde68a', dot: '#fbbf24' },
+        rose:    { bg: '#881337', border: '#fb7185', text: '#fecdd3', dot: '#fb7185' },
+        indigo:  { bg: '#1e293b', border: '#64748b', text: '#c7d2fe', dot: '#818cf8' }
+      };
+      const st = palette[color] || palette.indigo;
+      badgeEl.style.backgroundColor = st.bg;
+      badgeEl.style.borderColor = st.border;
+      badgeEl.style.color = st.text;
+      dotEl.style.backgroundColor = st.dot;
+    }
+
+    function setLogState(key, params = {}, allowAutoSpeak = true) {
+      state.logState = { key, params };
+      renderLogFromState(allowAutoSpeak);
+    }
+
+    function renderLogFromState(allowAutoSpeak = true) {
+      const { key, params } = state.logState;
+      const isAnalogy = state.mode === 'analogy';
+      const ag = params.antigenType ? ANTIGEN_META[params.antigenType] : null;
+      const agStr = ag ? `${ag.emoji} ${ag.label}` : '';
+      const agWord = isAnalogy ? 'code-barres' : 'antigène';
+      const abPlural = isAnalogy ? 'chiens de garde' : 'anticorps en Y';
+      const detWord = isAnalogy ? 'Détective 🕵️' : 'globule blanc CPA';
+      const phagoPlural = isAnalogy ? 'policiers-nettoyeurs 👮' : 'macrophages';
+      const pathPlural = isAnalogy ? 'microbes' : 'agents pathogènes';
+
+      let msg = "";
+      switch (key) {
+        case 'default':
+          msg = isAnalogy
+            ? "Principe Clé-Serrure : chaque chien de garde possède un collier-récepteur spécifique pour un seul type de code-barres."
+            : "Spécificité immunitaire : chaque anticorps en Y ne se lie qu'à son antigène complémentaire pour former un complexe immun.";
+          break;
+        case 'inf_intro_log':
+          msg = isAnalogy
+            ? "Choisissez un scénario à gauche pour observer la réaction des chiens de garde, du Détective et des policiers-nettoyeurs."
+            : "Choisissez un scénario à gauche pour comparer la réponse immunitaire primaire, la mémoire immunitaire et l'effet d'un variant muté.";
+          break;
+        case 'vac_intro_log':
+          msg = isAnalogy
+            ? "Choisissez la composition du vaccin puis administrez-le pour créer des chiens de garde de mémoire sans danger (Santé 100 %)."
+            : "Choisissez la composition du vaccin puis administrez-le pour induire une mémoire immunitaire spécifique sans danger (Santé 100 %).";
+          break;
+        case 'spec_added':
+          msg = `Observation : 3 ${pathPlural} portant le ${agWord} <strong>${agStr}</strong> circulent. Lâchez maintenant différents ${abPlural} pour tester la compatibilité clé-serrure.`;
+          break;
+        case 'spec_cocktail':
+          msg = `Cocktail prêt : 1 Virus 🌟, 1 Bacille 🟦 et 1 Streptocoque 🔺 circulent ensemble. Lâchez un seul type d'${isAnalogy ? 'animal de garde' : 'anticorps'} pour prouver qu'il verrouille uniquement sa cible !`;
+          break;
+        case 'spec_ab_released':
+          msg = `Test clé-serrure : 4 ${abPlural} <strong>${agStr}</strong> entrent. Ils immobilisent uniquement les intrus portant le ${agWord} <strong>${agStr}</strong> et rebondissent sur les autres !`;
+          break;
+        case 'spec_no_target':
+          msg = `Attention : les ${phagoPlural} n'interviennent que sur des intrus déjà <strong>immobilisés (Neutralisé)</strong> par des ${abPlural} compatibles.`;
+          break;
+        case 'spec_phago':
+          msg = `Nettoyage : les ${phagoPlural} éliminent les complexes neutralisés !`;
+          break;
+        case 'inf_primary_1':
+          msg = `<strong>Étape 1/5 (Infiltration) :</strong> 4 Virus Étoile 🌟 envahissent le sang. Sans ${abPlural} en mémoire, la santé du patient commence à baisser.`;
+          break;
+        case 'inf_secondary':
+          msg = params.autoAcquired
+            ? `<strong>Mémoire Étoile 🌟 déjà acquise lors d'un contact précédent !</strong> Les ${abPlural} Étoile 🌟 patrouillaient déjà dans le sang : ils neutralisent immédiatement le virus (Santé 100 %).`
+            : `<strong>Riposte secondaire ultra-rapide :</strong> Les ${abPlural} Étoile 🌟 déjà présents en mémoire reconnaissent immédiatement le virus et le neutralisent avant qu'il ne rende le patient malade !`;
+          break;
+        case 'inf_variant_1':
+          msg = `<strong>Alerte Variant !</strong> Le virus a gardé la même forme, mais son ${agWord} a muté en <strong>Triangle 🔺</strong>. Les anciens ${abPlural} Étoile 🌟 l'ignorent : les 5 étapes recommencent !`;
+          break;
+        case 'vac_isolated_1':
+          msg = `<strong>Vaccin à ${isAnalogy ? 'codes-barres isolés' : 'antigènes isolés'} (${agStr}) :</strong> Seuls les ${isAnalogy ? 'codes-barres' : 'antigènes'} inoffensifs sont injectés. Le corps s'entraîne sans aucun danger (0 % perte de santé).`;
+          break;
+        case 'vac_inactivated_1':
+          msg = `<strong>Vaccin à ${isAnalogy ? 'microbe inactivé' : 'agent pathogène inactivé'} (${agStr}) :</strong> Des microbes affaiblis et inoffensifs sont injectés. Le corps s'entraîne sans danger (0 % perte de santé).`;
+          break;
+        case 'vac_protected':
+          msg = `<strong>Protection vaccinale réussie !</strong> Les ${abPlural} <strong>${agStr}</strong> produits grâce au vaccin patrouillaient déjà dans le sang : neutralisation immédiate sans perte de santé !`;
+          break;
+        case 'vac_unprotected':
+          msg = `<strong>Aucune protection vaccinale pour ${agStr} :</strong> Les ${abPlural} en mémoire ignorent cet intrus. Déclenchement de la réponse primaire lente en 5 étapes (baisse de santé).`;
+          break;
+        case 'seq_step2':
+          msg = `<strong>Étape 2/5 (Détection) :</strong> Le ${detWord} intercepte un intrus et analyse son ${agWord} <strong>${agStr}</strong>...`;
+          break;
+        case 'seq_step3':
+          msg = `<strong>Étape 3/5 (Production) :</strong> ${isAnalogy ? 'Code-barres' : 'Antigène'} <strong>${agStr}</strong> identifié ! Production d'un surplus de 7 ${abPlural} spécifiques.`;
+          break;
+        case 'seq_step4':
+          msg = `<strong>Étape 4/5 (Neutralisation) :</strong> Chaque ${isAnalogy ? 'chien de garde' : 'anticorps'} verrouille un intrus libre (Neutralisé), tandis que le surplus patrouille.`;
+          break;
+        case 'seq_step5':
+          msg = `<strong>Étape 5/5 (${isAnalogy ? 'Nettoyage & Mémoire' : 'Phagocytose & Mémoire'}) :</strong> Les ${phagoPlural} éliminent les complexes neutralisés. Les ${abPlural} en surplus restent en patrouille (mémoire <strong>${agStr}</strong>) !`;
+          break;
+        default:
+          msg = "";
+      }
+
+      const logEl = document.getElementById('observation-log');
+      logEl.innerHTML = msg;
+      if (allowAutoSpeak && state.autoTTS && msg) {
+        toggleSpeakText(logEl.innerText || logEl.textContent, 'btn-speak-log', true);
+      }
+    }
+
+    function updateStepIndicators(activeStep) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('step-indicator-' + i);
+        if (!el) continue;
+        el.classList.remove('active-step', 'done-step');
+        if (i === activeStep) {
+          el.classList.add('active-step');
+        } else if (i < activeStep) {
+          el.classList.add('done-step');
+        }
+      }
+    }
+
+    function showScanHUD(antigenType) {
+      state.scanHudState = { active: true, antigenType };
+      refreshScanHUD();
+      document.getElementById('hud-scan-overlay').classList.add('show');
+    }
+
+    function refreshScanHUD() {
+      if (!state.scanHudState.active || !state.scanHudState.antigenType) return;
+      const agInfo = ANTIGEN_META[state.scanHudState.antigenType];
+      const isAnalogy = state.mode === 'analogy';
+      document.getElementById('hud-scan-icon').innerHTML = isAnalogy ? '🕵️' : SCIENCE_ICONS_SVG.cpa;
+      document.getElementById('hud-scan-header').textContent = isAnalogy
+        ? "Détective : Analyse du code-barres..."
+        : "Cellule CPA : Analyse de l'antigène...";
+      document.getElementById('hud-scan-body').textContent = isAnalogy
+        ? `Code-barres détecté : ${agInfo.emoji} ${agInfo.label} (2,5 s)`
+        : `Antigène détecté : ${agInfo.emoji} ${agInfo.label} (2,5 s)`;
+    }
+
+    function hideScanHUD() {
+      state.scanHudState = { active: false, antigenType: null };
+      document.getElementById('hud-scan-overlay').classList.remove('show');
+    }
+
+    /* -----------------------------------------------------------------------
+       G. DESSIN DES FORMES D'ANTIGÈNES & ENTITÉS DU CANVAS
+    ----------------------------------------------------------------------- */
+    function drawAntigenShape(ctx, type, size) {
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
+
+      if (type === 'STAR') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        const spikes = 5;
+        const outerR = size;
+        const innerR = size * 0.48;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = -Math.PI / 2 + (i * Math.PI) / spikes;
+          const px = Math.cos(angle) * r;
+          const py = Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (type === 'SQUARE') {
+        ctx.fillStyle = '#06b6d4';
+        const half = size * 0.85;
+        ctx.beginPath();
+        ctx.roundRect(-half, -half, half * 2, half * 2, 4);
+        ctx.fill();
+        ctx.stroke();
+      } else if (type === 'TRIANGLE') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.lineTo(size * 0.92, size * 0.78);
+        ctx.lineTo(-size * 0.92, size * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    class Microbe {
+      constructor(x, y, bodyType, antigenType, isInactivated = false) {
+        this.x = x;
+        this.y = y;
+        this.bodyType = bodyType;
+        this.antigenType = antigenType;
+        this.isInactivated = isInactivated;
+        this.radius = bodyType === 'strep' ? 32 : 28;
+        this.vx = (Math.random() - 0.5) * 2.1;
+        this.vy = (Math.random() - 0.5) * 2.1;
+        this.rot = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.018;
+        this.lockedBy = null;
+        this.isLocked = false;
+        this.isBeingScanned = false;
+        this.isPhagocytosed = false;
+        this.engulfScale = 1;
+        this.pulse = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.pulse += 0.1;
+        if (this.isLocked || this.isBeingScanned || this.isPhagocytosed) return;
+
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rot += this.rotSpeed;
+
+        const padX = 65;
+        const padTop = 95;
+        const padBottom = 65;
+        if (this.x < padX) { this.x = padX; this.vx = Math.abs(this.vx); }
+        if (this.x > canvas.width - padX) { this.x = canvas.width - padX; this.vx = -Math.abs(this.vx); }
+        if (this.y < padTop) { this.y = padTop; this.vy = Math.abs(this.vy); }
+        if (this.y > canvas.height - padBottom) { this.y = canvas.height - padBottom; this.vy = -Math.abs(this.vy); }
+      }
+
+      draw() {
+        if (this.isPhagocytosed) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        if (this.engulfScale < 1) {
+          ctx.scale(this.engulfScale, this.engulfScale);
+          ctx.globalAlpha = Math.max(0.3, this.engulfScale);
+        }
+
+        if (!this.isInactivated && !this.isLocked && !this.isBeingScanned) {
+          const pulseR = this.radius + 10 + Math.sin(this.pulse) * 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        if (this.isLocked) {
+          ctx.beginPath();
+          ctx.arc(0, 0, this.radius + 9, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.save();
+        if (this.isInactivated) {
+          ctx.globalAlpha = 0.78;
+        }
+
+        if (this.bodyType === 'virus') {
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * 20, Math.sin(ang) * 20);
+            ctx.lineTo(Math.cos(ang) * 29, Math.sin(ang) * 29);
+            ctx.stroke();
+          }
+
+          const grad = ctx.createRadialGradient(-6, -6, 3, 0, 0, 24);
+          grad.addColorStop(0, '#c084fc');
+          grad.addColorStop(0.65, '#7e22ce');
+          grad.addColorStop(1, '#4c1d95');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 23, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#e9d5ff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          if (state.mode === 'analogy') {
+            ctx.font = '27px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('👾', 0, 1);
+          } else {
+            ctx.strokeStyle = 'rgba(243, 232, 255, 0.75)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3;
+              const px = Math.cos(a) * 11;
+              const py = Math.sin(a) * 11;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        } else if (this.bodyType === 'bacillus') {
+          ctx.save();
+          ctx.rotate(-0.35);
+          const grad = ctx.createLinearGradient(-26, -14, 26, 14);
+          grad.addColorStop(0, '#34d399');
+          grad.addColorStop(0.5, '#059669');
+          grad.addColorStop(1, '#064e3b');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(-27, -14, 54, 28, 14);
+          ctx.fill();
+          ctx.strokeStyle = '#a7f3d0';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          if (state.mode === 'analogy') {
+            ctx.font = '26px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💊', 0, 1);
+          } else {
+            ctx.strokeStyle = 'rgba(209, 250, 229, 0.78)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-12, 2);
+            ctx.bezierCurveTo(-6, -7, 2, 7, 11, -2);
+            ctx.stroke();
+          }
+        } else {
+          const offsets = [
+            { x: -15, y: 5, r: 12 },
+            { x: 0, y: -4, r: 13 },
+            { x: 15, y: 5, r: 12 }
+          ];
+          offsets.forEach(c => {
+            const grad = ctx.createRadialGradient(c.x - 3, c.y - 3, 2, c.x, c.y, c.r);
+            grad.addColorStop(0, '#f472b6');
+            grad.addColorStop(0.65, '#db2777');
+            grad.addColorStop(1, '#831843');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fbcfe8';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          });
+
+          if (state.mode === 'analogy') {
+            ctx.font = '25px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('📿', 0, 1);
+          }
+        }
+        ctx.restore();
+
+        const badgeAngles = [-Math.PI / 4, Math.PI / 4, (3 * Math.PI) / 4, -(3 * Math.PI) / 4];
+        const orbitR = this.radius + 2;
+        badgeAngles.forEach(ang => {
+          ctx.save();
+          ctx.translate(Math.cos(ang) * orbitR, Math.sin(ang) * orbitR);
+          drawAntigenShape(ctx, this.antigenType, 9.5);
+          ctx.restore();
+        });
+
+        if (this.isLocked || this.isInactivated) {
+          const tagW = 92;
+          const tagH = 19;
+          const tagY = this.radius + 17;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.beginPath();
+          ctx.roundRect(-tagW / 2, tagY - tagH / 2, tagW, tagH, 999);
+          ctx.fill();
+          ctx.strokeStyle = this.isLocked ? '#fbbf24' : '#818cf8';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = this.isLocked ? '#fde68a' : '#c7d2fe';
+          ctx.font = 'bold 10px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(this.isLocked ? '🔒 Neutralisé' : '😴 Inactivé', 0, tagY + 0.5);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    class IsolatedAntigen {
+      constructor(x, y, antigenType) {
+        this.x = x;
+        this.y = y;
+        this.antigenType = antigenType;
+        this.radius = 20;
+        this.vx = (Math.random() - 0.5) * 1.6;
+        this.vy = (Math.random() - 0.5) * 1.6;
+        this.lockedBy = null;
+        this.isLocked = false;
+        this.isBeingScanned = false;
+        this.isPhagocytosed = false;
+        this.engulfScale = 1;
+      }
+
+      update() {
+        if (this.isLocked || this.isBeingScanned || this.isPhagocytosed) return;
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const padX = 65;
+        const padTop = 95;
+        const padBottom = 65;
+        if (this.x < padX) { this.x = padX; this.vx = Math.abs(this.vx); }
+        if (this.x > canvas.width - padX) { this.x = canvas.width - padX; this.vx = -Math.abs(this.vx); }
+        if (this.y < padTop) { this.y = padTop; this.vy = Math.abs(this.vy); }
+        if (this.y > canvas.height - padBottom) { this.y = canvas.height - padBottom; this.vy = -Math.abs(this.vy); }
+      }
+
+      draw() {
+        if (this.isPhagocytosed) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        if (this.engulfScale < 1) {
+          ctx.scale(this.engulfScale, this.engulfScale);
+          ctx.globalAlpha = Math.max(0.3, this.engulfScale);
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = this.isLocked ? '#fbbf24' : 'rgba(129, 140, 248, 0.65)';
+        ctx.lineWidth = 2;
+        if (this.isLocked) ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawAntigenShape(ctx, this.antigenType, 14.5);
+
+        const tagW = 86;
+        const tagH = 18;
+        const tagY = this.radius + 15;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(-tagW / 2, tagY - tagH / 2, tagW, tagH, 999);
+        ctx.fill();
+        ctx.strokeStyle = this.isLocked ? '#fbbf24' : '#818cf8';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = this.isLocked ? '#fde68a' : '#c7d2fe';
+        ctx.font = 'bold 10px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.isLocked ? '🔒 Neutralisé' : '✨ Inoffensif', 0, tagY + 0.5);
+
+        ctx.restore();
+      }
+    }
+
+    class Antibody {
+      constructor(x, y, antigenType, isMemory = false) {
+        this.x = x;
+        this.y = y;
+        this.antigenType = antigenType;
+        this.isMemory = isMemory;
+        this.vx = (Math.random() - 0.5) * 2.2;
+        this.vy = (Math.random() - 0.5) * 2.2;
+        this.target = null;
+        this.isLocked = false;
+        this.isConsumed = false;
+        this.incompatibleTimer = 0;
+        this.dockAngle = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        if (this.isConsumed) return;
+
+        if (this.incompatibleTimer > 0) {
+          this.incompatibleTimer--;
+        }
+
+        if (this.isLocked && this.target) {
+          if (this.target.isPhagocytosed) {
+            this.isConsumed = true;
+            return;
+          }
+          const scale = this.target.engulfScale || 1;
+          const distOffset = (this.target.radius + 18) * scale;
+          this.x = this.target.x + Math.cos(this.dockAngle) * distOffset;
+          this.y = this.target.y + Math.sin(this.dockAngle) * distOffset;
+          return;
+        }
+
+        const canEngage = (state.tab === 'specificity') || (state.step >= 4);
+
+        if (canEngage && this.target) {
+          if (this.target.isPhagocytosed || (this.target.isLocked && this.target.lockedBy !== this)) {
+            this.target = null;
+          } else {
+            const dx = this.target.x - this.x;
+            const dy = this.target.y - this.y;
+            const d = Math.hypot(dx, dy);
+            const lockDist = this.target.radius + 20;
+
+            if (d <= lockDist) {
+              this.isLocked = true;
+              this.target.isLocked = true;
+              this.target.vx = 0;
+              this.target.vy = 0;
+              this.dockAngle = Math.atan2(this.y - this.target.y, this.x - this.target.x);
+              return;
+            } else {
+              const speed = 4.5;
+              this.x += (dx / d) * speed;
+              this.y += (dy / d) * speed;
+              return;
+            }
+          }
+        }
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const padX = 48;
+        const padTop = 88;
+        const padBottom = 48;
+        if (this.x < padX) { this.x = padX; this.vx = Math.abs(this.vx); }
+        if (this.x > canvas.width - padX) { this.x = canvas.width - padX; this.vx = -Math.abs(this.vx); }
+        if (this.y < padTop) { this.y = padTop; this.vy = Math.abs(this.vy); }
+        if (this.y > canvas.height - padBottom) { this.y = canvas.height - padBottom; this.vy = -Math.abs(this.vy); }
+
+        if (canEngage && !this.target) {
+          let bestTarget = null;
+          let bestDist = Infinity;
+
+          for (const ent of state.entities) {
+            if ((ent instanceof Microbe || ent instanceof IsolatedAntigen) && !ent.isPhagocytosed && !ent.isLocked && !ent.lockedBy) {
+              const dx = this.x - ent.x;
+              const dy = this.y - ent.y;
+              const d = Math.hypot(dx, dy);
+
+              if (ent.antigenType === this.antigenType) {
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestTarget = ent;
+                }
+              } else {
+                const minSep = ent.radius + 26;
+                if (d < minSep && d > 0.01) {
+                  this.x = ent.x + (dx / d) * minSep;
+                  this.y = ent.y + (dy / d) * minSep;
+                  this.vx = (dx / d) * 2.2;
+                  this.vy = (dy / d) * 2.2;
+                  if (this.incompatibleTimer === 0) {
+                    this.incompatibleTimer = 65;
+                  }
+                }
+              }
+            }
+          }
+
+          if (bestTarget) {
+            this.target = bestTarget;
+            bestTarget.lockedBy = this;
+          }
+        }
+      }
+
+      draw() {
+        if (this.isConsumed) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        if (this.isLocked && this.target && this.target.engulfScale < 1) {
+          ctx.scale(this.target.engulfScale, this.target.engulfScale);
+          ctx.globalAlpha = Math.max(0.3, this.target.engulfScale);
+        }
+
+        if (state.mode === 'analogy') {
+          ctx.fillStyle = this.isMemory ? '#1e1b4b' : '#1e293b';
+          ctx.beginPath();
+          ctx.arc(0, 0, 21, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = this.isMemory ? '#fbbf24' : 'rgba(255, 255, 255, 0.45)';
+          ctx.stroke();
+
+          ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🐶', 0, 1);
+
+          const bx = 14;
+          const by = 14;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(bx, by, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(bx, by);
+          drawAntigenShape(ctx, this.antigenType, 8.5);
+          ctx.restore();
+        } else {
+          const rotAngle = this.isLocked && this.target
+            ? Math.atan2(this.target.y - this.y, this.target.x - this.x) + Math.PI / 2
+            : 0;
+          ctx.rotate(rotAngle);
+
+          const meta = ANTIGEN_META[this.antigenType];
+          ctx.strokeStyle = meta.color;
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(0, 18);
+          ctx.lineTo(0, 0);
+          ctx.lineTo(-14, -14);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(14, -14);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(-14, -14);
+          drawAntigenShape(ctx, this.antigenType, 7);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(14, -14);
+          drawAntigenShape(ctx, this.antigenType, 7);
+          ctx.restore();
+        }
+
+        if (this.incompatibleTimer > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.95)';
+          ctx.beginPath();
+          ctx.roundRect(-45, -40, 90, 18, 999);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🚫 Incompatible', 0, -31);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    class DetectiveCell {
+      constructor(targetMicrobe, antigenType, onComplete) {
+        this.x = 70;
+        this.y = canvas.height - 70;
+        this.target = targetMicrobe;
+        this.antigenType = antigenType;
+        this.onComplete = onComplete;
+        this.phase = 'moving';
+        this.scanStart = 0;
+        this.scanDuration = 2500;
+        this.isDone = false;
+
+        if (this.target) {
+          this.target.isBeingScanned = true;
+          this.target.vx = 0;
+          this.target.vy = 0;
+        }
+      }
+
+      update() {
+        if (this.isDone) return;
+
+        if (!this.target || this.target.isPhagocytosed) {
+          this.isDone = true;
+          hideScanHUD();
+          if (this.onComplete) this.onComplete();
+          return;
+        }
+
+        if (this.phase === 'moving') {
+          const tx = this.target.x - 42;
+          const ty = this.target.y;
+          const dx = tx - this.x;
+          const dy = ty - this.y;
+          const d = Math.hypot(dx, dy);
+
+          if (d < 8) {
+            this.phase = 'scanning';
+            this.scanStart = performance.now();
+            showScanHUD(this.antigenType);
+          } else {
+            this.x += (dx / d) * 4.8;
+            this.y += (dy / d) * 4.8;
+          }
+        } else if (this.phase === 'scanning') {
+          const elapsed = performance.now() - this.scanStart;
+          if (elapsed >= this.scanDuration) {
+            this.phase = 'exiting';
+            if (this.target) {
+              this.target.isBeingScanned = false;
+              this.target.vx = (Math.random() - 0.5) * 1.4;
+              this.target.vy = (Math.random() - 0.5) * 1.4;
+            }
+            hideScanHUD();
+            if (this.onComplete) this.onComplete();
+          }
+        } else if (this.phase === 'exiting') {
+          this.x -= 5.2;
+          if (this.x < -70) {
+            this.isDone = true;
+          }
+        }
+      }
+
+      draw() {
+        if (this.isDone) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        if (state.mode === 'analogy') {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.stroke();
+
+          ctx.font = '34px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🕵️', 0, 1);
+        } else {
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          const spikes = 10;
+          for (let i = 0; i < spikes * 2; i++) {
+            const r = i % 2 === 0 ? 28 : 18;
+            const ang = (i * Math.PI) / spikes;
+            const px = Math.cos(ang) * r;
+            const py = Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(0, 0, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (this.phase === 'scanning' && this.target) {
+          const progress = Math.min(1, (performance.now() - this.scanStart) / this.scanDuration);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(18, 0);
+          ctx.lineTo(this.target.x - this.x, this.target.y - this.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-24, -38, 48, 6);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(-24, -38, 48 * progress, 6);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    class Phagocyte {
+      constructor(targetComplex, onComplete) {
+        const startX = canvas.width - 55;
+        const startY = targetComplex
+          ? Math.min(canvas.height - 70, Math.max(100, targetComplex.y))
+          : canvas.height * 0.5;
+        this.x = startX;
+        this.y = startY;
+        this.target = targetComplex;
+        this.onComplete = onComplete;
+        this.phase = 'hunting';
+        this.engulfStartTime = 0;
+        this.engulfDuration = 1900;
+        this.engulfProgress = 0;
+        this.engulfAngle = 0;
+        this.startEngulfX = startX;
+        this.startEngulfY = startY;
+        this.isDone = false;
+      }
+
+      update() {
+        if (this.isDone) return;
+
+        if (this.phase === 'hunting') {
+          if (!this.target || this.target.isPhagocytosed) {
+            this.phase = 'leaving';
+            return;
+          }
+          const dx = this.target.x - this.x;
+          const dy = this.target.y - this.y;
+          const d = Math.hypot(dx, dy);
+          this.engulfAngle = Math.atan2(dy, dx);
+
+          if (d <= 48) {
+            this.phase = 'engulfing';
+            this.engulfStartTime = performance.now();
+            this.engulfProgress = 0;
+            this.startEngulfX = this.x;
+            this.startEngulfY = this.y;
+          } else {
+            const speed = 3.2;
+            this.x += (dx / d) * speed;
+            this.y += (dy / d) * speed;
+          }
+        } else if (this.phase === 'engulfing') {
+          if (!this.target || this.target.isPhagocytosed) {
+            this.phase = 'leaving';
+            return;
+          }
+
+          const elapsed = performance.now() - this.engulfStartTime;
+          this.engulfProgress = Math.min(1, elapsed / this.engulfDuration);
+
+          const moveT = Math.min(1, this.engulfProgress / 0.55);
+          const easeMove = 1 - Math.pow(1 - moveT, 2);
+          this.x = this.startEngulfX + (this.target.x - this.startEngulfX) * easeMove;
+          this.y = this.startEngulfY + (this.target.y - this.startEngulfY) * easeMove;
+
+          if (this.engulfProgress > 0.55) {
+            const digestT = (this.engulfProgress - 0.55) / 0.45;
+            this.target.engulfScale = Math.max(0.18, 1 - digestT * 0.82);
+          }
+
+          if (this.engulfProgress >= 1) {
+            this.target.isPhagocytosed = true;
+            if (this.target.lockedBy) {
+              this.target.lockedBy.isConsumed = true;
+            }
+            for (const ent of state.entities) {
+              if (ent instanceof Antibody && ent.target === this.target) {
+                ent.isConsumed = true;
+              }
+            }
+            if (this.onComplete) this.onComplete();
+            updateCanvasCounters();
+            this.phase = 'leaving';
+          }
+        } else if (this.phase === 'leaving') {
+          this.x += 3.5;
+          if (this.x > canvas.width + 80) {
+            this.isDone = true;
+          }
+        }
+      }
+
+      draw() {
+        if (this.isDone) return;
+        ctx.save();
+
+        if (state.mode === 'analogy') {
+          if (this.phase === 'engulfing' && this.target) {
+            const wrapR = (this.target.radius + 26) * (1 - this.engulfProgress * 0.45);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(this.target.x, this.target.y, wrapR, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
+            ctx.fill();
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          ctx.translate(this.x, this.y);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 27, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#60a5fa';
+          ctx.stroke();
+
+          ctx.font = '35px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('👮', 0, 1);
+
+          if (this.phase === 'engulfing') {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(-48, -48, 96, 20, 999);
+            ctx.fill();
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = 'bold 10px Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🧹 Élimination...', 0, -38);
+          }
+        } else {
+          ctx.translate(this.x, this.y);
+          const faceAngle = this.phase === 'leaving' ? 0 : this.engulfAngle;
+          ctx.rotate(faceAngle);
+
+          let reach = 28;
+          let jawSpread = 22;
+          let tipGap = 18;
+
+          if (this.phase === 'engulfing') {
+            if (this.engulfProgress <= 0.55) {
+              const t = this.engulfProgress / 0.55;
+              reach = 28 + Math.sin(t * Math.PI) * 24;
+              jawSpread = 22 + Math.sin(t * Math.PI) * 16;
+              tipGap = 24 * (1 - t);
+            } else {
+              reach = 34;
+              jawSpread = 28;
+              tipGap = 0;
+            }
+          }
+
+          const grad = ctx.createRadialGradient(-6, -6, 4, 0, 0, 42);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.86)');
+          grad.addColorStop(0.65, 'rgba(224, 242, 254, 0.78)');
+          grad.addColorStop(1, 'rgba(125, 211, 252, 0.72)');
+
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(reach, -tipGap);
+          ctx.bezierCurveTo(reach * 0.65, -jawSpread - 12, -12, -34, -26, -18);
+          ctx.bezierCurveTo(-36, -6, -36, 6, -26, 18);
+          ctx.bezierCurveTo(-12, 34, reach * 0.65, jawSpread + 12, reach, tipGap);
+
+          if (tipGap > 1) {
+            ctx.bezierCurveTo(reach * 0.35, tipGap + 10, -4, 14, -4, 0);
+            ctx.bezierCurveTo(-4, -14, reach * 0.35, -tipGap - 10, reach, -tipGap);
+          } else {
+            ctx.quadraticCurveTo(reach + 6, 0, reach, -tipGap);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          if (this.phase === 'engulfing' && this.engulfProgress > 0.4) {
+            const vacAlpha = Math.min(0.85, (this.engulfProgress - 0.4) / 0.3);
+            const vacR = Math.max(12, 27 * (this.target ? this.target.engulfScale : 0.6));
+            ctx.save();
+            ctx.strokeStyle = `rgba(14, 165, 233, ${vacAlpha})`;
+            ctx.fillStyle = `rgba(56, 189, 248, ${vacAlpha * 0.18})`;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.arc(0, 0, vacR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          ctx.fillStyle = '#4f46e5';
+          ctx.strokeStyle = '#1e1b4b';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-16, -11);
+          ctx.bezierCurveTo(-26, -11, -28, 11, -16, 11);
+          ctx.bezierCurveTo(-10, 11, -10, 3, -15, 2);
+          ctx.bezierCurveTo(-18, 1, -18, -1, -15, -2);
+          ctx.bezierCurveTo(-10, -3, -10, -11, -16, -11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const lysoShift = this.phase === 'engulfing' ? Math.max(0, (this.engulfProgress - 0.5) * 14) : 0;
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.arc(-4, -18 + lysoShift * 0.5, 2.4, 0, Math.PI * 2);
+          ctx.arc(-4, 18 - lysoShift * 0.5, 2.4, 0, Math.PI * 2);
+          ctx.arc(12 - lysoShift * 0.4, -14 + lysoShift * 0.4, 2.2, 0, Math.PI * 2);
+          ctx.arc(12 - lysoShift * 0.4, 14 - lysoShift * 0.4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (this.phase === 'engulfing') {
+            ctx.rotate(-faceAngle);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(-52, -52, 104, 20, 999);
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = 'bold 10px Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔬 Phagocytose...', 0, -42);
+          }
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       H. LOGIQUE MÉTIER DES 3 ONGLETS
+    ----------------------------------------------------------------------- */
+    function randomPos() {
+      const padX = 95;
+      const padTop = 115;
+      const padBottom = 85;
+      const w = Math.max(canvas.width - padX * 2, 160);
+      const h = Math.max(canvas.height - padTop - padBottom, 160);
+      return {
+        x: padX + Math.random() * w,
+        y: padTop + Math.random() * h
+      };
+    }
+
+    // ONGLET 1 : SPÉCIFICITÉ CLÉ-SERRURE
+    function addSpecMicrobes(bodyType, antigenType) {
+      for (let i = 0; i < 3; i++) {
+        const pos = randomPos();
+        state.entities.push(new Microbe(pos.x, pos.y, bodyType, antigenType, false));
+      }
+      updateCanvasCounters();
+      setBannerState('spec_added', { antigenType }, 'rose');
+      setLogState('spec_added', { antigenType }, true);
+    }
+
+    function addSpecCocktail() {
+      const combos = [
+        { body: 'virus', ag: 'STAR' },
+        { body: 'bacillus', ag: 'SQUARE' },
+        { body: 'strep', ag: 'TRIANGLE' }
+      ];
+      combos.forEach(c => {
+        const pos = randomPos();
+        state.entities.push(new Microbe(pos.x, pos.y, c.body, c.ag, false));
+      });
+      updateCanvasCounters();
+      setBannerState('spec_cocktail', {}, 'indigo');
+      setLogState('spec_cocktail', {}, true);
+    }
+
+    function releaseSpecAntibodies(antigenType) {
+      for (let i = 0; i < 4; i++) {
+        const pos = randomPos();
+        state.entities.push(new Antibody(pos.x, pos.y, antigenType, false));
+      }
+      setBannerState('spec_ab_released', { antigenType }, 'amber');
+      setLogState('spec_ab_released', { antigenType }, true);
+    }
+
+    function sendSpecPhagocytes() {
+      const lockedTargets = state.entities.filter(
+        e => (e instanceof Microbe || e instanceof IsolatedAntigen) && e.isLocked && !e.isPhagocytosed && !e.hasPhagocyte
+      );
+
+      if (lockedTargets.length === 0) {
+        setBannerState('spec_no_target', {}, 'rose');
+        setLogState('spec_no_target', {}, true);
+        return;
+      }
+
+      lockedTargets.forEach(target => {
+        target.hasPhagocyte = true;
+        state.entities.push(new Phagocyte(target, () => {
+          updateCanvasCounters();
+        }));
+      });
+
+      setBannerState('spec_phago', { count: lockedTargets.length }, 'emerald');
+      setLogState('spec_phago', {}, true);
+    }
+
+    function retainCleanMemoryAntibodies() {
+      const kept = [];
+      for (const e of state.entities) {
+        if (e instanceof Antibody && !e.isConsumed) {
+          e.isLocked = false;
+          e.target = null;
+          e.incompatibleTimer = 0;
+          kept.push(e);
+        }
+      }
+      state.entities = kept;
+    }
+
+    function ensureMemoryAntibodies(antigenType, minCount = 6) {
+      const existing = state.entities.filter(
+        e => e instanceof Antibody && !e.isConsumed && e.antigenType === antigenType
+      );
+      const needed = Math.max(0, minCount - existing.length);
+      for (let i = 0; i < needed; i++) {
+        const pos = randomPos();
+        state.entities.push(new Antibody(pos.x, pos.y, antigenType, true));
+      }
+    }
+
+    // ONGLET 2 : SCÉNARIO D'INFECTION (5 ÉTAPES)
+    function startInfectionScenario(type) {
+      state.runId++;
+      clearAllTimers();
+      hideScanHUD();
+      state.phagoTriggeredForRun = false;
+      state.isVaccineFlow = false;
+
+      if (type === 'primary') {
+        state.entities = [];
+        state.memoryAntigens.clear();
+        state.health = 100;
+        state.activeSequenceAntigen = 'STAR';
+        updateHealthAndMemoryUI(true, false);
+
+        for (let i = 0; i < 4; i++) {
+          const pos = randomPos();
+          state.entities.push(new Microbe(pos.x, pos.y, 'virus', 'STAR', false));
+        }
+        updateCanvasCounters();
+        runFiveStepSequence('STAR', { isVaccine: false, isVariant: false });
+
+      } else if (type === 'secondary') {
+        const hadMemoryAlready = state.memoryAntigens.has('STAR');
+        state.memoryAntigens.add('STAR');
+        retainCleanMemoryAntibodies();
+        ensureMemoryAntibodies('STAR', 6);
+
+        state.health = 100;
+        state.step = 4;
+        updateStepIndicators(4);
+        updateHealthAndMemoryUI(false, true);
+
+        for (let i = 0; i < 4; i++) {
+          const pos = randomPos();
+          state.entities.push(new Microbe(pos.x, pos.y, 'virus', 'STAR', false));
+        }
+        updateCanvasCounters();
+
+        setBannerState('inf_secondary', {}, 'emerald');
+        setLogState('inf_secondary', { autoAcquired: !hadMemoryAlready }, true);
+        watchForStep5Completion('STAR');
+
+      } else if (type === 'variant') {
+        if (!state.memoryAntigens.has('STAR')) {
+          state.memoryAntigens.add('STAR');
+          state.entities = [];
+          ensureMemoryAntibodies('STAR', 4);
+        } else {
+          retainCleanMemoryAntibodies();
+          ensureMemoryAntibodies('STAR', 4);
+        }
+
+        state.health = 100;
+        state.activeSequenceAntigen = 'TRIANGLE';
+        updateHealthAndMemoryUI(true, false);
+
+        for (let i = 0; i < 4; i++) {
+          const pos = randomPos();
+          state.entities.push(new Microbe(pos.x, pos.y, 'virus', 'TRIANGLE', false));
+        }
+        updateCanvasCounters();
+        runFiveStepSequence('TRIANGLE', { isVaccine: false, isVariant: true });
+      }
+    }
+
+    // ONGLET 3 : VACCINATION & MÉMOIRE
+    function administerVaccine(antigenType) {
+      state.runId++;
+      clearAllTimers();
+      hideScanHUD();
+      state.phagoTriggeredForRun = false;
+      state.isVaccineFlow = true;
+      state.activeSequenceAntigen = antigenType;
+      state.health = 100;
+      resetVaccinePredictionUI();
+
+      retainCleanMemoryAntibodies();
+      updateHealthAndMemoryUI(false, true);
+
+      const vacComp = document.getElementById('vaccine-type-select').value;
+      const bodyMap = { STAR: 'virus', SQUARE: 'bacillus', TRIANGLE: 'strep' };
+
+      for (let i = 0; i < 4; i++) {
+        const pos = randomPos();
+        if (vacComp === 'isolated') {
+          state.entities.push(new IsolatedAntigen(pos.x, pos.y, antigenType));
+        } else {
+          state.entities.push(new Microbe(pos.x, pos.y, bodyMap[antigenType], antigenType, true));
+        }
+      }
+      updateCanvasCounters();
+
+      runFiveStepSequence(antigenType, {
+        isVaccine: true,
+        isVariant: false,
+        vacComp
+      });
+    }
+
+    function makeVaccinePrediction(willBeProtected) {
+      state.vaccinePrediction = willBeProtected;
+      const btnProt = document.getElementById('btn-pred-protected');
+      const btnSick = document.getElementById('btn-pred-sick');
+      const fb = document.getElementById('vaccine-prediction-feedback');
+
+      btnProt.className = 'btn-pred' + (willBeProtected ? ' selected-safe' : '');
+      btnSick.className = 'btn-pred' + (!willBeProtected ? ' selected-danger' : '');
+
+      fb.className = 'prediction-feedback info';
+      fb.innerHTML = willBeProtected
+        ? "Prédiction enregistrée : <strong>Protégé (Santé 100 %)</strong>. Clique maintenant sur un microbe ci-dessous pour vérifier !"
+        : "Prédiction enregistrée : <strong>Malade (Santé baisse)</strong>. Clique maintenant sur un microbe ci-dessous pour vérifier !";
+    }
+
+    function evaluateVaccinePrediction(actualProtected, antigenType) {
+      if (state.vaccinePrediction === null) return;
+      const fb = document.getElementById('vaccine-prediction-feedback');
+      const agInfo = ANTIGEN_META[antigenType];
+      const isCorrect = (state.vaccinePrediction === actualProtected);
+
+      if (isCorrect) {
+        fb.className = 'prediction-feedback correct';
+        fb.innerHTML = actualProtected
+          ? `✅ <strong>Bravo !</strong> Ta prédiction était exacte : le vaccin <strong>${agInfo.emoji} ${agInfo.label}</strong> avait déjà préparé la défense !`
+          : `✅ <strong>Bravo !</strong> Ta prédiction était exacte : aucun vaccin n'avait été administré contre <strong>${agInfo.emoji} ${agInfo.label}</strong> !`;
+      } else {
+        fb.className = 'prediction-feedback wrong';
+        fb.innerHTML = actualProtected
+          ? `❌ <strong>Surprise !</strong> Le patient est en fait <strong>protégé (100 %)</strong> car il possédait déjà la mémoire <strong>${agInfo.emoji} ${agInfo.label}</strong>.`
+          : `❌ <strong>Attention !</strong> Le patient tombe <strong>malade</strong> car ses anticorps en mémoire ne reconnaissent pas <strong>${agInfo.emoji} ${agInfo.label}</strong>.`;
+      }
+    }
+
+    function testPostVaccineInfection(bodyType, antigenType) {
+      state.runId++;
+      clearAllTimers();
+      hideScanHUD();
+      state.phagoTriggeredForRun = false;
+
+      retainCleanMemoryAntibodies();
+      state.health = 100;
+
+      const isProtected = state.memoryAntigens.has(antigenType);
+      evaluateVaccinePrediction(isProtected, antigenType);
+
+      if (isProtected) {
+        ensureMemoryAntibodies(antigenType, 6);
+        state.isVaccineFlow = false;
+        state.step = 4;
+        updateStepIndicators(4);
+        updateHealthAndMemoryUI(false, true);
+
+        for (let i = 0; i < 4; i++) {
+          const pos = randomPos();
+          state.entities.push(new Microbe(pos.x, pos.y, bodyType, antigenType, false));
+        }
+        updateCanvasCounters();
+
+        setBannerState('vac_protected', { antigenType }, 'emerald');
+        setLogState('vac_protected', { antigenType }, true);
+        watchForStep5Completion(antigenType);
+
+      } else {
+        state.isVaccineFlow = false;
+        state.activeSequenceAntigen = antigenType;
+        updateHealthAndMemoryUI(true, false);
+
+        for (let i = 0; i < 4; i++) {
+          const pos = randomPos();
+          state.entities.push(new Microbe(pos.x, pos.y, bodyType, antigenType, false));
+        }
+        updateCanvasCounters();
+
+        runFiveStepSequence(antigenType, {
+          isVaccine: false,
+          isVariant: false,
+          isUnvaccinated: true
+        });
+      }
+    }
+
+    // SÉQUENCE EN 5 ÉTAPES (1RE INFECTION, VARIANT OU VACCINATION)
+    function runFiveStepSequence(antigenType, opts) {
+      state.step = 1;
+      updateStepIndicators(1);
+
+      const bannerColor = opts.isVaccine ? 'indigo' : 'rose';
+      setBannerState('seq_step', {
+        antigenType,
+        stepNum: 1,
+        stepLabel: 'Infiltration',
+        isVaccine: opts.isVaccine,
+        isVariant: opts.isVariant,
+        isUnvaccinated: opts.isUnvaccinated
+      }, bannerColor);
+
+      if (opts.isVaccine) {
+        setLogState(opts.vacComp === 'isolated' ? 'vac_isolated_1' : 'vac_inactivated_1', { antigenType }, true);
+      } else if (opts.isVariant) {
+        setLogState('inf_variant_1', { antigenType }, true);
+      } else if (opts.isUnvaccinated) {
+        setLogState('vac_unprotected', { antigenType }, true);
+      } else {
+        setLogState('inf_primary_1', { antigenType }, true);
+      }
+
+      // Étape 2 : Détection & Analyse (après 1,4 s)
+      scheduleTask(() => {
+        state.step = 2;
+        updateStepIndicators(2);
+        setBannerState('seq_step', {
+          antigenType,
+          stepNum: 2,
+          stepLabel: 'Détection & Analyse',
+          isVaccine: opts.isVaccine,
+          isVariant: opts.isVariant,
+          isUnvaccinated: opts.isUnvaccinated
+        }, 'amber');
+        setLogState('seq_step2', { antigenType }, true);
+
+        const targetToScan = state.entities.find(
+          e => (e instanceof Microbe || e instanceof IsolatedAntigen) && e.antigenType === antigenType && !e.isPhagocytosed
+        );
+
+        const detective = new DetectiveCell(targetToScan, antigenType, () => {
+          // Étape 3 : Production d'un surplus de 7 anticorps / chiens de garde
+          state.step = 3;
+          updateStepIndicators(3);
+          state.memoryAntigens.add(antigenType);
+          updateHealthAndMemoryUI(!opts.isVaccine, opts.isVaccine);
+
+          setBannerState('seq_step', {
+            antigenType,
+            stepNum: 3,
+            stepLabel: 'Production ciblée',
+            isVaccine: opts.isVaccine,
+            isVariant: opts.isVariant,
+            isUnvaccinated: opts.isUnvaccinated
+          }, 'indigo');
+          setLogState('seq_step3', { antigenType }, true);
+
+          for (let i = 0; i < 7; i++) {
+            const pos = randomPos();
+            state.entities.push(new Antibody(pos.x, pos.y, antigenType, true));
+          }
+
+          // Étape 4 : Neutralisation clé-serrure (après 1,2 s)
+          scheduleTask(() => {
+            state.step = 4;
+            updateStepIndicators(4);
+            setBannerState('seq_step', {
+              antigenType,
+              stepNum: 4,
+              stepLabel: 'Neutralisation',
+              isVaccine: opts.isVaccine,
+              isVariant: opts.isVariant,
+              isUnvaccinated: opts.isUnvaccinated
+            }, 'emerald');
+            setLogState('seq_step4', { antigenType }, true);
+            watchForStep5Completion(antigenType);
+          }, 1200);
+        });
+
+        state.entities.push(detective);
+      }, 1400);
+    }
+
+    // Surveillance automatique pour déclencher l'Étape 5 dès que tous les intrus sont verrouillés
+    function watchForStep5Completion(antigenType) {
+      const checkInterval = () => {
+        if (state.phagoTriggeredForRun) return;
+        const targets = state.entities.filter(
+          e => (e instanceof Microbe || e instanceof IsolatedAntigen) && e.antigenType === antigenType && !e.isPhagocytosed
+        );
+        if (targets.length > 0 && targets.every(t => t.isLocked)) {
+          state.phagoTriggeredForRun = true;
+          scheduleTask(() => {
+            state.step = 5;
+            updateStepIndicators(5);
+            updateHealthAndMemoryUI(false, true);
+
+            setBannerState('seq_step5', {}, 'emerald');
+            setLogState('seq_step5', { antigenType }, true);
+
+            targets.forEach(t => {
+              if (!t.hasPhagocyte) {
+                t.hasPhagocyte = true;
+                state.entities.push(new Phagocyte(t, () => {
+                  updateCanvasCounters();
+                }));
+              }
+            });
+          }, 900);
+        } else {
+          if (state.step >= 4 && targets.length > 0) {
+            const activeMatchingAbs = state.entities.filter(
+              e => e instanceof Antibody && !e.isConsumed && e.antigenType === antigenType
+            );
+            if (activeMatchingAbs.length < targets.length) {
+              ensureMemoryAntibodies(antigenType, targets.length + 2);
+            }
+          }
+          scheduleTask(checkInterval, 300);
+        }
+      };
+      scheduleTask(checkInterval, 400);
+    }
+
+    /* -----------------------------------------------------------------------
+       I. BOUCLE D'ANIMATION PRINCIPALE (60 FPS)
+    ----------------------------------------------------------------------- */
+    let lastHealthTick = performance.now();
+
+    function drawBackground() {
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const grad = ctx.createRadialGradient(
+        canvas.width * 0.5, canvas.height * 0.5, 40,
+        canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.65
+      );
+      grad.addColorStop(0, 'rgba(127, 29, 29, 0.24)');
+      grad.addColorStop(1, 'rgba(9, 13, 22, 0.96)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.08)';
+      ctx.beginPath();
+      ctx.arc(canvas.width * 0.2, canvas.height * 0.3, 45, 0, Math.PI * 2);
+      ctx.arc(canvas.width * 0.78, canvas.height * 0.68, 55, 0, Math.PI * 2);
+      ctx.arc(canvas.width * 0.65, canvas.height * 0.25, 38, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function animationLoop(now) {
+      if (now - lastHealthTick >= 350) {
+        lastHealthTick = now;
+
+        const activeDangerous = state.entities.filter(
+          e => e instanceof Microbe && !e.isInactivated && !e.isLocked && !e.isPhagocytosed
+        );
+
+        if (activeDangerous.length > 0 && state.tab !== 'specificity') {
+          state.health = Math.max(15, state.health - activeDangerous.length * 0.85);
+          updateHealthAndMemoryUI(true, false);
+        }
+        updateCanvasCounters();
+      }
+
+      drawBackground();
+
+      for (let i = state.entities.length - 1; i >= 0; i--) {
+        const ent = state.entities[i];
+        ent.update();
+
+        if (ent.isPhagocytosed || ent.isConsumed || ent.isDone) {
+          state.entities.splice(i, 1);
+        }
+      }
+
+      for (const ent of state.entities) {
+        if (ent instanceof Microbe || ent instanceof IsolatedAntigen) ent.draw();
+      }
+      for (const ent of state.entities) {
+        if (ent instanceof Antibody) ent.draw();
+      }
+      for (const ent of state.entities) {
+        if (ent instanceof DetectiveCell || ent instanceof Phagocyte) ent.draw();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // Initialisation propre
+    resizeCanvas();
+    setMode('analogy');
+    setTab('specificity');
+    requestAnimationFrame(animationLoop);
+  </script>
+</body>
+</html>

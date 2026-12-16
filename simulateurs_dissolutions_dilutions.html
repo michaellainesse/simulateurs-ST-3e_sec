@@ -1,0 +1,3739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur : Concentrations, dissolutions et dilutions (3e secondaire)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --solute-color: #d97706;
+      --solute-bg: #fffbeb;
+      --solute-border: #fde68a;
+      --solvent-color: #0284c7;
+      --solvent-bg: #f0f9ff;
+      --solvent-border: #bae6fd;
+      --valid-color: #059669;
+      --valid-bg: #ecfdf5;
+      --valid-border: #a7f3d0;
+      --danger-color: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --expert-color: #7e22ce;
+      --expert-bg: #faf5ff;
+      --expert-border: #d8b4fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+      overflow-x: hidden;
+    }
+
+    /* En-tête standardisé sur 3 lignes */
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 14px 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .brand-lines h1 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .brand-lines .subtitle-course {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .brand-lines .subtitle-credits {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Barre d'outils commune sous l'en-tête */
+    .common-toolbar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .common-toolbar-inner {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .solute-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .solute-picker label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .solute-picker select {
+      border: none;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Bascule Analogie <-> Scientifique */
+    .vocab-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      gap: 4px;
+    }
+
+    .vocab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vocab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text);
+    }
+
+    .vocab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.28);
+    }
+
+    .vocab-btn.active.analogie-active {
+      background: #7e22ce;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(126, 34, 206, 0.28);
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.87rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Boutons désactivés : grisés, bordure en pointillé, inertes */
+    .btn:disabled,
+    .btn.is-disabled {
+      background: #e2e8f0 !important;
+      border: 1.5px dashed #94a3b8 !important;
+      color: #64748b !important;
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-guide-global {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .btn-guide-global:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
+    .btn-help {
+      background: #faf5ff;
+      border-color: #c084fc;
+      color: #6b21a8;
+    }
+
+    .btn-help:hover:not(:disabled) {
+      background: #f3e8ff;
+    }
+
+    .btn-solute {
+      background: var(--solute-bg);
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .btn-solute:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    .btn-solvent {
+      background: var(--solvent-bg);
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+
+    .btn-solvent:hover:not(:disabled) {
+      background: #e0f2fe;
+    }
+
+    .btn-drain {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .btn-drain:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-valid {
+      background: var(--valid-color);
+      border-color: var(--valid-color);
+      color: #ffffff;
+    }
+
+    .btn-valid:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    /* Tiroirs dépliables communs (Mode d'emploi global & Aide-mémoire) */
+    .top-drawer {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: none;
+    }
+
+    .top-drawer.open {
+      display: block;
+    }
+
+    .drawer-card {
+      background: var(--surface);
+      border: 2px solid #c084fc;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(107, 33, 168, 0.08);
+    }
+
+    .drawer-card.guide-global-card {
+      border-color: #60a5fa;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    }
+
+    .memo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .memo-section-block {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .memo-section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .memo-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .memo-section-head h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Cases pleine largeur et faible hauteur pour les définitions */
+    .defs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .def-row {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .magic-panel {
+      background: linear-gradient(135deg, #faf5ff 0%, #eef2ff 100%);
+      border: 1.5px solid #d8b4fe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .magic-panel.highlight-analogie {
+      border: 2px solid #9333ea;
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.12);
+    }
+
+    .magic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .magic-row {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .rigor-note {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      color: #78350f;
+      line-height: 1.42;
+    }
+
+    .formulas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .formula-row-card {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.87rem;
+      line-height: 1.42;
+    }
+
+    .selfcheck-row-card {
+      width: 100%;
+      background: var(--valid-bg);
+      border: 1.5px solid var(--valid-border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      color: #064e3b;
+      line-height: 1.42;
+    }
+
+    /* Navigation par onglets */
+    .tabs-bar {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+
+    .tabs-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Conteneur principal */
+    main {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .info-banner {
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      color: #1e1b4b;
+    }
+
+    /* Bandeau d'analogie contextuel (visible uniquement en mode Analogie) */
+    .analogie-context-pill {
+      display: none;
+      background: #faf5ff;
+      border: 1.5px solid #d8b4fe;
+      color: #581c87;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    body.mode-analogie .analogie-context-pill {
+      display: block;
+    }
+
+    /* Grilles */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .beaker-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .loupe-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .particle-pill {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .masked-badge {
+      background: #fef2f2 !important;
+      border-color: #f87171 !important;
+      color: #b91c1c !important;
+      font-size: 0.92rem !important;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-tile {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      text-align: center;
+    }
+
+    .metric-tile.solute { background: var(--solute-bg); border-color: var(--solute-border); }
+    .metric-tile.solvent { background: var(--solvent-bg); border-color: var(--solvent-border); }
+    .metric-tile.conc { background: #eef2ff; border-color: #c7d2fe; }
+
+    .metric-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .metric-number {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .metric-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* Tableau comparatif */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    table.summary-table th,
+    table.summary-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    table.summary-table th {
+      background: var(--surface-2);
+      font-weight: 800;
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .pill-up { background: #fef3c7; color: #b45309; }
+    .pill-down { background: #e0f2fe; color: #0369a1; }
+    .pill-same { background: #f1f5f9; color: #475569; }
+
+    /* Observation guidée en 3 clics (Onglet 1) */
+    .guided-bar {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .guided-title {
+      font-weight: 800;
+      font-size: 0.93rem;
+      color: #1e1b4b;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .guided-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .g-step {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .g-step.done {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    /* Encadré séparé pour la purge */
+    .purge-subbox {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Préréglages vie quotidienne (Onglet 2) */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+    }
+
+    .lock-banner {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 8px;
+      display: none;
+      width: 100%;
+    }
+
+    .lock-banner.show {
+      display: block;
+    }
+
+    /* Onglet 2 : Labo Avant/Après */
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+    }
+
+    .control-strip-label {
+      font-weight: 800;
+      font-size: 0.87rem;
+    }
+
+    .states-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .state-box {
+      border-radius: 12px;
+      padding: 14px;
+      border: 2px solid var(--border);
+    }
+
+    .state-box.init {
+      background: #eef2ff;
+      border-color: #818cf8;
+    }
+
+    .state-box.curr {
+      background: #f0f9ff;
+      border-color: #38bdf8;
+    }
+
+    .state-box h4 {
+      font-size: 0.91rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .state-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.89rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
+    }
+
+    .verification-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--valid-bg);
+      border: 1.5px solid var(--valid-border);
+      font-size: 0.91rem;
+    }
+
+    .verification-box.warn {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .formula-display {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 800;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      margin: 8px 0;
+      font-size: 0.91rem;
+    }
+
+    /* Onglet 3 : Défis */
+    .challenges-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chal-tab {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .chal-tab.active {
+      border-color: var(--primary);
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .chal-tab.expert {
+      border-color: #c084fc;
+      background: var(--expert-bg);
+    }
+
+    .chal-tab.expert.active {
+      border-color: var(--expert-color);
+      background: #f3e8ff;
+      color: var(--expert-color);
+    }
+
+    .chal-tab.done {
+      border-color: var(--valid-color);
+    }
+
+    .chal-status {
+      font-size: 0.72rem;
+      padding: 1px 8px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .chal-tab.done .chal-status {
+      background: var(--valid-color);
+      color: #ffffff;
+    }
+
+    .expert-tag {
+      display: inline-block;
+      background: #f3e8ff;
+      color: var(--expert-color);
+      border: 1.5px solid #c084fc;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .problem-statement {
+      font-size: 0.98rem;
+      background: #eef2ff;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+      color: #0f172a;
+    }
+
+    .feedback-panel {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      display: none;
+      font-size: 0.91rem;
+    }
+
+    .feedback-panel.show { display: block; }
+    .feedback-panel.ok { background: var(--valid-bg); border: 1.5px solid var(--valid-border); color: #064e3b; }
+    .feedback-panel.err { background: var(--danger-bg); border: 1.5px solid var(--danger-border); color: #7f1d1d; }
+    .feedback-panel.hint { background: var(--solute-bg); border: 1.5px solid var(--solute-border); color: #78350f; }
+
+    /* Feuille de démarche interactive (Onglet 3 - colonne de droite) */
+    .work-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .data-field {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .data-field label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .data-field input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.91rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .formula-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .f-pill {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 800;
+      font-size: 0.87rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .f-pill.selected {
+      background: #eef2ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .symbol-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .sym-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .sym-btn:hover {
+      background: #eef2ff;
+    }
+
+    .work-input-line {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.91rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .work-result-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .work-result-box.show { display: block; }
+    .work-result-box.ok { background: var(--valid-bg); border: 1.5px solid var(--valid-border); color: #064e3b; }
+    .work-result-box.err { background: var(--danger-bg); border: 1.5px solid var(--danger-border); color: #7f1d1d; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* Boutons Mode d'emploi par onglet et lecture audio (100 % hors ligne) */
+    .tab-guide-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .btn-guide-toggle {
+      background: #ffffff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+    }
+
+    .btn-guide-toggle:hover {
+      background: #eff6ff;
+    }
+
+    .tab-guide-drawer {
+      display: none;
+      background: #ffffff;
+      border: 2px solid #60a5fa;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .tab-guide-drawer.open {
+      display: block;
+    }
+
+    .tab-guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .guide-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+    }
+
+    .guide-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .guide-col h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 0;
+    }
+
+    .guide-col ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .btn-audio {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+      padding: 5px 11px;
+      font-size: 0.81rem;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .btn-audio:hover:not(:disabled) {
+      background: #dcfce7;
+    }
+
+    .btn-audio.speaking {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+
+    .statement-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eef2ff;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+      color: #0f172a;
+    }
+
+    .statement-row .problem-statement {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .two-col-grid, .states-compare, .guided-steps, .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .challenges-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tabs-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE STANDARDISÉ SUR 3 LIGNES -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">&#129514;</div>
+        <div class="brand-lines">
+          <h1>Simulateur : Concentrations, dissolutions et dilutions</h1>
+          <div class="subtitle-course">Science et technologie &bull; 3e secondaire (Québec)</div>
+          <div class="subtitle-credits">Conception pédagogique : Michaël Lainesse &bull; Développement assisté par IA (Gemini) &bull; Décembre 2026</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="btn btn-primary" onclick="downloadOffline()">
+          &#128190; Télécharger (.html hors ligne)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRE D'OUTILS COMMUNE SOUS L'EN-TÊTE -->
+  <div class="common-toolbar">
+    <div class="common-toolbar-inner">
+      <div class="toolbar-left">
+        <button type="button" class="btn btn-guide-global" onclick="toggleGlobalGuide()">
+          &#128216; Mode d'emploi
+        </button>
+
+        <button type="button" class="btn btn-help" onclick="toggleMemo()">
+          &#128214; Aide-mémoire
+        </button>
+
+        <div class="vocab-toggle" role="group" aria-label="Mode de vocabulaire">
+          <button type="button" class="vocab-btn" id="btnVocabAnalogie" onclick="setVocabMode('analogie')">
+            &#127913; Analogie
+          </button>
+          <button type="button" class="vocab-btn active" id="btnVocabScientifique" onclick="setVocabMode('scientifique')">
+            &#128300; Scientifique
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="solute-picker">
+          <label for="soluteChoice" id="lblSoluteChoice">Soluté :</label>
+          <select id="soluteChoice" onchange="setSolute(this.value)">
+            <option value="sucre">Sucre / Jus en poudre (orangé)</option>
+            <option value="sel">Sel de table — NaCl (bleuté pâle)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIROIR GLOBAL : MODE D'EMPLOI DU SIMULATEUR -->
+  <section id="globalGuideDrawer" class="top-drawer">
+    <div class="drawer-card guide-global-card">
+      <div class="memo-header">
+        <h2 style="font-size:1.06rem; font-weight:800; color:#1e3a8a;">&#128216; Mode d'emploi général du simulateur</h2>
+        <button type="button" class="btn" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleGlobalGuide()">Fermer &times;</button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#1d4ed8;">&#129517; Parcours recommandé dans les 3 onglets</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnGlobalCol1" onclick="toggleSpeakElement('globalGuideCol1Body', 'audioBtnGlobalCol1')">&#128266; Écouter</button>
+          </div>
+          <ul id="globalGuideCol1Body">
+            <li><strong>Onglet 1 — Comparateur :</strong> Observe côte à côte la différence entre une <strong>dissolution</strong> (ajout de soluté), une <strong>dilution</strong> (ajout d'eau) et un <strong>soutirage / purge</strong> (retrait d'une partie du mélange).</li>
+            <li><strong>Onglet 2 — Labo Avant / Après :</strong> Prépare une solution ou choisis un exemple de la vie quotidienne, fige l'<strong>État 1</strong> (<em>C₁, V₁</em>) et dilue pour vérifier <strong>C₁ &times; V₁ = C₂ &times; V₂</strong>.</li>
+            <li><strong>Onglet 3 — Défis interactifs :</strong> Résous les 5 défis progressifs (avec mode guidé ou mode autonome d'examen et générateur aléatoire hors ligne).</li>
+          </ul>
+        </div>
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#6b21a8;">&#128736;&#65039; Outils disponibles en haut</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnGlobalCol2" onclick="toggleSpeakElement('globalGuideCol2Body', 'audioBtnGlobalCol2')">&#128266; Écouter</button>
+          </div>
+          <ul id="globalGuideCol2Body">
+            <li><strong>Aide-mémoire :</strong> Regroupe les définitions, l'analogie du tour de magie, les formules et les 3 réflexes d'auto-correction en examen.</li>
+            <li><strong>Bascule Analogie &harr; Scientifique :</strong> Permet d'afficher des repères imagés (<em>lapin / magicien / tour complet</em>) ou uniquement le vocabulaire scientifique rigoureux sans perdre ta progression.</li>
+            <li><strong>Lecture vocale (&#128266;) :</strong> Chaque section de texte et chaque énoncé de défi peut être écouté hors ligne.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANNEAU AIDE-MÉMOIRE DÉPLIABLE (LECTURE VOCALE DÉCOUPÉE PAR SECTION) -->
+  <section id="memoDrawer" class="top-drawer">
+    <div class="drawer-card">
+      <div class="memo-header">
+        <h2 style="font-size:1.06rem; font-weight:800;">&#128214; Aide-mémoire des concepts — Concentrations, Dilutions et Purge</h2>
+        <button type="button" class="btn" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleMemo()">Fermer &times;</button>
+      </div>
+
+      <!-- Section 1 : Définitions -->
+      <div class="memo-section-block">
+        <div class="memo-section-head">
+          <h3>1. Définitions et transformations</h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemoSec1" onclick="toggleSpeakElement('memoSec1Body', 'audioBtnMemoSec1')">&#128266; Écouter</button>
+        </div>
+        <div id="memoSec1Body" class="defs-list">
+          <div class="def-row" id="defRow1">
+            <strong style="color:#b45309;">1. Soluté :</strong> Substance dissoute (ex. : sel de table, sucre, poudre à boisson).
+          </div>
+          <div class="def-row" id="defRow2">
+            <strong style="color:#0369a1;">2. Solvant :</strong> Liquide qui dissout le soluté (ex. : l'eau).
+          </div>
+          <div class="def-row" id="defRow3">
+            <strong style="color:#4338ca;">3. Solution :</strong> Mélange homogène obtenu (<strong>Solution = Soluté + Solvant</strong>).
+          </div>
+          <div class="def-row">
+            <strong style="color:#b45309;">4. Dissolution :</strong> Soluté &#11014;&#65039; &nbsp;|&nbsp; Solvant &#128944; &nbsp;|&nbsp; Concentration <strong>C &#11014;&#65039;</strong> (volume <em>V</em> considéré fixe dans notre modèle simplifié).
+          </div>
+          <div class="def-row">
+            <strong style="color:#0369a1;">5. Dilution :</strong> Soluté &#128944; &nbsp;|&nbsp; Solvant &#11014;&#65039; &nbsp;|&nbsp; Concentration <strong>C &#11015;&#65039;</strong> (<strong>C₂ &lt; C₁</strong> et <strong>V₂ &gt; V₁</strong>).
+          </div>
+          <div class="def-row">
+            <strong style="color:#334155;">6. Soutirage / Purge :</strong> Soluté &#11015;&#65039; &nbsp;|&nbsp; Solvant &#11015;&#65039; &nbsp;|&nbsp; Concentration <strong>C &#128944;</strong> (reste strictement inchangée).
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2 : Analogie & Rigueur scientifique -->
+      <div class="magic-panel" id="memoMagicPanel">
+        <div class="memo-section-head">
+          <h3 style="color:#6b21a8;">
+            &#127913; 2. Analogie du tour de magie et rigueur scientifique
+          </h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemoSec2" onclick="toggleSpeakElement('memoSec2Body', 'audioBtnMemoSec2')">&#128266; Écouter</button>
+        </div>
+        <div id="memoSec2Body">
+          <div class="magic-list">
+            <div class="magic-row">
+              <strong style="color:#b45309;">&#128007; Soluté = Le lapin :</strong> Ce qui semble « disparaître » à l'œil nu lorsqu'on le mélange dans le liquide.
+            </div>
+            <div class="magic-row">
+              <strong style="color:#0369a1;">&#129668; Solvant = Le magicien :</strong> Le liquide (l'eau) qui fait « disparaître » le soluté en le dispersant.
+            </div>
+            <div class="magic-row">
+              <strong style="color:#4338ca;">&#10024; Solution = Le tour de magie complet :</strong> Le mélange homogène final composé du soluté et du solvant réunis.
+            </div>
+          </div>
+          <div class="rigor-note">
+            <strong>Rigueur scientifique (Attention à la réalité !) :</strong> Dans la vraie vie, le soluté ne disparaît pas (conservation de la matière). De plus, dans la réalité, les particules dissoutes (molécules ou ions à l'échelle nanométrique, environ 0,1 à 1 nm) sont <strong>totalement invisibles, même au microscope optique en laboratoire</strong>. La vue circulaire des particules dans ce simulateur est uniquement un <strong>modèle schématique pédagogique</strong> pour visualiser la quantité et l'espacement du soluté.
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3 : Formules et auto-correction -->
+      <div class="memo-section-block">
+        <div class="memo-section-head">
+          <h3>3. Formules et auto-correction en examen</h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemoSec3" onclick="toggleSpeakElement('memoSec3Body', 'audioBtnMemoSec3')">&#128266; Écouter</button>
+        </div>
+        <div id="memoSec3Body">
+          <div class="formulas-list">
+            <div class="formula-row-card">
+              <strong style="color:#b45309;">1. Concentration et Dissolution : C = m / V</strong> &mdash; <strong>C</strong> en <strong>g/L</strong>, <strong>m</strong> en <strong>g</strong>, <strong>V</strong> en <strong>L</strong> (conversion : <strong>1000 mL = 1 L</strong>). Ajouter du soluté augmente <em>m</em> et augmente <em>C</em>.
+            </div>
+            <div class="formula-row-card">
+              <strong style="color:#0369a1;">2. Dilution : C₁ &times; V₁ = C₂ &times; V₂</strong> &mdash; Ajouter de l'eau diminue <em>C</em> sans changer la masse de soluté (<strong>m₁ = m₂</strong>). <strong>Règle d'or physique :</strong> <strong>C₂ &lt; C₁</strong>, <strong>V₂ &gt; V₁</strong> et <strong>V_eau ajoutée = V₂ &minus; V₁</strong>.
+            </div>
+          </div>
+
+          <div class="selfcheck-row-card">
+            <strong>&#9989; Auto-correction en examen (3 vérifications) :</strong>
+            <strong>(1)</strong> Remets ta réponse dans <strong>C₁ &times; V₁ = C₂ &times; V₂</strong> (mêmes unités des deux côtés) pour vérifier que <em>m₁ = m₂</em> ;
+            <strong>(2)</strong> Vérifie que <strong>C₂ &lt; C₁</strong> ;
+            <strong>(3)</strong> Vérifie que <strong>V₂ &gt; V₁</strong> (et fais <strong>V_eau = V₂ &minus; V₁</strong> si on demande l'eau ajoutée).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION PAR 3 ONGLETS -->
+  <div class="tabs-bar">
+    <div class="tabs-list">
+      <button class="tab-btn active" id="tabBtn1" onclick="openTab(1)">1. Comparateur : Dissolution vs Dilution (et Purge)</button>
+      <button class="tab-btn" id="tabBtn2" onclick="openTab(2)">2. Labo Avant / Après (C₁, V₁ &rarr; C₂, V₂)</button>
+      <button class="tab-btn" id="tabBtn3" onclick="openTab(3)">3. Défis interactifs (avec générateur aléatoire hors ligne)</button>
+    </div>
+  </div>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main>
+
+    <!-- ==================== ONGLET 1 : COMPARATEUR ==================== -->
+    <section id="panel1" class="tab-panel active">
+      <div class="tab-guide-bar">
+        <button type="button" class="btn btn-guide-toggle" onclick="toggleTabGuide(1)">
+          &#128216; Mode d'emploi : Quoi faire dans cet onglet ?
+        </button>
+      </div>
+
+      <div id="tabGuide1" class="tab-guide-drawer">
+        <div class="tab-guide-header">
+          <strong style="font-size:0.96rem; color:#1e3a8a;">&#128216; Mode d'emploi — Comparateur : Dissolution vs Dilution</strong>
+          <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleTabGuide(1)">Fermer &times;</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <div class="guide-col-head">
+              <h4 style="color:#1d4ed8;">&#127918; Ce que tu peux faire</h4>
+              <button type="button" class="btn btn-audio" id="audioBtnGuide1Faire" onclick="toggleSpeakElement('guide1FaireBody', 'audioBtnGuide1Faire')">&#128266; Écouter</button>
+            </div>
+            <ul id="guide1FaireBody">
+              <li>Clique sur <strong>+ 5 g de soluté</strong> dans le <strong>Bécher A</strong> (à gauche) pour observer une <strong>dissolution</strong>.</li>
+              <li>Clique sur <strong>+ 100 mL d'eau</strong> dans le <strong>Bécher B</strong> (à droite) pour observer une <strong>dilution</strong>.</li>
+              <li>Compare les teintes, les billes dans la loupe et le <strong>tableau récapitulatif</strong> en bas.</li>
+              <li>Clique sur <strong>Purger (-100 mL)</strong> sous un bécher pour voir ce qui se passe quand on retire une partie de la solution.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <div class="guide-col-head">
+              <h4 style="color:#065f46;">&#129504; Ce que tu dois comprendre</h4>
+              <button type="button" class="btn btn-audio" id="audioBtnGuide1Comprendre" onclick="toggleSpeakElement('guide1ComprendreBody', 'audioBtnGuide1Comprendre')">&#128266; Écouter</button>
+            </div>
+            <ul id="guide1ComprendreBody">
+              <li><strong>Dissolution :</strong> ajouter du soluté augmente la masse (<em>m</em> &uarr;) et la concentration (<em>C</em> &uarr;), mais le volume reste fixe (<em>V</em> =).</li>
+              <li><strong>Dilution :</strong> ajouter de l'eau augmente le volume (<em>V</em> &uarr;) sans changer la quantité de soluté (<em>m</em> =), donc la concentration <strong>diminue</strong> (<em>C</em> &darr;).</li>
+              <li><strong>Soutirage / Purge :</strong> vider une partie d'un mélange homogène enlève proportionnellement autant de soluté que d'eau ; la concentration reste <strong>identique</strong> (<em>C</em> =).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="analogie-context-pill">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div id="analogiePill1Body" style="flex:1;">&#127913; <strong>Repère analogique actif :</strong> À gauche (Dissolution), on ajoute des <strong>lapins (soluté &#128007;)</strong> sans changer l'eau &rarr; la solution devient plus foncée et plus concentrée. À droite (Dilution), le <strong>magicien (solvant &#129668;)</strong> ajoute de l'eau sans ajouter de lapins &rarr; les lapins sont plus espacés et la solution pâlit !</div>
+          <button type="button" class="btn btn-audio" id="audioBtnAnalogie1" onclick="toggleSpeakElement('analogiePill1Body', 'audioBtnAnalogie1')">&#128266; Écouter</button>
+        </div>
+      </div>
+
+      <div class="guided-bar" id="guidedBar1Box">
+        <div class="guided-title">
+          <span>&#129517; Observation guidée en 3 clics (État initial des 2 béchers : V = 200 mL, m = 10 g &rarr; C = 50,0 g/L)</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-audio" id="audioBtnGuided1" onclick="toggleSpeakElement('guidedBar1Speak', 'audioBtnGuided1')">&#128266; Écouter</button>
+            <button class="btn" style="padding:4px 10px; font-size:0.78rem;" onclick="resetAllComp()">Tout remettre à zéro</button>
+          </div>
+        </div>
+        <div id="guidedBar1Speak">
+        <div class="guided-steps">
+          <div class="g-step" id="gStep1">
+            <span id="gIcon1">&#11036;</span>
+            <span>1. Ajoute du soluté à gauche (Bécher A)</span>
+          </div>
+          <div class="g-step" id="gStep2">
+            <span id="gIcon2">&#11036;</span>
+            <span>2. Ajoute du solvant à droite (Bécher B)</span>
+          </div>
+          <div class="g-step" id="gStep3">
+            <span id="gIcon3">&#11036;</span>
+            <span>3. Compare la ligne Concentration (C) en bas</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Colonne gauche : Bécher A (Dissolution) -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h2 style="font-size:1.06rem; font-weight:800; color:#b45309;" id="compLeftTitle">Bécher A : Dissolution (Ajout de soluté)</h2>
+              <p style="font-size:0.83rem; color:var(--text-muted);" id="compLeftSub">Soluté &#11014;&#65039; &nbsp;|&nbsp; Solvant &#128944; &nbsp;|&nbsp; Concentration &#11014;&#65039;</p>
+            </div>
+            <button class="btn" onclick="resetCompLeft()">Réinitialiser</button>
+          </div>
+
+          <div class="beaker-stage">
+            <svg id="svgCompLeft" width="265" height="230" viewBox="0 0 300 260"></svg>
+            <div class="loupe-box">
+              <svg id="loupeCompLeft" width="145" height="145" viewBox="0 0 150 150"></svg>
+              <div class="particle-pill" id="countCompLeft">Modèle particulaire : 10 billes</div>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-tile solute">
+              <div class="metric-title" id="lblCompLeftM">Masse soluté (m)</div>
+              <div class="metric-number" id="valCompLeftM">10,0 g</div>
+              <div class="metric-note">Départ : 10,0 g</div>
+            </div>
+            <div class="metric-tile solvent">
+              <div class="metric-title">Volume (V)</div>
+              <div class="metric-number" id="valCompLeftV">200 mL</div>
+              <div class="metric-note" id="valCompLeftVL">= 0,2 L</div>
+            </div>
+            <div class="metric-tile conc">
+              <div class="metric-title">Concentration (C)</div>
+              <div class="metric-number" id="valCompLeftC">50,0 g/L</div>
+              <div class="metric-note">C = m / V</div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-solute" id="btnAddCompLeft" onclick="addCompLeft(5)">+ 5 g de soluté</button>
+            <button class="btn" onclick="resetCompLeft()">Réinitialiser</button>
+          </div>
+
+          <div class="purge-subbox">
+            <span style="font-size:0.83rem; font-weight:700; color:#334155;">&#129514; Test : et si on vide une partie du bécher ?</span>
+            <button class="btn btn-drain" style="padding:6px 11px; font-size:0.82rem;" id="btnPurgeLeft" onclick="purgeCompLeft()">Purger (-100 mL)</button>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Bécher B (Dilution) -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h2 style="font-size:1.06rem; font-weight:800; color:#0369a1;" id="compRightTitle">Bécher B : Dilution (Ajout de solvant)</h2>
+              <p style="font-size:0.83rem; color:var(--text-muted);" id="compRightSub">Soluté &#128944; &nbsp;|&nbsp; Solvant &#11014;&#65039; &nbsp;|&nbsp; Concentration &#11015;&#65039;</p>
+            </div>
+            <button class="btn" onclick="resetCompRight()">Réinitialiser</button>
+          </div>
+
+          <div class="beaker-stage">
+            <svg id="svgCompRight" width="265" height="230" viewBox="0 0 300 260"></svg>
+            <div class="loupe-box">
+              <svg id="loupeCompRight" width="145" height="145" viewBox="0 0 150 150"></svg>
+              <div class="particle-pill" id="countCompRight">Modèle particulaire : 10 billes</div>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-tile solute">
+              <div class="metric-title" id="lblCompRightM">Masse soluté (m)</div>
+              <div class="metric-number" id="valCompRightM">10,0 g</div>
+              <div class="metric-note">Départ : 10,0 g</div>
+            </div>
+            <div class="metric-tile solvent">
+              <div class="metric-title">Volume (V)</div>
+              <div class="metric-number" id="valCompRightV">200 mL</div>
+              <div class="metric-note" id="valCompRightVL">= 0,2 L</div>
+            </div>
+            <div class="metric-tile conc">
+              <div class="metric-title">Concentration (C)</div>
+              <div class="metric-number" id="valCompRightC">50,0 g/L</div>
+              <div class="metric-note">C = m / V</div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-solvent" id="btnAddCompRight" onclick="addCompRight(100)">+ 100 mL d'eau (solvant)</button>
+            <button class="btn" onclick="resetCompRight()">Réinitialiser</button>
+          </div>
+
+          <div class="purge-subbox">
+            <span style="font-size:0.83rem; font-weight:700; color:#334155;">&#129514; Test : et si on vide une partie du bécher ?</span>
+            <button class="btn btn-drain" style="padding:6px 11px; font-size:0.82rem;" id="btnPurgeRight" onclick="purgeCompRight()">Purger (-100 mL)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau récapitulatif en direct -->
+      <div class="card" id="compSummaryCard">
+        <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:10px;">Tableau récapitulatif en direct (État initial : m = 10,0 g, V = 200 mL, C = 50,0 g/L)</h3>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Grandeur observée</th>
+                <th>Bécher A (Dissolution)</th>
+                <th>Bécher B (Dilution)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Masse de soluté (m en g)</strong></td>
+                <td id="sumLeftM">10,0 g</td>
+                <td id="sumRightM">10,0 g</td>
+              </tr>
+              <tr>
+                <td><strong>Volume de la solution (V en mL et L)</strong></td>
+                <td id="sumLeftV">200 mL (0,200 L)</td>
+                <td id="sumRightV">200 mL (0,200 L)</td>
+              </tr>
+              <tr>
+                <td><strong>Concentration (C = m / V en g/L)</strong></td>
+                <td id="sumLeftC">50,0 g/L</td>
+                <td id="sumRightC">50,0 g/L</td>
+              </tr>
+              <tr>
+                <td><strong>Particules dans le modèle schématique</strong></td>
+                <td id="sumLeftP">10 particules</td>
+                <td id="sumRightP">10 particules</td>
+              </tr>
+              <tr>
+                <td><strong>Bilan visuel de la dernière action</strong></td>
+                <td id="sumLeftEffect">&#128944; État initial (aucune action).</td>
+                <td id="sumRightEffect">&#128944; État initial (aucune action).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : LABO AVANT / APRÈS ==================== -->
+    <section id="panel2" class="tab-panel">
+      <div class="tab-guide-bar">
+        <button type="button" class="btn btn-guide-toggle" onclick="toggleTabGuide(2)">
+          &#128216; Mode d'emploi : Quoi faire dans cet onglet ?
+        </button>
+      </div>
+
+      <div id="tabGuide2" class="tab-guide-drawer">
+        <div class="tab-guide-header">
+          <strong style="font-size:0.96rem; color:#1e3a8a;">&#128216; Mode d'emploi — Labo Avant / Après (Dilution)</strong>
+          <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleTabGuide(2)">Fermer &times;</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <div class="guide-col-head">
+              <h4 style="color:#1d4ed8;">&#127918; Ce que tu peux faire</h4>
+              <button type="button" class="btn btn-audio" id="audioBtnGuide2Faire" onclick="toggleSpeakElement('guide2FaireBody', 'audioBtnGuide2Faire')">&#128266; Écouter</button>
+            </div>
+            <ul id="guide2FaireBody">
+              <li><strong>1. Préparer :</strong> Choisis un préréglage « Vie quotidienne » (boisson sportive, jus, eau salée) ou prépare ton propre mélange dans le bécher à gauche.</li>
+              <li><strong>2. Figer l'état 1 :</strong> Clique sur <strong>« &#128248; Figer l'état initial (État 1) »</strong> à droite pour enregistrer tes valeurs de départ (<em>C₁, V₁, m₁</em>).</li>
+              <li><strong>3. Diluer :</strong> Ajoute de l'eau avec le robinet (+50, +100 ou +200 mL) et compare les deux cartes <strong>État 1 vs État 2</strong>.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <div class="guide-col-head">
+              <h4 style="color:#065f46;">&#129504; Ce que tu dois comprendre</h4>
+              <button type="button" class="btn btn-audio" id="audioBtnGuide2Comprendre" onclick="toggleSpeakElement('guide2ComprendreBody', 'audioBtnGuide2Comprendre')">&#128266; Écouter</button>
+            </div>
+            <ul id="guide2ComprendreBody">
+              <li>Lors d'une dilution, la masse de soluté dissous ne change pas (<strong>m₁ = m₂</strong>), ce qui donne la relation <strong>C₁ &times; V₁ = C₂ &times; V₂</strong>.</li>
+              <li>La nouvelle concentration est toujours plus faible (<strong>C₂ &lt; C₁</strong>) et le volume final est toujours plus grand (<strong>V₂ &gt; V₁</strong>).</li>
+              <li>La quantité d'eau ajoutée est égale à <strong>V_eau = V₂ &minus; V₁</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="analogie-context-pill">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div id="analogiePill2Body" style="flex:1;">&#127913; <strong>Repère analogique actif :</strong> Une fois l'<strong>État 1</strong> figé, la salière (les lapins &#128007;) est verrouillée : pendant une dilution, on garde exactement le même nombre de lapins (<strong>m₁ = m₂</strong>) et seul le magicien ajoute de l'eau (<strong>solvant &#129668;</strong>).</div>
+          <button type="button" class="btn btn-audio" id="audioBtnAnalogie2" onclick="toggleSpeakElement('analogiePill2Body', 'audioBtnAnalogie2')">&#128266; Écouter</button>
+        </div>
+      </div>
+
+      <div class="presets-bar">
+        <span style="font-weight:800; font-size:0.88rem; color:#1e293b;">&#127869;&#65039; Préréglages « Vie quotidienne » :</span>
+        <button class="btn btn-solute" style="padding:7px 12px; font-size:0.84rem;" onclick="applyPreset('sport')">
+          &#127939; Boisson sportive (250 mL, 15 g sucre = 60 g/L)
+        </button>
+        <button class="btn btn-solute" style="padding:7px 12px; font-size:0.84rem;" onclick="applyPreset('jus')">
+          &#127865; Jus concentré (200 mL, 40 g sucre = 200 g/L)
+        </button>
+        <button class="btn btn-solvent" style="padding:7px 12px; font-size:0.84rem;" onclick="applyPreset('pates')">
+          &#127837; Eau salée pour les pâtes (500 mL, 5 g sel = 10 g/L)
+        </button>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Bécher interactif -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h2 style="font-size:1.1rem; font-weight:800;">Bécher interactif (1000 mL)</h2>
+            <button class="btn" onclick="resetLab2()">Vider / Réinitialiser</button>
+          </div>
+
+          <div class="beaker-stage">
+            <svg id="svgLab2" width="275" height="250" viewBox="0 0 300 260"></svg>
+            <div class="loupe-box">
+              <svg id="loupeLab2" width="160" height="160" viewBox="0 0 150 150"></svg>
+              <div class="particle-pill" id="lab2ParticleInfo">Modèle particulaire (vue schématique)</div>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-tile solute">
+              <div class="metric-title" id="lblLab2M">Masse soluté (m)</div>
+              <div class="metric-number" id="lab2ValM">0,0 g</div>
+              <div class="metric-note">Soluté dissous</div>
+            </div>
+            <div class="metric-tile solvent">
+              <div class="metric-title">Volume solution (V)</div>
+              <div class="metric-number" id="lab2ValV">200 mL</div>
+              <div class="metric-note" id="lab2ValVL">= 0,2 L</div>
+            </div>
+            <div class="metric-tile conc">
+              <div class="metric-title">Concentration (C)</div>
+              <div class="metric-number" id="lab2ValC">0,0 g/L</div>
+              <div class="metric-note">C = m / V</div>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="control-strip">
+              <span class="control-strip-label" style="color:#b45309;" id="lblLab2StripSol">Salière (ajouter du soluté) :</span>
+              <div class="btn-group">
+                <button class="btn btn-solute" id="btnLab2Sol5" onclick="lab2AddSolute(5)">+ 5 g</button>
+                <button class="btn btn-solute" id="btnLab2Sol10" onclick="lab2AddSolute(10)">+ 10 g</button>
+              </div>
+              <div id="lab2LockBanner" class="lock-banner">
+                &#128274; Salière verrouillée : pour une dilution, on ajoute uniquement du solvant afin de conserver la masse de soluté (m₁ = m₂).
+              </div>
+            </div>
+
+            <div class="control-strip">
+              <span class="control-strip-label" style="color:#0369a1;" id="lblLab2StripSolv">Robinet d'eau (ajouter du solvant) :</span>
+              <div class="btn-group">
+                <button class="btn btn-solvent" onclick="lab2AddWater(50)">+ 50 mL</button>
+                <button class="btn btn-solvent" onclick="lab2AddWater(100)">+ 100 mL</button>
+                <button class="btn btn-solvent" onclick="lab2AddWater(200)">+ 200 mL</button>
+              </div>
+            </div>
+
+            <div class="control-strip">
+              <span class="control-strip-label" style="color:#334155;">Soutirer (robinet du bas) :</span>
+              <div class="btn-group">
+                <button class="btn btn-drain" id="btnLab2Drain100" onclick="lab2Drain(100)">- 100 mL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartes État 1 vs État 2 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+            <h2 style="font-size:1.1rem; font-weight:800;">Comparaison Avant / Après (Dilution)</h2>
+            <button type="button" class="btn btn-audio" id="audioBtnLab2Intro" onclick="toggleSpeakElement('lab2IntroText', 'audioBtnLab2Intro')">&#128266; Écouter</button>
+          </div>
+          <p id="lab2IntroText" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+            Fige ton état de départ (État 1), puis ajoute de l'eau pour observer la transformation vers l'État 2.
+          </p>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" style="flex:1; padding:11px;" onclick="freezeState1()">
+              &#128248; Figer l'état initial (État 1)
+            </button>
+            <button class="btn" id="btnClearState1" style="display:none;" onclick="clearState1()">Effacer</button>
+          </div>
+
+          <div id="state1EmptyMsg" style="margin-top:16px; padding:24px; border:2px dashed var(--border); border-radius:12px; text-align:center; color:var(--text-muted); font-size:0.92rem;">
+            Aucun état initial figé.<br>
+            Choisis un préréglage ci-dessus ou ajoute du soluté dans le bécher (ex. : 10 g dans 200 mL = 50,0 g/L), puis clique sur <strong>« Figer l'état initial (État 1) »</strong>.
+          </div>
+
+          <div id="state1ComparisonArea" style="display:none;">
+            <div class="states-compare">
+              <div class="state-box init">
+                <h4><span>ÉTAT 1 (Initial)</span><span>FIGÉ</span></h4>
+                <div class="state-row"><span>Concentration (<strong>C₁</strong>) :</span><strong id="dispC1">-</strong></div>
+                <div class="state-row"><span>Volume (<strong>V₁</strong>) :</span><strong id="dispV1">-</strong></div>
+                <div class="state-row"><span>Masse soluté (<strong>m₁</strong>) :</span><strong id="dispM1">-</strong></div>
+              </div>
+
+              <div class="state-box curr">
+                <h4><span>ÉTAT 2 (Actuel)</span><span>EN DIRECT</span></h4>
+                <div class="state-row"><span>Concentration (<strong>C₂</strong>) :</span><strong id="dispC2">-</strong></div>
+                <div class="state-row"><span>Volume (<strong>V₂</strong>) :</span><strong id="dispV2">-</strong></div>
+                <div class="state-row"><span>Masse soluté (<strong>m₂</strong>) :</span><strong id="dispM2">-</strong></div>
+              </div>
+            </div>
+
+            <div id="dilutionCheckContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : DÉFIS ALÉATOIRES ==================== -->
+    <section id="panel3" class="tab-panel">
+      <div class="info-banner" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div id="tab3BannerText" style="flex:1;">
+          <strong>Entraînement interactif 100 % hors ligne :</strong> Résous les 5 défis progressifs. Aux défis 3 et 4, la concentration sur le bécher est <strong>masquée</strong> pour t'obliger à calculer avant de manipuler !
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-audio" id="audioBtnTab3Banner" onclick="toggleSpeakElement('tab3BannerText', 'audioBtnTab3Banner')">&#128266; Écouter</button>
+          <button type="button" class="btn btn-guide-toggle" onclick="toggleTabGuide(3)">
+            &#128216; Mode d'emploi : Quoi faire ?
+          </button>
+        </div>
+      </div>
+
+      <div id="tabGuide3" class="tab-guide-drawer">
+        <div class="tab-guide-header">
+          <strong style="font-size:0.96rem; color:#1e3a8a;">&#128216; Mode d'emploi — Défis interactifs et Feuille de démarche</strong>
+          <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleTabGuide(3)">Fermer &times;</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <div class="guide-col-head">
+              <h4 style="color:#1d4ed8;">&#127918; Ce que tu peux faire</h4>
+              <button type="button" class="btn btn-audio" id="audioBtnGuide3Faire" onclick="toggleSpeakElement('guide3FaireBody', 'audioBtnGuide3Faire')">&#128266; Écouter</button>
+            </div>
+            <ul id="guide3FaireBody">
+              <li><strong>1. Lis (ou écoute avec &#128266;) l'énoncé</strong> en haut à gauche et repère les données connues ainsi que l'inconnue.</li>
+              <li><strong>2. Fais ta démarche à droite :</strong> utilise le <strong>Mode guidé</strong> pour t'aider ou le <strong>Mode autonome</strong> pour te pratiquer comme en examen.</li>
+              <li><strong>3. Réalise la solution dans le bécher</strong> à gauche (soluté, eau ou robinet du bas), puis clique sur <strong>« &#10003; Vérifier le bécher »</strong>.</li>
+              <li>Clique sur <strong>&#127922; Nouveau problème aléatoire</strong> pour générer de nouveaux nombres à volonté.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <div class="guide-col-head">
+              <h4 style="color:#065f46;">&#129504; Ce que tu dois comprendre</h4>
+              <button type="button" class="btn btn-audio" id="audioBtnGuide3Comprendre" onclick="toggleSpeakElement('guide3ComprendreBody', 'audioBtnGuide3Comprendre')">&#128266; Écouter</button>
+            </div>
+            <ul id="guide3ComprendreBody">
+              <li>Aux <strong>défis 3 et 4</strong>, la concentration est cachée (<strong>??? g/L</strong>) : il faut isoler la bonne formule avant de toucher au bécher.</li>
+              <li>Pense aux conversions : <strong>1000 mL = 1 L</strong>. Dans <em>C = m / V</em>, si <em>C</em> est en <strong>g/L</strong>, le volume <em>V</em> doit être en <strong>litres (L)</strong>.</li>
+              <li>Au <strong>défi 5 (expert)</strong>, pour éviter que le bécher de 1000 mL déborde, il faut d'abord <strong>soutirer</strong> une partie de la solution (ce qui garde <em>C₁</em> identique) avant d'ajouter de l'eau.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre des 5 défis -->
+      <div class="challenges-bar" id="challengesBar"></div>
+
+      <div class="two-col-grid">
+        <!-- COLONNE GAUCHE : Énoncé, Bécher du défi, Grands encadrés m/V/C et Vérification du bécher -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="pill-badge" style="background:#eef2ff; color:#4338ca; font-size:0.8rem;" id="chalBadgeType">DISSOLUTION (m)</span>
+              <span class="expert-tag" id="chalExpertTag" style="display:none;">Défi expert optionnel</span>
+            </div>
+            <button class="btn btn-help" style="padding:7px 12px; font-size:0.83rem;" onclick="generateNewRandomProblem()">
+              &#127922; Nouveau problème aléatoire
+            </button>
+          </div>
+
+          <h2 id="chalTitle" style="font-size:1.15rem; font-weight:800;">Défi 1 : Préparation par dissolution</h2>
+
+          <div class="statement-row">
+            <div class="problem-statement" id="chalStatement"></div>
+            <button type="button" class="btn btn-audio" id="audioBtnStmt" onclick="toggleSpeakElement('chalStatement', 'audioBtnStmt')">&#128266; Lire</button>
+          </div>
+
+          <div class="beaker-stage">
+            <svg id="svgChal" width="275" height="250" viewBox="0 0 300 260"></svg>
+            <div class="loupe-box">
+              <svg id="loupeChal" width="160" height="160" viewBox="0 0 150 150"></svg>
+              <div class="particle-pill" id="chalParticleInfo">Modèle particulaire</div>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-tile solute">
+              <div class="metric-title" id="lblChalM">Masse soluté (m)</div>
+              <div class="metric-number" id="chalValM">0,0 g</div>
+              <div class="metric-note" id="chalInitM">Départ : 0,0 g</div>
+            </div>
+            <div class="metric-tile solvent">
+              <div class="metric-title">Volume solution (V)</div>
+              <div class="metric-number" id="chalValV">200 mL</div>
+              <div class="metric-note" id="chalValVL">= 0,2 L</div>
+            </div>
+            <div class="metric-tile conc" id="chalConcTile">
+              <div class="metric-title">Concentration (C)</div>
+              <div class="metric-number" id="chalValC">0,0 g/L</div>
+              <div class="metric-note" id="chalInitC">Départ : 0,0 g/L</div>
+            </div>
+          </div>
+
+          <div class="control-section" style="margin-bottom:14px;">
+            <div class="control-strip">
+              <span class="control-strip-label" style="color:#b45309;">Soluté :</span>
+              <div class="btn-group">
+                <button class="btn btn-solute" onclick="chalAddSolute(1)">+ 1 g</button>
+                <button class="btn btn-solute" onclick="chalAddSolute(2)">+ 2 g</button>
+                <button class="btn btn-solute" onclick="chalAddSolute(5)">+ 5 g</button>
+                <button class="btn btn-solute" onclick="chalAddSolute(10)">+ 10 g</button>
+              </div>
+            </div>
+
+            <div class="control-strip">
+              <span class="control-strip-label" style="color:#0369a1;">Eau (solvant) :</span>
+              <div class="btn-group">
+                <button class="btn btn-solvent" onclick="chalAddWater(25)">+ 25 mL</button>
+                <button class="btn btn-solvent" onclick="chalAddWater(50)">+ 50 mL</button>
+                <button class="btn btn-solvent" onclick="chalAddWater(100)">+ 100 mL</button>
+                <button class="btn btn-solvent" onclick="chalAddWater(200)">+ 200 mL</button>
+              </div>
+            </div>
+
+            <div class="control-strip">
+              <span class="control-strip-label" style="color:#334155;">Soutirer (robinet) :</span>
+              <div class="btn-group">
+                <button class="btn btn-drain" onclick="chalDrain(50)">- 50 mL</button>
+                <button class="btn btn-drain" onclick="chalDrain(100)">- 100 mL</button>
+                <button class="btn btn-drain" onclick="chalDrain(200)">- 200 mL</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-valid" style="flex:1; padding:12px;" onclick="verifyChallenge()">
+              &#10003; Vérifier le bécher
+            </button>
+            <button class="btn btn-solute" onclick="toggleChallengeHint()">
+              &#128161; Indice
+            </button>
+            <button class="btn" onclick="resetChallengeBeaker()">
+              &#128260; Recommencer ce défi
+            </button>
+          </div>
+
+          <div id="chalFeedback" class="feedback-panel"></div>
+        </div>
+
+        <!-- COLONNE DROITE : Feuille de démarche mathématique complète -->
+        <div class="card" id="chalWorkArea"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==================== CONFIGURATION DES SOLUTÉS ====================
+    const SOLUTES = {
+      sucre: {
+        label: "Sucre / Jus en poudre",
+        rgb: [234, 88, 12],
+        dotFill: "#f97316",
+        dotStroke: "#9a3412"
+      },
+      sel: {
+        label: "Sel de table (NaCl)",
+        rgb: [3, 105, 161],
+        dotFill: "#ffffff",
+        dotStroke: "#0369a1"
+      }
+    };
+
+    let currentSolute = "sucre";
+    let vocabMode = "scientifique";
+
+    // Coordonnées fixes précalculées pour jusqu'à 120 particules dans la loupe
+    const LOUPE_PARTICLES = [];
+    for (let i = 0; i < 120; i++) {
+      const angle = i * 2.3999632;
+      const radius = Math.sqrt((i + 0.5) / 120) * 58;
+      LOUPE_PARTICLES.push({
+        x: 75 + Math.cos(angle) * radius,
+        y: 75 + Math.sin(angle) * radius
+      });
+    }
+
+    // ==================== ÉTATS DES 3 ONGLETS ====================
+    const compLeft = {
+      m: 10,
+      v: 200,
+      jetActive: false,
+      mBadge: { cls: "pill-same", text: "🟰 État initial" },
+      vBadge: { cls: "pill-same", text: "🟰 État initial" },
+      cBadge: { cls: "pill-same", text: "🟰 État initial" },
+      lastEffect: "🟰 État initial (m = 10,0 g, V = 200 mL, C = 50,0 g/L)."
+    };
+
+    const compRight = {
+      m: 10,
+      v: 200,
+      jetActive: false,
+      mBadge: { cls: "pill-same", text: "🟰 État initial" },
+      vBadge: { cls: "pill-same", text: "🟰 État initial" },
+      cBadge: { cls: "pill-same", text: "🟰 État initial" },
+      lastEffect: "🟰 État initial (m = 10,0 g, V = 200 mL, C = 50,0 g/L)."
+    };
+
+    const guidedDone = {
+      step1: false,
+      step2: false,
+      step3: false
+    };
+
+    const lab2 = {
+      m: 0,
+      v: 200,
+      jetActive: false,
+      frozen: null
+    };
+
+    let activeChallengeIdx = 0;
+    const solvedChallenges = new Set();
+
+    // Banque de scénarios aléatoires propres (nombres entiers ronds, aucune quantité à ajouter dévoilée)
+    const CHALLENGE_POOL = {
+      1: [
+        { targetVar: "m", v1: 200, cTarget: 45, mTarget: 9 },
+        { targetVar: "m", v1: 250, cTarget: 40, mTarget: 10 },
+        { targetVar: "m", v1: 500, cTarget: 30, mTarget: 15 },
+        { targetVar: "m", v1: 400, cTarget: 25, mTarget: 10 },
+        { targetVar: "m", v1: 200, cTarget: 60, mTarget: 12 }
+      ],
+      2: [
+        { targetVar: "V2", c1: 60, v1: 200, c2: 20, v2: 600 },
+        { targetVar: "V2", c1: 80, v1: 250, c2: 40, v2: 500 },
+        { targetVar: "V2", c1: 50, v1: 300, c2: 25, v2: 600 },
+        { targetVar: "V2", c1: 90, v1: 200, c2: 30, v2: 600 },
+        { targetVar: "V2", c1: 100, v1: 150, c2: 30, v2: 500 }
+      ],
+      3: [
+        { targetVar: "C", v1: 250, mAdd: 15, cTarget: 60 },
+        { targetVar: "V", vInit: 100, mInit: 12, cTarget: 30, vTarget: 400 },
+        { targetVar: "m", v1: 500, cTarget: 24, mTarget: 12 },
+        { targetVar: "C", v1: 400, mAdd: 18, cTarget: 45 },
+        { targetVar: "V", vInit: 100, mInit: 15, cTarget: 25, vTarget: 600 }
+      ],
+      4: [
+        { targetVar: "V2", c1: 60, v1: 250, c2: 25, v2: 600 },
+        { targetVar: "C2", c1: 80, v1: 200, vAdd: 300, v2: 500, c2: 32 },
+        { targetVar: "V1", c1: 80, vStart: 500, c2: 20, v2: 600, v1: 150 },
+        { targetVar: "C1", c1: 75, v1: 200, c2: 25, v2: 600 },
+        { targetVar: "V2", c1: 80, v1: 150, c2: 30, v2: 400 }
+      ],
+      5: [
+        { v1: 600, c1: 50, c2: 15, isFixedDefault: true },
+        { v1: 800, c1: 40, c2: 16, isFixedDefault: false },
+        { v1: 500, c1: 60, c2: 15, isFixedDefault: false },
+        { v1: 700, c1: 50, c2: 20, isFixedDefault: false },
+        { v1: 600, c1: 80, c2: 20, isFixedDefault: false }
+      ]
+    };
+
+    const currentProblems = {
+      1: { ...CHALLENGE_POOL[1][0] },
+      2: { ...CHALLENGE_POOL[2][0] },
+      3: { ...CHALLENGE_POOL[3][0] },
+      4: { ...CHALLENGE_POOL[4][0] },
+      5: { ...CHALLENGE_POOL[5][0] }
+    };
+
+    const chalBeaker = {
+      m: 0,
+      v: 200,
+      jetActive: false,
+      revealed: false
+    };
+
+    let workMode = "guided";
+    let selectedFormulaKey = "";
+
+    // ==================== UTILITAIRES, BASCULE VOCABULAIRE ET NAVIGATION ====================
+    function fmt(n, dec = 1) {
+      if (isNaN(n)) return "-";
+      const fixed = dec === 0 ? String(Math.round(n)) : n.toFixed(dec);
+      return fixed.replace(".", ",");
+    }
+
+    function fmtLiters(ml) {
+      const liters = ml / 1000;
+      const rounded = Math.round(liters * 1000) / 1000;
+      return String(rounded).replace(".", ",") + " L";
+    }
+
+    function fmtGPerMl(c_g_per_L) {
+      const val = c_g_per_L / 1000;
+      const rounded = Math.round(val * 10000) / 10000;
+      return String(rounded).replace(".", ",") + " g/mL";
+    }
+
+    function fmtConcBoth(c_g_per_L) {
+      return `${fmt(c_g_per_L)} g/L (ou ${fmtGPerMl(c_g_per_L)})`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function setVocabMode(mode) {
+      stopSpeech();
+      vocabMode = mode;
+      const isAnalogie = (mode === "analogie");
+      document.body.classList.toggle("mode-analogie", isAnalogie);
+
+      const btnA = document.getElementById("btnVocabAnalogie");
+      const btnS = document.getElementById("btnVocabScientifique");
+      if (btnA) {
+        btnA.classList.toggle("active", isAnalogie);
+        btnA.classList.toggle("analogie-active", isAnalogie);
+      }
+      if (btnS) {
+        btnS.classList.toggle("active", !isAnalogie);
+      }
+
+      const magicPanel = document.getElementById("memoMagicPanel");
+      if (magicPanel) magicPanel.classList.toggle("highlight-analogie", isAnalogie);
+
+      // Adapter les libellés de repère sans toucher aux données ni aux calculs
+      document.getElementById("lblSoluteChoice").textContent = isAnalogie ? "Soluté (lapin) :" : "Soluté :";
+      document.getElementById("defRow1").innerHTML = isAnalogie
+        ? `<strong style="color:#b45309;">1. Soluté (le lapin &#128007;) :</strong> Substance dissoute qui semble « disparaître » (ex. : sel, sucre, poudre à boisson).`
+        : `<strong style="color:#b45309;">1. Soluté :</strong> Substance dissoute (ex. : sel de table, sucre, poudre à boisson).`;
+      document.getElementById("defRow2").innerHTML = isAnalogie
+        ? `<strong style="color:#0369a1;">2. Solvant (le magicien &#129668;) :</strong> Liquide (l'eau) qui disperse le soluté et le rend invisible à l'œil nu.`
+        : `<strong style="color:#0369a1;">2. Solvant :</strong> Liquide qui dissout le soluté (ex. : l'eau).`;
+      document.getElementById("defRow3").innerHTML = isAnalogie
+        ? `<strong style="color:#4338ca;">3. Solution (le tour complet &#10024;) :</strong> Mélange homogène obtenu (<strong>Solution = Soluté + Solvant</strong>).`
+        : `<strong style="color:#4338ca;">3. Solution :</strong> Mélange homogène obtenu (<strong>Solution = Soluté + Solvant</strong>).`;
+
+      document.getElementById("compLeftTitle").textContent = isAnalogie
+        ? "Bécher A : Dissolution (Ajout de lapins / soluté)"
+        : "Bécher A : Dissolution (Ajout de soluté)";
+      document.getElementById("compRightTitle").textContent = isAnalogie
+        ? "Bécher B : Dilution (Ajout d'eau par le magicien)"
+        : "Bécher B : Dilution (Ajout de solvant)";
+      document.getElementById("lblCompLeftM").textContent = isAnalogie ? "Soluté / lapins (m)" : "Masse soluté (m)";
+      document.getElementById("lblCompRightM").textContent = isAnalogie ? "Soluté / lapins (m)" : "Masse soluté (m)";
+      document.getElementById("lblLab2M").textContent = isAnalogie ? "Soluté / lapins (m)" : "Masse soluté (m)";
+      document.getElementById("lblChalM").textContent = isAnalogie ? "Soluté / lapins (m)" : "Masse soluté (m)";
+      document.getElementById("lblLab2StripSol").textContent = isAnalogie
+        ? "Salière (ajouter du soluté / lapins) :"
+        : "Salière (ajouter du soluté) :";
+      document.getElementById("lblLab2StripSolv").textContent = isAnalogie
+        ? "Robinet d'eau (ajouter du solvant / magicien) :"
+        : "Robinet d'eau (ajouter du solvant) :";
+    }
+
+    function toggleGlobalGuide() {
+      stopSpeech();
+      const drawer = document.getElementById("globalGuideDrawer");
+      const memo = document.getElementById("memoDrawer");
+      if (memo) memo.classList.remove("open");
+      if (drawer) {
+        const willOpen = !drawer.classList.contains("open");
+        drawer.classList.toggle("open", willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function toggleMemo() {
+      stopSpeech();
+      const drawer = document.getElementById("memoDrawer");
+      const guide = document.getElementById("globalGuideDrawer");
+      if (guide) guide.classList.remove("open");
+      if (drawer) {
+        const willOpen = !drawer.classList.contains("open");
+        drawer.classList.toggle("open", willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function toggleTabGuide(tabNum) {
+      stopSpeech();
+      const drawer = document.getElementById("tabGuide" + tabNum);
+      if (drawer) {
+        const willOpen = !drawer.classList.contains("open");
+        drawer.classList.toggle("open", willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function openTab(num) {
+      stopSpeech();
+      [1, 2, 3].forEach(i => {
+        document.getElementById("tabBtn" + i).classList.toggle("active", i === num);
+        document.getElementById("panel" + i).classList.toggle("active", i === num);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== SYNTHÈSE VOCALE HORS LIGNE (ACCESSIBILITÉ) ====================
+    let activeAudioBtnId = null;
+    let cachedFrenchVoice = null;
+
+    function pickFrenchVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length === 0) return cachedFrenchVoice;
+      cachedFrenchVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("fr-ca")) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("fr")) ||
+        null;
+      return cachedFrenchVoice;
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = pickFrenchVoice;
+    }
+
+    function formatTextForSpeech(rawText) {
+      return String(rawText || "")
+        .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]/gu, " ")
+        .replace(/[✓✔✕✖✗✘•·●○■□▪▫▲▼◆◇★☆→←↔⇒⇔↑↓=]/g, " ")
+        .replace(/Écouter|Arrêter|Lire|Fermer\s*×/g, " ")
+        .replace(/C₁/g, "C 1").replace(/V₁/g, "V 1").replace(/m₁/g, "m 1")
+        .replace(/C₂/g, "C 2").replace(/V₂/g, "V 2").replace(/m₂/g, "m 2")
+        .replace(/V_eau/g, "volume d'eau")
+        .replace(/\?\?\?\s*g\/L/g, "concentration masquée")
+        .replace(/g\/mL/g, "grammes par millilitre")
+        .replace(/g\/L/g, "grammes par litre")
+        .replace(/(\d+)\s*mL/g, "$1 millilitres")
+        .replace(/(\d+)\s*g\b/g, "$1 grammes")
+        .replace(/×/g, " fois ")
+        .replace(/÷/g, " divisé par ")
+        .replace(/−/g, " moins ")
+        .replace(/≤/g, " inférieur ou égal à ")
+        .replace(/</g, " plus petit que ")
+        .replace(/>/g, " plus grand que ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function resetAudioBtnLabel(btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.remove("speaking");
+      btn.innerHTML = btnId === "audioBtnStmt" ? "&#128266; Lire" : "&#128266; Écouter";
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      if (activeAudioBtnId) {
+        resetAudioBtnLabel(activeAudioBtnId);
+        activeAudioBtnId = null;
+      }
+    }
+
+    function toggleSpeakText(rawText, btnId) {
+      if (!("speechSynthesis" in window)) {
+        showToast("La lecture audio n'est pas prise en charge par ce navigateur.");
+        return;
+      }
+      const wasSameBtn = (activeAudioBtnId === btnId);
+      stopSpeech();
+      if (wasSameBtn) return;
+
+      const cleanText = formatTextForSpeech(rawText);
+      if (!cleanText) return;
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const voice = pickFrenchVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = (voice && voice.lang) ? voice.lang : "fr-CA";
+      utterance.rate = 0.96;
+
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.classList.add("speaking");
+        btn.innerHTML = "&#9209;&#65039; Arrêter";
+      }
+      activeAudioBtnId = btnId;
+
+      utterance.onend = () => {
+        if (activeAudioBtnId === btnId) {
+          resetAudioBtnLabel(btnId);
+          activeAudioBtnId = null;
+        }
+      };
+      utterance.onerror = () => {
+        if (activeAudioBtnId === btnId) {
+          resetAudioBtnLabel(btnId);
+          activeAudioBtnId = null;
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleSpeakElement(elId, btnId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const items = el.querySelectorAll("li");
+      if (items.length > 0) {
+        const joined = Array.from(items)
+          .map(li => (li.innerText || li.textContent || "").trim())
+          .filter(Boolean)
+          .join(". ");
+        toggleSpeakText(joined, btnId);
+        return;
+      }
+      toggleSpeakText(el.innerText || el.textContent, btnId);
+    }
+
+    function setSolute(val) {
+      currentSolute = val;
+      const sel = document.getElementById("soluteChoice");
+      if (sel && sel.value !== val) sel.value = val;
+      renderComp();
+      renderLab2();
+      renderChallengeBeaker();
+    }
+
+    function downloadOffline() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Simulateur_Concentrations_Dilutions_Sec3.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Fichier HTML hors ligne téléchargé !");
+    }
+
+    function getSolutionColor(conc) {
+      if (conc <= 0) return "rgba(224, 242, 254, 0.45)";
+      const [r, g, b] = SOLUTES[currentSolute].rgb;
+      const ratio = Math.min(conc / 80, 1);
+      const alpha = 0.14 + Math.pow(ratio, 0.78) * 0.74;
+      return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+    }
+
+    // ==================== RENDU SVG BÉCHER & LOUPE ====================
+    function renderBeakerSVG(svgId, vMl, conc, opts = {}) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+
+      const maxH = 190;
+      const baseY = 220;
+      const fillH = (Math.max(0, Math.min(vMl, 1000)) / 1000) * maxH;
+      const fillY = baseY - fillH;
+      const fillColor = getSolutionColor(conc);
+
+      const marks = [200, 400, 600, 800, 1000];
+      let gradsHtml = "";
+      marks.forEach(m => {
+        const y = baseY - (m / 1000) * maxH;
+        gradsHtml += `
+          <line x1="74" y1="${y}" x2="96" y2="${y}" stroke="#475569" stroke-width="1.8" />
+          <text x="68" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">${m} mL</text>
+        `;
+      });
+
+      let ghostLevelHtml = "";
+      if (opts.initV !== undefined && opts.initV > 0) {
+        const gy = baseY - (Math.min(opts.initV, 1000) / 1000) * maxH;
+        ghostLevelHtml = `
+          <line x1="85" y1="${gy}" x2="215" y2="${gy}" stroke="#4338ca" stroke-width="2" stroke-dasharray="5,4" />
+          <text x="220" y="${gy + 4}" font-size="10.5" font-weight="800" fill="#4338ca">Niveau init.</text>
+        `;
+      }
+
+      let swatchHtml = "";
+      if (opts.initC !== undefined) {
+        const initCol = getSolutionColor(opts.initC);
+        swatchHtml = `
+          <rect x="224" y="42" width="66" height="46" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <rect x="230" y="48" width="54" height="22" rx="5" fill="${initCol}" stroke="#94a3b8" stroke-width="1" />
+          <text x="257" y="82" text-anchor="middle" font-size="9.5" font-weight="800" fill="#475569">Teinte init.</text>
+        `;
+      }
+
+      const jetHtml = opts.jetActive
+        ? `<rect x="147" y="234" width="6" height="24" rx="3" fill="${fillColor}" />`
+        : "";
+
+      svg.innerHTML = `
+        <rect x="85" y="30" width="130" height="190" rx="6" fill="#f8fafc" />
+        <rect x="85" y="${fillY}" width="130" height="${fillH}" fill="${fillColor}" />
+        ${ghostLevelHtml}
+        <path d="M 85 28 L 85 220 L 215 220 L 215 28" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round" />
+        <rect x="142" y="220" width="16" height="14" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+        ${jetHtml}
+        ${gradsHtml}
+        ${swatchHtml}
+      `;
+    }
+
+    function renderLoupeSVG(svgId, mGrams, conc) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+
+      const bgCol = getSolutionColor(conc);
+      const solStyle = SOLUTES[currentSolute];
+      const count = Math.min(120, Math.max(0, Math.round(mGrams)));
+
+      let dotsHtml = "";
+      for (let i = 0; i < count; i++) {
+        const pt = LOUPE_PARTICLES[i];
+        dotsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.1" fill="${solStyle.dotFill}" stroke="${solStyle.dotStroke}" stroke-width="1.3" />`;
+      }
+
+      svg.innerHTML = `
+        <circle cx="75" cy="75" r="68" fill="${bgCol}" stroke="#334155" stroke-width="3" />
+        ${dotsHtml}
+      `;
+    }
+
+    // ==================== ONGLET 1 : COMPARATEUR ====================
+    function updateGuidedSteps() {
+      if (guidedDone.step1 && guidedDone.step2) {
+        guidedDone.step3 = true;
+      }
+      [1, 2, 3].forEach(n => {
+        const done = guidedDone["step" + n];
+        const stepEl = document.getElementById("gStep" + n);
+        const iconEl = document.getElementById("gIcon" + n);
+        if (stepEl) stepEl.classList.toggle("done", done);
+        if (iconEl) iconEl.textContent = done ? "✅" : "⬜";
+      });
+    }
+
+    function renderComp() {
+      const cLeft = compLeft.v > 0 ? compLeft.m / (compLeft.v / 1000) : 0;
+      const cRight = compRight.v > 0 ? compRight.m / (compRight.v / 1000) : 0;
+
+      renderBeakerSVG("svgCompLeft", compLeft.v, cLeft, {
+        initV: 200,
+        initC: 50,
+        jetActive: compLeft.jetActive
+      });
+      renderLoupeSVG("loupeCompLeft", compLeft.m, cLeft);
+      const pLeft = Math.round(compLeft.m);
+      document.getElementById("countCompLeft").textContent = `Modèle particulaire : ${pLeft} bille${pLeft > 1 ? "s" : ""}`;
+      document.getElementById("valCompLeftM").textContent = `${fmt(compLeft.m)} g`;
+      document.getElementById("valCompLeftV").textContent = `${compLeft.v} mL`;
+      document.getElementById("valCompLeftVL").textContent = `= ${fmtLiters(compLeft.v)}`;
+      document.getElementById("valCompLeftC").textContent = `${fmt(cLeft)} g/L`;
+
+      const purgeLeftMin = compLeft.v <= 100;
+      const btnPurgeLeft = document.getElementById("btnPurgeLeft");
+      btnPurgeLeft.disabled = purgeLeftMin;
+      btnPurgeLeft.textContent = purgeLeftMin ? "Purger (-100 mL) (désactivé)" : "Purger (-100 mL)";
+
+      renderBeakerSVG("svgCompRight", compRight.v, cRight, {
+        initV: 200,
+        initC: 50,
+        jetActive: compRight.jetActive
+      });
+      renderLoupeSVG("loupeCompRight", compRight.m, cRight);
+      const pRight = Math.round(compRight.m);
+      document.getElementById("countCompRight").textContent = `Modèle particulaire : ${pRight} bille${pRight > 1 ? "s" : ""}`;
+      document.getElementById("valCompRightM").textContent = `${fmt(compRight.m)} g`;
+      document.getElementById("valCompRightV").textContent = `${compRight.v} mL`;
+      document.getElementById("valCompRightVL").textContent = `= ${fmtLiters(compRight.v)}`;
+      document.getElementById("valCompRightC").textContent = `${fmt(cRight)} g/L`;
+
+      const addRightMax = compRight.v + 100 > 1000;
+      const btnAddRight = document.getElementById("btnAddCompRight");
+      btnAddRight.disabled = addRightMax;
+      btnAddRight.textContent = addRightMax ? "+ 100 mL d'eau (désactivé)" : "+ 100 mL d'eau (solvant)";
+
+      const purgeRightMin = compRight.v <= 100;
+      const btnPurgeRight = document.getElementById("btnPurgeRight");
+      btnPurgeRight.disabled = purgeRightMin;
+      btnPurgeRight.textContent = purgeRightMin ? "Purger (-100 mL) (désactivé)" : "Purger (-100 mL)";
+
+      // Tableau récapitulatif en direct
+      document.getElementById("sumLeftM").innerHTML = `${fmt(compLeft.m)} g <span class="pill-badge ${compLeft.mBadge.cls}">${compLeft.mBadge.text}</span>`;
+      document.getElementById("sumLeftV").innerHTML = `${compLeft.v} mL (${fmtLiters(compLeft.v)}) <span class="pill-badge ${compLeft.vBadge.cls}">${compLeft.vBadge.text}</span>`;
+      document.getElementById("sumLeftC").innerHTML = `${fmt(cLeft)} g/L <span class="pill-badge ${compLeft.cBadge.cls}">${compLeft.cBadge.text}</span>`;
+      document.getElementById("sumLeftP").textContent = `${pLeft} particule${pLeft > 1 ? "s" : ""}`;
+      document.getElementById("sumLeftEffect").textContent = compLeft.lastEffect;
+
+      document.getElementById("sumRightM").innerHTML = `${fmt(compRight.m)} g <span class="pill-badge ${compRight.mBadge.cls}">${compRight.mBadge.text}</span>`;
+      document.getElementById("sumRightV").innerHTML = `${compRight.v} mL (${fmtLiters(compRight.v)}) <span class="pill-badge ${compRight.vBadge.cls}">${compRight.vBadge.text}</span>`;
+      document.getElementById("sumRightC").innerHTML = `${fmt(cRight)} g/L <span class="pill-badge ${compRight.cBadge.cls}">${compRight.cBadge.text}</span>`;
+      document.getElementById("sumRightP").textContent = `${pRight} particule${pRight > 1 ? "s" : ""}`;
+      document.getElementById("sumRightEffect").textContent = compRight.lastEffect;
+
+      updateGuidedSteps();
+    }
+
+    function addCompLeft(g) {
+      compLeft.m += g;
+      compLeft.mBadge = { cls: "pill-up", text: "⬆️ Augmente" };
+      compLeft.vBadge = { cls: "pill-same", text: "🟰 Inchangé" };
+      compLeft.cBadge = { cls: "pill-up", text: "⬆️ Augmente" };
+      compLeft.lastEffect = `Dissolution (+${g} g) : m ⬆️, V 🟰, C ⬆️.`;
+      guidedDone.step1 = true;
+      renderComp();
+    }
+
+    function purgeCompLeft() {
+      if (compLeft.v <= 100) return;
+      const ratio = (compLeft.v - 100) / compLeft.v;
+      compLeft.m *= ratio;
+      compLeft.v -= 100;
+      compLeft.mBadge = { cls: "pill-down", text: "⬇️ Diminue" };
+      compLeft.vBadge = { cls: "pill-down", text: "⬇️ Diminue" };
+      compLeft.cBadge = { cls: "pill-same", text: "🟰 Inchangée" };
+      compLeft.lastEffect = "Purge (-100 mL) : m ⬇️ et V ⬇️ proportionnellement → C 🟰 reste identique !";
+      compLeft.jetActive = true;
+      renderComp();
+      setTimeout(() => {
+        compLeft.jetActive = false;
+        renderComp();
+      }, 500);
+    }
+
+    function resetCompLeft() {
+      compLeft.m = 10;
+      compLeft.v = 200;
+      compLeft.jetActive = false;
+      compLeft.mBadge = { cls: "pill-same", text: "🟰 État initial" };
+      compLeft.vBadge = { cls: "pill-same", text: "🟰 État initial" };
+      compLeft.cBadge = { cls: "pill-same", text: "🟰 État initial" };
+      compLeft.lastEffect = "🟰 État initial (m = 10,0 g, V = 200 mL, C = 50,0 g/L).";
+      renderComp();
+    }
+
+    function addCompRight(ml) {
+      if (compRight.v + ml > 1000) return;
+      compRight.v += ml;
+      compRight.mBadge = { cls: "pill-same", text: "🟰 Inchangée" };
+      compRight.vBadge = { cls: "pill-up", text: "⬆️ Augmente" };
+      compRight.cBadge = { cls: "pill-down", text: "⬇️ Diminue" };
+      compRight.lastEffect = `Dilution (+${ml} mL d'eau) : m 🟰, V ⬆️, C ⬇️.`;
+      guidedDone.step2 = true;
+      renderComp();
+    }
+
+    function purgeCompRight() {
+      if (compRight.v <= 100) return;
+      const ratio = (compRight.v - 100) / compRight.v;
+      compRight.m *= ratio;
+      compRight.v -= 100;
+      compRight.mBadge = { cls: "pill-down", text: "⬇️ Diminue" };
+      compRight.vBadge = { cls: "pill-down", text: "⬇️ Diminue" };
+      compRight.cBadge = { cls: "pill-same", text: "🟰 Inchangée" };
+      compRight.lastEffect = "Purge (-100 mL) : m ⬇️ et V ⬇️ proportionnellement → C 🟰 reste identique !";
+      compRight.jetActive = true;
+      renderComp();
+      setTimeout(() => {
+        compRight.jetActive = false;
+        renderComp();
+      }, 500);
+    }
+
+    function resetCompRight() {
+      compRight.m = 10;
+      compRight.v = 200;
+      compRight.jetActive = false;
+      compRight.mBadge = { cls: "pill-same", text: "🟰 État initial" };
+      compRight.vBadge = { cls: "pill-same", text: "🟰 État initial" };
+      compRight.cBadge = { cls: "pill-same", text: "🟰 État initial" };
+      compRight.lastEffect = "🟰 État initial (m = 10,0 g, V = 200 mL, C = 50,0 g/L).";
+      renderComp();
+    }
+
+    function resetAllComp() {
+      guidedDone.step1 = false;
+      guidedDone.step2 = false;
+      guidedDone.step3 = false;
+      resetCompLeft();
+      resetCompRight();
+      showToast("Comparateur remis à l'état initial.");
+    }
+
+    // ==================== ONGLET 2 : LABO AVANT / APRÈS ====================
+    function applyPreset(key) {
+      lab2.frozen = null;
+      if (key === "sport") {
+        currentSolute = "sucre";
+        lab2.v = 250;
+        lab2.m = 15;
+        showToast("Boisson sportive préparée : 15 g dans 250 mL (60,0 g/L).");
+      } else if (key === "jus") {
+        currentSolute = "sucre";
+        lab2.v = 200;
+        lab2.m = 40;
+        showToast("Jus concentré préparé : 40 g dans 200 mL (200,0 g/L).");
+      } else if (key === "pates") {
+        currentSolute = "sel";
+        lab2.v = 500;
+        lab2.m = 5;
+        showToast("Eau salée préparée : 5 g dans 500 mL (10,0 g/L).");
+      }
+      const sel = document.getElementById("soluteChoice");
+      if (sel) sel.value = currentSolute;
+      renderComp();
+      renderLab2();
+      renderChallengeBeaker();
+    }
+
+    function resetLab2() {
+      lab2.m = 0;
+      lab2.v = 200;
+      lab2.jetActive = false;
+      lab2.frozen = null;
+      renderLab2();
+    }
+
+    function lab2AddSolute(g) {
+      if (lab2.frozen) return;
+      lab2.m += g;
+      renderLab2();
+    }
+
+    function lab2AddWater(ml) {
+      if (lab2.v + ml > 1000) {
+        showToast("Le bécher de 1000 mL déborderait !");
+        return;
+      }
+      lab2.v += ml;
+      renderLab2();
+    }
+
+    function lab2Drain(ml) {
+      if (lab2.frozen || lab2.v - ml < 100) return;
+      const ratio = (lab2.v - ml) / lab2.v;
+      lab2.m *= ratio;
+      lab2.v -= ml;
+      lab2.jetActive = true;
+      renderLab2();
+      setTimeout(() => {
+        lab2.jetActive = false;
+        renderLab2();
+      }, 500);
+    }
+
+    function freezeState1() {
+      if (lab2.m <= 0) {
+        showToast("Ajoute d'abord du soluté avant de figer l'état initial !");
+        return;
+      }
+      lab2.frozen = {
+        c1: lab2.m / (lab2.v / 1000),
+        v1: lab2.v,
+        m1: lab2.m
+      };
+      renderLab2();
+      showToast("État 1 figé ! Ajoute maintenant de l'eau pour diluer.");
+    }
+
+    function clearState1() {
+      lab2.frozen = null;
+      renderLab2();
+    }
+
+    function renderLab2() {
+      const cCurr = lab2.v > 0 ? lab2.m / (lab2.v / 1000) : 0;
+      const svgOpts = lab2.frozen
+        ? { initV: lab2.frozen.v1, initC: lab2.frozen.c1, jetActive: lab2.jetActive }
+        : { jetActive: lab2.jetActive };
+
+      renderBeakerSVG("svgLab2", lab2.v, cCurr, svgOpts);
+      renderLoupeSVG("loupeLab2", lab2.m, cCurr);
+
+      const pCount = Math.round(lab2.m);
+      document.getElementById("lab2ParticleInfo").textContent = `Modèle particulaire : ${pCount} bille${pCount > 1 ? "s" : ""}`;
+      document.getElementById("lab2ValM").textContent = `${fmt(lab2.m)} g`;
+      document.getElementById("lab2ValV").textContent = `${lab2.v} mL`;
+      document.getElementById("lab2ValVL").textContent = `= ${fmtLiters(lab2.v)}`;
+      document.getElementById("lab2ValC").textContent = `${fmt(cCurr)} g/L`;
+
+      const isLocked = Boolean(lab2.frozen);
+      const btnSol5 = document.getElementById("btnLab2Sol5");
+      const btnSol10 = document.getElementById("btnLab2Sol10");
+      const btnDrain = document.getElementById("btnLab2Drain100");
+
+      btnSol5.disabled = isLocked;
+      btnSol5.textContent = isLocked ? "+ 5 g (désactivé)" : "+ 5 g";
+
+      btnSol10.disabled = isLocked;
+      btnSol10.textContent = isLocked ? "+ 10 g (désactivé)" : "+ 10 g";
+
+      const drainDisabled = isLocked || (lab2.v - 100 < 100);
+      btnDrain.disabled = drainDisabled;
+      btnDrain.textContent = drainDisabled ? "- 100 mL (désactivé)" : "- 100 mL";
+
+      document.getElementById("lab2LockBanner").classList.toggle("show", isLocked);
+      document.getElementById("btnClearState1").style.display = isLocked ? "inline-flex" : "none";
+      document.getElementById("state1EmptyMsg").style.display = isLocked ? "none" : "block";
+      document.getElementById("state1ComparisonArea").style.display = isLocked ? "block" : "none";
+
+      if (lab2.frozen) {
+        const { c1, v1, m1 } = lab2.frozen;
+        const v2 = lab2.v;
+        const c2 = cCurr;
+        const m2 = lab2.m;
+        const vAdded = v2 - v1;
+
+        document.getElementById("dispC1").textContent = `${fmt(c1)} g/L`;
+        document.getElementById("dispV1").textContent = `${v1} mL (${fmtLiters(v1)})`;
+        document.getElementById("dispM1").textContent = `${fmt(m1)} g`;
+
+        document.getElementById("dispC2").textContent = `${fmt(c2)} g/L`;
+        document.getElementById("dispV2").textContent = `${v2} mL (${fmtLiters(v2)})`;
+        document.getElementById("dispM2").textContent = `${fmt(m2)} g`;
+
+        const checkDiv = document.getElementById("dilutionCheckContainer");
+        if (vAdded === 0) {
+          checkDiv.innerHTML = `
+            <div class="verification-box">
+              <strong>Prêt à diluer !</strong> Clique sur les boutons du <strong>Robinet d'eau</strong> (+50 mL, +100 mL ou +200 mL) pour observer l'évolution vers l'État 2.
+            </div>
+          `;
+        } else {
+          const prod1 = c1 * (v1 / 1000);
+          const prod2 = c2 * (v2 / 1000);
+          checkDiv.innerHTML = `
+            <div class="verification-box">
+              <div><strong>Volume d'eau ajouté :</strong> V_eau = V₂ &minus; V₁ = ${v2} mL &minus; ${v1} mL = <strong>${vAdded} mL (${fmtLiters(vAdded)})</strong></div>
+              <div style="margin-top:6px;"><strong>Conservation de la masse de soluté :</strong> m₁ = <strong>${fmt(m1)} g</strong> &nbsp;=&nbsp; m₂ = <strong>${fmt(m2)} g</strong></div>
+              <div class="formula-display">
+                C₁ &times; V₁ = C₂ &times; V₂<br>
+                ${fmt(c1)} g/L &times; ${fmtLiters(v1)} = ${fmt(c2)} g/L &times; ${fmtLiters(v2)} = <strong>${fmt(prod1)} g</strong>
+              </div>
+              <div style="font-size:0.86rem; color:#065f46;">
+                &#9989; Test physique validé : C₂ (${fmt(c2)} g/L) &lt; C₁ (${fmt(c1)} g/L) et V₂ (${v2} mL) &gt; V₁ (${v1} mL) (écart arrondi : ${fmt(Math.abs(prod1 - prod2), 2)} g).
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // ==================== ONGLET 3 : DÉFIS ALÉATOIRES ====================
+    const CHALLENGE_META = [
+      { id: 1, navTitle: "1. Dissolution simple", type: "DISSOLUTION (m)", isExpert: false, hideConc: false },
+      { id: 2, navTitle: "2. Dilution simple", type: "DILUTION (V₂)", isExpert: false, hideConc: false },
+      { id: 3, navTitle: "3. Dissolution (C, m ou V)", type: "DISSOLUTION AVANCÉE", isExpert: false, hideConc: true },
+      { id: 4, navTitle: "4. Dilution (C₁, V₁, C₂, V₂)", type: "DILUTION AVANCÉE", isExpert: false, hideConc: true },
+      { id: 5, navTitle: "5. Défi expert optionnel", type: "DÉFI EXPERT OPTIONNEL", isExpert: true, hideConc: false }
+    ];
+
+    function renderChallengesBar() {
+      const bar = document.getElementById("challengesBar");
+      if (!bar) return;
+      bar.innerHTML = CHALLENGE_META.map((m, idx) => {
+        const isActive = idx === activeChallengeIdx;
+        const isDone = solvedChallenges.has(m.id);
+        const cls = [
+          "chal-tab",
+          isActive ? "active" : "",
+          m.isExpert ? "expert" : "",
+          isDone ? "done" : ""
+        ].filter(Boolean).join(" ");
+        return `
+          <button type="button" class="${cls}" onclick="selectChallenge(${idx})">
+            <span>${m.navTitle}</span>
+            <span class="chal-status">${isDone ? "Réussi ✓" : "À faire"}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectChallenge(idx) {
+      stopSpeech();
+      activeChallengeIdx = idx;
+      resetChallengeBeaker();
+    }
+
+    function generateNewRandomProblem() {
+      stopSpeech();
+      const id = CHALLENGE_META[activeChallengeIdx].id;
+      const pool = CHALLENGE_POOL[id];
+      const curr = currentProblems[id];
+      const candidates = pool.filter(item => JSON.stringify(item) !== JSON.stringify(curr));
+      const chosen = candidates.length > 0
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : pool[0];
+      currentProblems[id] = { ...chosen };
+      resetChallengeBeaker();
+      showToast("🎲 Nouveau problème aléatoire généré !");
+    }
+
+    function resetChallengeBeaker() {
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const p = currentProblems[meta.id];
+      chalBeaker.jetActive = false;
+      chalBeaker.revealed = false;
+      selectedFormulaKey = "";
+
+      if (meta.id === 1) {
+        chalBeaker.v = p.v1;
+        chalBeaker.m = 0;
+      } else if (meta.id === 2) {
+        chalBeaker.v = p.v1;
+        chalBeaker.m = p.c1 * (p.v1 / 1000);
+      } else if (meta.id === 3) {
+        if (p.targetVar === "V") {
+          chalBeaker.v = p.vInit;
+          chalBeaker.m = p.mInit;
+        } else {
+          chalBeaker.v = p.v1;
+          chalBeaker.m = 0;
+        }
+      } else if (meta.id === 4) {
+        if (p.targetVar === "V1") {
+          chalBeaker.v = p.vStart;
+          chalBeaker.m = p.c1 * (p.vStart / 1000);
+        } else {
+          chalBeaker.v = p.v1;
+          chalBeaker.m = p.c1 * (p.v1 / 1000);
+        }
+      } else if (meta.id === 5) {
+        chalBeaker.v = p.v1;
+        chalBeaker.m = p.c1 * (p.v1 / 1000);
+      }
+
+      const initC = chalBeaker.v > 0 ? chalBeaker.m / (chalBeaker.v / 1000) : 0;
+      document.getElementById("chalInitM").textContent = `Départ : ${fmt(chalBeaker.m)} g`;
+      document.getElementById("chalInitC").textContent = meta.hideConc
+        ? "Masquée (calcule d'abord)"
+        : `Départ : ${fmt(initC)} g/L`;
+
+      document.getElementById("chalBadgeType").textContent = meta.type;
+      document.getElementById("chalExpertTag").style.display = meta.isExpert ? "inline-block" : "none";
+
+      const fb = document.getElementById("chalFeedback");
+      fb.className = "feedback-panel";
+      fb.innerHTML = "";
+
+      renderChallengesBar();
+      renderChallengeStatement();
+      renderChallengeBeaker();
+      renderWorkSheet();
+    }
+
+    function renderChallengeStatement() {
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const p = currentProblems[meta.id];
+      const titleEl = document.getElementById("chalTitle");
+      const stmtEl = document.getElementById("chalStatement");
+
+      if (meta.id === 1) {
+        titleEl.textContent = "Défi 1 : Préparation par dissolution";
+        stmtEl.innerHTML = `Prépare <strong>${p.v1} mL</strong> (${fmtLiters(p.v1)}) d'une solution ayant une concentration de <strong>${p.cTarget} g/L</strong> en ajoutant la masse appropriée de soluté.`;
+      } else if (meta.id === 2) {
+        titleEl.textContent = "Défi 2 : Dilution simple";
+        stmtEl.innerHTML = `Le bécher contient <strong>${p.v1} mL</strong> (${fmtLiters(p.v1)}) d'une solution à <strong>${p.c1} g/L</strong>. Dilue cette solution avec de l'eau (solvant) pour obtenir une concentration finale de <strong>${p.c2} g/L</strong>.`;
+      } else if (meta.id === 3) {
+        titleEl.textContent = "Défi 3 : Dissolution à l'aveugle";
+        if (p.targetVar === "C") {
+          stmtEl.innerHTML = `Le bécher contient <strong>${p.v1} mL</strong> d'eau pure. Ajoute <strong>${p.mAdd} g</strong> de soluté dans le bécher, puis calcule la concentration finale obtenue.`;
+        } else if (p.targetVar === "V") {
+          stmtEl.innerHTML = `Le bécher contient déjà <strong>${p.mInit} g</strong> de soluté dissous dans ${p.vInit} mL d'eau. Ajoute de l'eau pour obtenir une solution ayant une concentration de <strong>${p.cTarget} g/L</strong>. Quel volume total final obtiendras-tu ?`;
+        } else {
+          stmtEl.innerHTML = `Tu veux préparer <strong>${p.v1} mL</strong> d'une solution à <strong>${p.cTarget} g/L</strong>. Calcule la masse de soluté nécessaire et ajoute-la dans le bécher.`;
+        }
+      } else if (meta.id === 4) {
+        titleEl.textContent = "Défi 4 : Dilution à l'aveugle";
+        if (p.targetVar === "V2") {
+          stmtEl.innerHTML = `Le bécher contient <strong>${p.v1} mL</strong> d'une solution à <strong>${p.c1} g/L</strong>. Tu veux la diluer à <strong>${p.c2} g/L</strong>. Calcule le volume final à obtenir, puis ajoute la bonne quantité d'eau.`;
+        } else if (p.targetVar === "C2") {
+          stmtEl.innerHTML = `Le bécher contient <strong>${p.v1} mL</strong> d'une solution à <strong>${p.c1} g/L</strong>. On y ajoute <strong>${p.vAdd} mL</strong> d'eau. Effectue l'ajout dans le bécher et calcule la nouvelle concentration.`;
+        } else if (p.targetVar === "V1") {
+          stmtEl.innerHTML = `Le bécher contient <strong>${p.vStart} mL</strong> d'une solution mère à <strong>${p.c1} g/L</strong>. Tu veux préparer <strong>${p.v2} mL</strong> de solution diluée à <strong>${p.c2} g/L</strong>. Calcule le volume initial de solution mère à garder (soutire le surplus avec le robinet du bas), puis dilue jusqu'à ${p.v2} mL.`;
+        } else {
+          stmtEl.innerHTML = `Le bécher contient <strong>${p.v1} mL</strong> d'une solution mère de concentration inconnue. Lorsqu'on la dilue jusqu'à un volume final de <strong>${p.v2} mL</strong>, la concentration finale vaut <strong>${p.c2} g/L</strong>. Dilue jusqu'à ${p.v2} mL et calcule la concentration de départ de la solution mère.`;
+        }
+      } else if (meta.id === 5) {
+        titleEl.textContent = "Défi 5 : Contrôle du débordement";
+        if (p.isFixedDefault) {
+          stmtEl.innerHTML = `Le bécher de 1000 mL contient 600 mL à 50 g/L. Tu veux obtenir une solution finale à 15 g/L, mais l'ajout de solvant ferait déborder le bécher. Que peux-tu faire pour avoir quand même une solution à 15 g/L dans un volume maximal de 1000 mL ?`;
+        } else {
+          stmtEl.innerHTML = `Le bécher de 1000 mL contient ${p.v1} mL à ${p.c1} g/L. Tu veux obtenir une solution finale à ${p.c2} g/L, mais l'ajout de solvant ferait déborder le bécher. Que peux-tu faire pour avoir quand même une solution à ${p.c2} g/L dans un volume maximal de 1000 mL ?`;
+        }
+      }
+    }
+
+    function chalAddSolute(g) {
+      chalBeaker.m += g;
+      renderChallengeBeaker();
+    }
+
+    function chalAddWater(ml) {
+      if (chalBeaker.v + ml > 1000) {
+        showToast("Le bécher de 1000 mL déborderait !");
+        return;
+      }
+      chalBeaker.v += ml;
+      renderChallengeBeaker();
+    }
+
+    function chalDrain(ml) {
+      if (chalBeaker.v - ml < 50) {
+        showToast("Volume minimal atteint (50 mL).");
+        return;
+      }
+      const ratio = (chalBeaker.v - ml) / chalBeaker.v;
+      chalBeaker.m *= ratio;
+      chalBeaker.v -= ml;
+      chalBeaker.jetActive = true;
+      renderChallengeBeaker();
+      setTimeout(() => {
+        chalBeaker.jetActive = false;
+        renderChallengeBeaker();
+      }, 500);
+    }
+
+    function renderChallengeBeaker() {
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const cCurr = chalBeaker.v > 0 ? chalBeaker.m / (chalBeaker.v / 1000) : 0;
+
+      renderBeakerSVG("svgChal", chalBeaker.v, cCurr, { jetActive: chalBeaker.jetActive });
+      renderLoupeSVG("loupeChal", chalBeaker.m, cCurr);
+
+      const pCount = Math.round(chalBeaker.m);
+      document.getElementById("chalParticleInfo").textContent = `Modèle particulaire : ${pCount} bille${pCount > 1 ? "s" : ""}`;
+      document.getElementById("chalValM").textContent = `${fmt(chalBeaker.m)} g`;
+      document.getElementById("chalValV").textContent = `${chalBeaker.v} mL`;
+      document.getElementById("chalValVL").textContent = `= ${fmtLiters(chalBeaker.v)}`;
+
+      const isHidden = meta.hideConc && !chalBeaker.revealed;
+      const concTile = document.getElementById("chalConcTile");
+      const concValEl = document.getElementById("chalValC");
+      const concInitEl = document.getElementById("chalInitC");
+
+      if (isHidden) {
+        concTile.classList.add("masked-badge");
+        concValEl.textContent = "??? g/L";
+        concInitEl.textContent = "Masquée (calcule d'abord)";
+      } else {
+        concTile.classList.remove("masked-badge");
+        concValEl.textContent = `${fmt(cCurr)} g/L`;
+        if (meta.id === 1 || meta.id === 3) {
+          concInitEl.textContent = "En direct";
+        }
+      }
+    }
+
+    function setWorkMode(mode) {
+      workMode = mode;
+      selectedFormulaKey = "";
+      renderWorkSheet();
+    }
+
+    function selectFormulaPill(key) {
+      selectedFormulaKey = key;
+      document.querySelectorAll(".f-pill").forEach(btn => {
+        btn.classList.toggle("selected", btn.getAttribute("data-fkey") === key);
+      });
+    }
+
+    function insertSymbol(sym) {
+      const inp = document.getElementById("autoFormulaInput");
+      if (!inp) return;
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, start) + sym + inp.value.slice(end);
+      inp.focus();
+      const pos = start + sym.length;
+      inp.setSelectionRange(pos, pos);
+    }
+
+    function clearWorkFields() {
+      selectedFormulaKey = "";
+      const area = document.getElementById("chalWorkArea");
+      if (area) {
+        area.querySelectorAll("input:not(:disabled)").forEach(inp => {
+          inp.value = "";
+        });
+        area.querySelectorAll(".f-pill").forEach(btn => {
+          btn.classList.remove("selected");
+        });
+      }
+      const box = document.getElementById("workResultBox");
+      if (box) {
+        box.className = "work-result-box";
+        box.innerHTML = "";
+      }
+    }
+
+    function getChallengeSpec() {
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const p = currentProblems[meta.id];
+
+      if (meta.id === 1) {
+        return {
+          family: "dissolution",
+          unknown: "m",
+          formulaKey: "m = C * V",
+          known: { C: p.cTarget, V_ml: p.v1 },
+          expectedVal: p.mTarget,
+          unitType: "g",
+          displayAns: `${fmt(p.mTarget)} g`
+        };
+      }
+      if (meta.id === 2) {
+        return {
+          family: "dilution",
+          unknown: "V2",
+          formulaKey: "V2 = (C1 * V1) / C2",
+          known: { C1: p.c1, V1_ml: p.v1, C2: p.c2 },
+          expectedVal: p.v2,
+          unitType: "vol",
+          displayAns: `${p.v2} mL (${fmtLiters(p.v2)})`
+        };
+      }
+      if (meta.id === 3) {
+        if (p.targetVar === "C") {
+          return {
+            family: "dissolution",
+            unknown: "C",
+            formulaKey: "C = m / V",
+            known: { m: p.mAdd, V_ml: p.v1 },
+            expectedVal: p.cTarget,
+            unitType: "g/L",
+            displayAns: `${fmt(p.cTarget)} g/L`
+          };
+        }
+        if (p.targetVar === "V") {
+          return {
+            family: "dissolution",
+            unknown: "V",
+            formulaKey: "V = m / C",
+            known: { C: p.cTarget, m: p.mInit },
+            expectedVal: p.vTarget,
+            unitType: "vol",
+            displayAns: `${p.vTarget} mL (${fmtLiters(p.vTarget)})`
+          };
+        }
+        return {
+          family: "dissolution",
+          unknown: "m",
+          formulaKey: "m = C * V",
+          known: { C: p.cTarget, V_ml: p.v1 },
+          expectedVal: p.mTarget,
+          unitType: "g",
+          displayAns: `${fmt(p.mTarget)} g`
+        };
+      }
+      if (meta.id === 4) {
+        if (p.targetVar === "V2") {
+          return {
+            family: "dilution",
+            unknown: "V2",
+            formulaKey: "V2 = (C1 * V1) / C2",
+            known: { C1: p.c1, V1_ml: p.v1, C2: p.c2 },
+            expectedVal: p.v2,
+            unitType: "vol",
+            displayAns: `${p.v2} mL (${fmtLiters(p.v2)})`
+          };
+        }
+        if (p.targetVar === "C2") {
+          return {
+            family: "dilution",
+            unknown: "C2",
+            formulaKey: "C2 = (C1 * V1) / V2",
+            known: { C1: p.c1, V1_ml: p.v1, V2_ml: p.v2 },
+            expectedVal: p.c2,
+            unitType: "g/L",
+            displayAns: `${fmt(p.c2)} g/L`
+          };
+        }
+        if (p.targetVar === "V1") {
+          return {
+            family: "dilution",
+            unknown: "V1",
+            formulaKey: "V1 = (C2 * V2) / C1",
+            known: { C1: p.c1, C2: p.c2, V2_ml: p.v2 },
+            expectedVal: p.v1,
+            unitType: "vol",
+            displayAns: `${p.v1} mL (${fmtLiters(p.v1)})`
+          };
+        }
+        return {
+          family: "dilution",
+          unknown: "C1",
+          formulaKey: "C1 = (C2 * V2) / V1",
+          known: { V1_ml: p.v1, C2: p.c2, V2_ml: p.v2 },
+          expectedVal: p.c1,
+          unitType: "g/L",
+          displayAns: `${fmt(p.c1)} g/L`
+        };
+      }
+      const vKeepMax = Math.round((p.c2 * 1000) / p.c1);
+      return {
+        family: "dilution",
+        isExpert: true,
+        unknown: "V1",
+        formulaKey: "V1 = (C2 * V2) / C1",
+        known: { C1: p.c1, C2: p.c2, V2_ml: 1000 },
+        expectedVal: vKeepMax,
+        unitType: "vol",
+        displayAns: `${vKeepMax} mL (${fmtLiters(vKeepMax)})`
+      };
+    }
+
+    function renderWorkSheet() {
+      const area = document.getElementById("chalWorkArea");
+      if (!area) return;
+      const spec = getChallengeSpec();
+
+      const modeSwitcher = `
+        <div class="work-header">
+          <strong style="font-size:1.02rem; color:#1e293b;">&#9997;&#65039; Feuille de démarche mathématique</strong>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <div class="mode-switch">
+              <button type="button" class="mode-btn ${workMode === "guided" ? "active" : ""}" onclick="setWorkMode('guided')">Mode guidé</button>
+              <button type="button" class="mode-btn ${workMode === "autonomous" ? "active" : ""}" onclick="setWorkMode('autonomous')">Mode autonome (examen)</button>
+            </div>
+            <button type="button" class="btn" style="padding:6px 10px; font-size:0.78rem;" onclick="clearWorkFields()">&#128465;&#65039; Effacer mes cases</button>
+          </div>
+        </div>
+      `;
+
+      if (workMode === "guided") {
+        const meta = CHALLENGE_META[activeChallengeIdx];
+        const isBeginner = (meta.id === 1 || meta.id === 2);
+        let fieldsHtml = "";
+        let pillsHtml = "";
+
+        if (spec.family === "dissolution") {
+          const vars = [
+            { key: "C", label: "C (g/L)", ph: isBeginner ? "ex. 45" : "?" },
+            { key: "m", label: "m (g)", ph: isBeginner ? "ex. 12" : "?" },
+            { key: "V", label: "V (mL ou L)", ph: isBeginner ? "ex. 250 mL ou 0,25 L" : "?" }
+          ];
+          fieldsHtml = vars.map(v => {
+            if (isBeginner && v.key === spec.unknown) {
+              return `
+                <div class="data-field" style="background:#eef2ff; border-color:#818cf8;">
+                  <label>${v.label}</label>
+                  <input type="text" value="? (inconnue)" disabled style="background:#e0e7ff; color:#3730a3; border-color:#818cf8;" />
+                </div>
+              `;
+            }
+            return `
+              <div class="data-field">
+                <label>${v.label}</label>
+                <input type="text" id="in_${v.key}" placeholder="${v.ph}" />
+              </div>
+            `;
+          }).join("");
+
+          const disPills = [
+            { fkey: "C = m / V", label: "C = m / V" },
+            { fkey: "m = C * V", label: "m = C × V" },
+            { fkey: "V = m / C", label: "V = m / C" }
+          ];
+          pillsHtml = disPills.map(fp => `
+            <button type="button" class="f-pill ${selectedFormulaKey === fp.fkey ? "selected" : ""}" data-fkey="${fp.fkey}" onclick="selectFormulaPill('${fp.fkey}')">${fp.label}</button>
+          `).join("");
+        } else {
+          const vars = [
+            { key: "C1", label: "C₁ (g/L)", ph: isBeginner ? "ex. 60" : "?" },
+            { key: "V1", label: "V₁ (mL ou L)", ph: isBeginner ? "ex. 200 mL" : "?" },
+            { key: "C2", label: "C₂ (g/L)", ph: isBeginner ? "ex. 20" : "?" },
+            { key: "V2", label: "V₂ (mL ou L)", ph: isBeginner ? "ex. 600 mL" : "?" }
+          ];
+          fieldsHtml = vars.map(v => {
+            if (isBeginner && v.key === spec.unknown) {
+              return `
+                <div class="data-field" style="background:#eef2ff; border-color:#818cf8;">
+                  <label>${v.label}</label>
+                  <input type="text" value="? (inconnue)" disabled style="background:#e0e7ff; color:#3730a3; border-color:#818cf8;" />
+                </div>
+              `;
+            }
+            return `
+              <div class="data-field">
+                <label>${v.label}</label>
+                <input type="text" id="in_${v.key}" placeholder="${v.ph}" />
+              </div>
+            `;
+          }).join("");
+
+          const dilPills = [
+            { fkey: "C1 = (C2 * V2) / V1", label: "C₁ = (C₂ × V₂) / V₁" },
+            { fkey: "V1 = (C2 * V2) / C1", label: "V₁ = (C₂ × V₂) / C₁" },
+            { fkey: "C2 = (C1 * V1) / V2", label: "C₂ = (C₁ × V₁) / V₂" },
+            { fkey: "V2 = (C1 * V1) / C2", label: "V₂ = (C₁ × V₁) / C₂" }
+          ];
+          pillsHtml = dilPills.map(fp => `
+            <button type="button" class="f-pill ${selectedFormulaKey === fp.fkey ? "selected" : ""}" data-fkey="${fp.fkey}" onclick="selectFormulaPill('${fp.fkey}')">${fp.label}</button>
+          `).join("");
+        }
+
+        const step1Prompt = spec.isExpert
+          ? "1. Fixe le volume final maximal (ex. : V₂ = 1000 mL) et inscris « ? » pour V₁ à conserver :"
+          : isBeginner
+            ? "1. Classe les données connues de l'énoncé :"
+            : "1. Classe les données de l'énoncé et inscris « ? » dans la case de l'inconnue :";
+
+        area.innerHTML = `
+          ${modeSwitcher}
+          <div style="font-size:0.86rem; font-weight:700; color:#475569; margin-bottom:8px;">${step1Prompt}</div>
+          <div class="data-grid">${fieldsHtml}</div>
+          <div style="font-size:0.86rem; font-weight:700; color:#475569;">2. Choisis la bonne formule isolée :</div>
+          <div class="formula-pills">${pillsHtml}</div>
+          <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="checkGuidedWork()">Vérifier mes données et ma formule</button>
+          <div id="workResultBox" class="work-result-box"></div>
+        `;
+      } else {
+        const syms = spec.family === "dissolution"
+          ? ["C", "m", "V", "=", "→", "×", "/", "(", ")"]
+          : ["C₁", "V₁", "C₂", "V₂", "=", "→", "×", "/", "(", ")"];
+
+        const formulaEx = spec.family === "dissolution"
+          ? (spec.unknown === "m" ? "C = m / V" : "m = C × V")
+          : (spec.unknown === "V2" ? "C₁ = (C₂ × V₂) / V₁" : "V₂ = (C₁ × V₁) / C₂");
+
+        const symBtnsHtml = syms.map(s => `<button type="button" class="sym-btn" onclick="insertSymbol('${s}')">${s}</button>`).join("");
+
+        area.innerHTML = `
+          ${modeSwitcher}
+          <div style="font-size:0.86rem; font-weight:700; color:#475569; margin-bottom:6px;">1. Écris ta formule isolée (ex. : ${formulaEx}) :</div>
+          <div class="symbol-bar">${symBtnsHtml}</div>
+          <input type="text" id="autoFormulaInput" class="work-input-line" placeholder="Écris la formule isolée complète ici..." />
+          <div style="font-size:0.86rem; font-weight:700; color:#475569; margin-bottom:6px;">2. Écris ta réponse finale avec son unité (g, g/L, g/mL, mL ou L) :</div>
+          <input type="text" id="autoAnswerInput" class="work-input-line" placeholder="Ex. : 12 g  ou  600 mL  ou  0,6 L" />
+          <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="checkAutonomousWork()">Corriger ma démarche autonome</button>
+          <div id="workResultBox" class="work-result-box"></div>
+        `;
+      }
+    }
+
+    function parseNumFromText(raw) {
+      if (!raw) return NaN;
+      const cleaned = String(raw).trim().replace(",", ".");
+      const match = cleaned.match(/[-+]?\d*\.?\d+/);
+      return match ? parseFloat(match[0]) : NaN;
+    }
+
+    function detectVolUnit(raw) {
+      const str = String(raw).trim().toLowerCase().replace(",", ".");
+      if (str.includes("ml")) return "mL";
+      if (str.includes("l")) return "L";
+      const num = parseNumFromText(str);
+      return (!isNaN(num) && num >= 10) ? "mL" : "L";
+    }
+
+    function parseVolMlFromText(raw, expectedMl) {
+      if (!raw) return NaN;
+      const str = String(raw).trim().toLowerCase().replace(",", ".");
+      const num = parseNumFromText(str);
+      if (isNaN(num)) return NaN;
+      if (str.includes("ml")) return num;
+      if (str.includes("l")) return num * 1000;
+      if (expectedMl >= 50 && num > 0 && num < 10) return num * 1000;
+      return num;
+    }
+
+    function checkGuidedWork() {
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const isBeginner = (meta.id === 1 || meta.id === 2);
+      const spec = getChallengeSpec();
+      const box = document.getElementById("workResultBox");
+      if (!box) return;
+
+      if (!selectedFormulaKey) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Formule manquante :</strong> Sélectionne d'abord l'une des formules isolées avant de vérifier.`;
+        return;
+      }
+
+      if (spec.isExpert) {
+        const p = currentProblems[5];
+        const vKeepMax = Math.round((p.c2 * 1000) / p.c1);
+        const rawC1 = (document.getElementById("in_C1")?.value || "").trim();
+        const rawV1 = (document.getElementById("in_V1")?.value || "").trim();
+        const rawC2 = (document.getElementById("in_C2")?.value || "").trim();
+        const rawV2 = (document.getElementById("in_V2")?.value || "").trim();
+        const errs = [];
+
+        if (isNaN(parseNumFromText(rawC1)) || Math.abs(parseNumFromText(rawC1) - p.c1) > 0.15) {
+          errs.push(`La concentration initiale <strong>C₁</strong> vaut <strong>${p.c1} g/L</strong>.`);
+        }
+        if (isNaN(parseNumFromText(rawC2)) || Math.abs(parseNumFromText(rawC2) - p.c2) > 0.15) {
+          errs.push(`La concentration finale visée <strong>C₂</strong> vaut <strong>${p.c2} g/L</strong>.`);
+        }
+
+        if (selectedFormulaKey === "V1 = (C2 * V2) / C1") {
+          if (rawV1 !== "?") {
+            errs.push(`Inscris <strong>?</strong> dans la case <strong>V₁</strong> (le volume à conserver dans le bécher).`);
+          }
+          const v2Ml = parseVolMlFromText(rawV2, 1000);
+          if (isNaN(v2Ml) || v2Ml <= 0 || v2Ml > 1000) {
+            errs.push(`Choisis un volume final <strong>V₂</strong> valide entre 100 mL et <strong>1000 mL</strong> (capacité maximale du bécher).`);
+          }
+          if (errs.length > 0) {
+            box.className = "work-result-box show err";
+            box.innerHTML = `<strong>&#10060; Vérifie ta démarche :</strong><br>${errs.join("<br>")}`;
+            return;
+          }
+          const calcV1 = (p.c2 * v2Ml) / p.c1;
+          box.className = "work-result-box show ok";
+          box.innerHTML = `<strong>&#9989; Démarche guidée réussie !</strong><br>Pour atteindre <strong>V₂ = ${fmt(v2Ml, 0)} mL</strong> (${fmtLiters(v2Ml)}), il faut conserver <strong>V₁ = ${fmt(calcV1, 0)} mL</strong> (soutirer ${fmt(p.v1 - calcV1, 0)} mL) puis ajouter ${fmt(v2Ml - calcV1, 0)} mL d'eau !`;
+          return;
+        }
+
+        if (selectedFormulaKey === "V2 = (C1 * V1) / C2") {
+          if (rawV2 !== "?") {
+            errs.push(`Inscris <strong>?</strong> dans la case <strong>V₂</strong> (le volume final après dilution).`);
+          }
+          const v1Ml = parseVolMlFromText(rawV1, vKeepMax);
+          if (isNaN(v1Ml) || v1Ml <= 0) {
+            errs.push(`Inscris un volume initial conservé <strong>V₁</strong> valide (en mL ou en L).`);
+          } else if (v1Ml > vKeepMax + 0.5) {
+            errs.push(`Si tu conserves <strong>${fmt(v1Ml, 0)} mL</strong>, il faudrait diluer jusqu'à <strong>${fmt((p.c1 * v1Ml) / p.c2, 0)} mL</strong>, ce qui dépasse la capacité de 1000 mL ! Garde au maximum <strong>${vKeepMax} mL</strong>.`);
+          }
+          if (errs.length > 0) {
+            box.className = "work-result-box show err";
+            box.innerHTML = `<strong>&#10060; Vérifie ta démarche :</strong><br>${errs.join("<br>")}`;
+            return;
+          }
+          const calcV2 = (p.c1 * v1Ml) / p.c2;
+          box.className = "work-result-box show ok";
+          box.innerHTML = `<strong>&#9989; Démarche guidée réussie !</strong><br>En conservant <strong>V₁ = ${fmt(v1Ml, 0)} mL</strong> (soutirer ${fmt(p.v1 - v1Ml, 0)} mL), tu dilueras jusqu'à <strong>V₂ = ${fmt(calcV2, 0)} mL</strong> (${fmtLiters(calcV2)}) !`;
+          return;
+        }
+
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Mauvaise formule isolée :</strong> Isole <strong>V₁</strong> (pour trouver quel volume maximum garder pour V₂ = 1000 mL) ou <strong>V₂</strong> (après avoir fixé V₁).`;
+        return;
+      }
+
+      if (selectedFormulaKey !== spec.formulaKey) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Mauvaise formule isolée :</strong> La formule choisie n'isole pas la bonne variable recherchée dans l'énoncé.`;
+        return;
+      }
+
+      const errors = [];
+      let enteredVolUnit = null;
+
+      if (!isBeginner) {
+        const unkEl = document.getElementById("in_" + spec.unknown);
+        const unkRaw = (unkEl ? unkEl.value : "").trim();
+        if (unkRaw !== "?") {
+          if (!unkRaw) {
+            errors.push(`Inscris un point d'interrogation (<strong>?</strong>) dans la case de la variable recherchée.`);
+          } else {
+            errors.push(`La variable <strong>${spec.unknown}</strong> est l'inconnue recherchée : inscris <strong>?</strong> dans sa case plutôt qu'une valeur.`);
+          }
+        }
+      }
+
+      for (const [k, expected] of Object.entries(spec.known)) {
+        const domId = "in_" + k.replace("_ml", "");
+        const el = document.getElementById(domId);
+        const raw = (el ? el.value : "").trim();
+        if (!raw) {
+          errors.push(`La case <strong>${k.replace("_ml", "")}</strong> est vide.`);
+          continue;
+        }
+        if (raw === "?") {
+          errors.push(`La valeur de <strong>${k.replace("_ml", "")}</strong> est donnée dans l'énoncé (ce n'est pas l'inconnue).`);
+          continue;
+        }
+        if (k.endsWith("_ml")) {
+          enteredVolUnit = detectVolUnit(raw);
+        }
+        const parsed = k.endsWith("_ml")
+          ? parseVolMlFromText(raw, expected)
+          : parseNumFromText(raw);
+
+        if (isNaN(parsed) || Math.abs(parsed - expected) > 0.15) {
+          errors.push(`La valeur inscrite pour <strong>${k.replace("_ml", "")}</strong> ne correspond pas à l'énoncé.`);
+        }
+      }
+
+      if (errors.length > 0) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Vérifie tes données :</strong><br>${errors.join("<br>")}`;
+        return;
+      }
+
+      let resultLine = `${spec.unknown} = ${spec.displayAns}`;
+      let unitHint = "";
+
+      if (spec.unitType === "g/L") {
+        resultLine = `${spec.unknown} = ${fmtConcBoth(spec.expectedVal)}`;
+        if (spec.family === "dissolution" && enteredVolUnit === "mL") {
+          unitHint = `<br><span style="font-size:0.82rem;">&#128161; <em>Note sur les unités :</em> comme tu as entré <strong>V en mL</strong>, diviser directement <strong>m (g) &divide; V (mL)</strong> donne <strong>${fmtGPerMl(spec.expectedVal)}</strong> ; en convertissant V en <strong>litres</strong> (${fmtLiters(spec.known.V_ml)}), on obtient <strong>${fmt(spec.expectedVal)} g/L</strong>.</span>`;
+        } else if (spec.family === "dissolution" && enteredVolUnit === "L") {
+          unitHint = `<br><span style="font-size:0.82rem;">&#128161; <em>Note sur les unités :</em> avec <strong>V en litres</strong>, le calcul direct donne <strong>${fmt(spec.expectedVal)} g/L</strong> (soit <strong>${fmtGPerMl(spec.expectedVal)}</strong>).</span>`;
+        }
+      } else if (spec.family === "dissolution" && spec.unknown === "m" && enteredVolUnit === "mL") {
+        unitHint = `<br><span style="font-size:0.82rem;">&#128161; <em>Rappel de conversion :</em> comme C est en <strong>g/L</strong>, il faut convertir V en litres (<strong>${fmtLiters(spec.known.V_ml)}</strong>) avant de multiplier par C.</span>`;
+      }
+
+      box.className = "work-result-box show ok";
+      box.innerHTML = `<strong>&#9989; Démarche guidée réussie !</strong><br>Tes données et ta formule sont exactes. Résultat du calcul : <strong>${resultLine}</strong>.${unitHint}<br>Applique maintenant ce résultat sur le bécher à gauche !`;
+    }
+
+    const VALID_ISOLATED_FORMULAS = {
+      C: ["C=M/V", "M/V=C"],
+      m: ["M=C×V", "M=V×C", "M=(C×V)", "M=(V×C)", "C×V=M", "V×C=M"],
+      V: ["V=M/C", "M/C=V"],
+      C1: [
+        "C1=(C2×V2)/V1", "C1=(V2×C2)/V1", "C1=C2×V2/V1", "C1=V2×C2/V1",
+        "(C2×V2)/V1=C1", "(V2×C2)/V1=C1", "C2×V2/V1=C1", "V2×C2/V1=C1"
+      ],
+      V1: [
+        "V1=(C2×V2)/C1", "V1=(V2×C2)/C1", "V1=C2×V2/C1", "V1=V2×C2/C1",
+        "(C2×V2)/C1=V1", "(V2×C2)/C1=V1", "C2×V2/C1=V1", "V2×C2/C1=V1"
+      ],
+      C2: [
+        "C2=(C1×V1)/V2", "C2=(V1×C1)/V2", "C2=C1×V1/V2", "C2=V1×C1/V2",
+        "(C1×V1)/V2=C2", "(V1×C1)/V2=C2", "C1×V1/V2=C2", "V1×C1/V2=C2"
+      ],
+      V2: [
+        "V2=(C1×V1)/C2", "V2=(V1×C1)/C2", "V2=C1×V1/C2", "V2=V1×C1/C2",
+        "(C1×V1)/C2=V2", "(V1×C1)/C2=V2", "C1×V1/C2=V2", "V1×C1/C2=V2"
+      ]
+    };
+
+    function checkAutonomousWork() {
+      const spec = getChallengeSpec();
+      const box = document.getElementById("workResultBox");
+      if (!box) return;
+
+      const fRaw = (document.getElementById("autoFormulaInput")?.value || "").trim();
+      const aRaw = (document.getElementById("autoAnswerInput")?.value || "").trim();
+
+      if (!fRaw || !aRaw) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Champs incomplets :</strong> Écris ta formule isolée complète <strong>et</strong> ta réponse finale avec son unité.`;
+        return;
+      }
+
+      const arrowParts = fRaw.split(/→|->|=>/);
+      const isolatedPart = arrowParts[arrowParts.length - 1];
+
+      const fNorm = isolatedPart
+        .replace(/₁/g, "1")
+        .replace(/₂/g, "2")
+        .replace(/[xX*]/g, "×")
+        .replace(/÷/g, "/")
+        .replace(/\s+/g, "")
+        .toUpperCase();
+
+      const validList = VALID_ISOLATED_FORMULAS[spec.unknown] || [];
+      const validListV2 = spec.isExpert ? VALID_ISOLATED_FORMULAS["V2"] : [];
+      const isExpertV1Match = validList.includes(fNorm);
+      const isExpertV2Match = spec.isExpert && validListV2.includes(fNorm);
+
+      if (!isExpertV1Match && !isExpertV2Match) {
+        const isBaseFormula = (fNorm === "C=M/V" || fNorm === "C1×V1=C2×V2" || fNorm === "V1×C1=V2×C2");
+        box.className = "work-result-box show err";
+        if (isBaseFormula) {
+          box.innerHTML = `<strong>&#10060; Formule non isolée :</strong> Tu as écrit la formule de base sans isoler la variable recherchée (<strong>${spec.unknown}</strong>). Ajoute « → » puis écris l'égalité avec <strong>${spec.unknown} = ...</strong>`;
+        } else {
+          box.innerHTML = `<strong>&#10060; Formule isolée incorrecte ou incomplète :</strong> Écris l'équation complète qui isole la variable recherchée (ex. : <code>${spec.unknown} = ...</code>).`;
+        }
+        return;
+      }
+
+      const aNorm = aRaw.replace(",", ".").trim();
+      const match = aNorm.match(/^([-+]?\d*\.?\d+)\s*(.*)$/);
+      if (!match) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Format invalide :</strong> Écris un nombre suivi de son unité (ex. : <code>12 g</code> ou <code>600 mL</code>).`;
+        return;
+      }
+
+      const numVal = parseFloat(match[1]);
+      const unitStr = match[2].replace(/\s+/g, "").toLowerCase();
+
+      if (!unitStr) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Unité manquante :</strong> Tu as écrit le nombre sans unité ! Ajoute <strong>g</strong>, <strong>g/L</strong>, <strong>g/mL</strong>, <strong>mL</strong> ou <strong>L</strong> après ton résultat.`;
+        return;
+      }
+
+      let unitOk = false;
+      let compareVal = numVal;
+
+      if (spec.unitType === "g") {
+        unitOk = (unitStr === "g" || unitStr === "gramme" || unitStr === "grammes");
+      } else if (spec.unitType === "g/L") {
+        if (unitStr === "g/l") {
+          unitOk = true;
+          compareVal = numVal;
+        } else if (unitStr === "g/ml") {
+          unitOk = true;
+          compareVal = numVal * 1000;
+        }
+      } else if (spec.unitType === "vol") {
+        if (unitStr === "ml") {
+          unitOk = true;
+          compareVal = numVal;
+        } else if (unitStr === "l") {
+          unitOk = true;
+          compareVal = numVal * 1000;
+        }
+      }
+
+      if (!unitOk) {
+        const expectedUnitLabel = spec.unitType === "vol" ? "mL ou L" : (spec.unitType === "g/L" ? "g/L ou g/mL" : spec.unitType);
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Mauvaise unité :</strong> L'unité attendue est en <strong>${expectedUnitLabel}</strong>.`;
+        return;
+      }
+
+      if (spec.isExpert) {
+        const p = currentProblems[5];
+        const vKeepMax = Math.round((p.c2 * 1000) / p.c1);
+        const valueOk = isExpertV1Match
+          ? (compareVal > 0 && compareVal <= vKeepMax + 0.5)
+          : (compareVal > 0 && compareVal <= 1000.5);
+
+        if (!valueOk) {
+          box.className = "work-result-box show err";
+          box.innerHTML = isExpertV1Match
+            ? `<strong>&#10060; Volume conservé trop élevé :</strong> Pour ne pas dépasser 1000 mL après dilution, tu dois conserver au maximum <strong>${vKeepMax} mL</strong> (${fmtLiters(vKeepMax)}).`
+            : `<strong>&#10060; Volume final invalide :</strong> Le volume final doit être inférieur ou égal à <strong>1000 mL</strong> (1 L).`;
+          return;
+        }
+      } else if (Math.abs(compareVal - spec.expectedVal) > 0.2) {
+        box.className = "work-result-box show err";
+        box.innerHTML = `<strong>&#10060; Valeur numérique incorrecte :</strong> L'unité est bonne, mais le calcul ne donne pas ${aRaw}. Vérifie ton isolation de <strong>${spec.unknown}</strong>.`;
+        return;
+      }
+
+      const extraConc = spec.unitType === "g/L" ? ` (${fmtConcBoth(spec.expectedVal)})` : "";
+      box.className = "work-result-box show ok";
+      box.innerHTML = `<strong>&#9989; Excellent travail autonome !</strong> Ta formule et ta réponse (<strong>${aRaw}</strong>${extraConc}) avec l'unité sont exactes. Vérifie maintenant la manipulation dans le bécher à gauche !`;
+    }
+
+    function showExpertSecondHint() {
+      const box = document.getElementById("expertSecondHintBox");
+      if (!box) return;
+      const p = currentProblems[5];
+      const vKeepMax = Math.round((p.c2 * 1000) / p.c1);
+      const vDrain = p.v1 - vKeepMax;
+      box.style.display = "block";
+      box.style.marginTop = "10px";
+      box.style.padding = "10px 12px";
+      box.style.background = "#ffffff";
+      box.style.border = "1.5px solid #d8b4fe";
+      box.style.borderRadius = "9px";
+      box.innerHTML = `
+        <strong>&#129504; Indice 2 / 2 — Stratégie en 2 étapes :</strong><br>
+        <strong>Étape 1 (Soutirage) :</strong> Fixe le volume final maximal à <strong>V₂ = 1000 mL</strong>. Calcule <strong>V₁ = (C₂ &times; V₂) / C₁</strong> = (${p.c2} &times; 1000) / ${p.c1} = <strong>${vKeepMax} mL</strong>. Soutire donc <strong>${vDrain} mL</strong> avec le robinet du bas (la concentration reste à ${p.c1} g/L).<br>
+        <strong>Étape 2 (Dilution) :</strong> Ajoute ensuite de l'eau jusqu'à atteindre <strong>1000 mL</strong> (ajout de ${1000 - vKeepMax} mL d'eau) pour obtenir exactement <strong>${p.c2} g/L</strong> !
+      `;
+    }
+
+    function toggleChallengeHint() {
+      stopSpeech();
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const p = currentProblems[meta.id];
+      const fb = document.getElementById("chalFeedback");
+      fb.className = "feedback-panel show hint";
+
+      let hintHtml = "";
+      if (meta.id === 1) {
+        hintHtml = `<strong>&#128161; Indice :</strong> Utilise <strong>m = C &times; V</strong> en convertissant d'abord ${p.v1} mL en litres (${fmtLiters(p.v1)}).`;
+      } else if (meta.id === 2) {
+        hintHtml = `<strong>&#128161; Indice :</strong> Calcule le volume final avec <strong>V₂ = (C₁ &times; V₁) / C₂</strong>, puis soustrais V₁ (${p.v1} mL) pour savoir combien d'eau ajouter.`;
+      } else if (meta.id === 3) {
+        if (p.targetVar === "C") {
+          hintHtml = `<strong>&#128161; Indice :</strong> Ajoute les ${p.mAdd} g dans le bécher, puis calcule <strong>C = m / V</strong> avec V = ${fmtLiters(p.v1)}.`;
+        } else if (p.targetVar === "V") {
+          hintHtml = `<strong>&#128161; Indice :</strong> Isole le volume : <strong>V = m / C</strong> = ${p.mInit} g / ${p.cTarget} g/L (n'oublie pas de convertir les litres en mL pour le bécher).`;
+        } else {
+          hintHtml = `<strong>&#128161; Indice :</strong> Isole la masse : <strong>m = C &times; V</strong> avec V = ${fmtLiters(p.v1)}.`;
+        }
+      } else if (meta.id === 4) {
+        if (p.targetVar === "V2") {
+          hintHtml = `<strong>&#128161; Indice :</strong> Calcule <strong>V₂ = (C₁ &times; V₁) / C₂</strong>, puis n'oublie pas de calculer <strong>V_eau = V₂ &minus; V₁</strong> avant d'ajouter l'eau !`;
+        } else if (p.targetVar === "C2") {
+          hintHtml = `<strong>&#128161; Indice :</strong> Le volume total final vaut <strong>V₂ = V₁ + V_eau</strong> = ${p.v1} mL + ${p.vAdd} mL = ${p.v2} mL. Calcule ensuite <strong>C₂ = (C₁ &times; V₁) / V₂</strong>.`;
+        } else if (p.targetVar === "V1") {
+          hintHtml = `<strong>&#128161; Indice :</strong> Calcule d'abord le volume initial nécessaire : <strong>V₁ = (C₂ &times; V₂) / C₁</strong>. Soutire le surplus du bécher pour ne garder que V₁, puis ajoute de l'eau jusqu'à ${p.v2} mL.`;
+        } else {
+          hintHtml = `<strong>&#128161; Indice :</strong> Ajoute de l'eau jusqu'à atteindre ${p.v2} mL, puis calcule la concentration de départ avec <strong>C₁ = (C₂ &times; V₂) / V₁</strong>.`;
+        }
+      } else {
+        hintHtml = `
+          <strong>&#128161; Indice 1 / 2 :</strong> Soutirer de la solution avec le robinet du bas diminue le volume sans changer la concentration (${p.c1} g/L). Garde un volume assez petit pour pouvoir ensuite le diluer jusqu'à ${p.c2} g/L sans dépasser 1000 mL !
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-help" style="padding:6px 12px; font-size:0.83rem;" onclick="showExpertSecondHint()">
+              &#129504; Besoin d'un 2e indice ? (Stratégie en 2 étapes)
+            </button>
+          </div>
+          <div id="expertSecondHintBox" style="display:none;"></div>
+        `;
+      }
+
+      fb.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div id="fbSpeakText" style="flex:1;">${hintHtml}</div>
+          <button type="button" class="btn btn-audio" id="audioBtnFb" onclick="toggleSpeakElement('fbSpeakText', 'audioBtnFb')">&#128266; Écouter</button>
+        </div>
+      `;
+    }
+
+    function verifyChallenge() {
+      const meta = CHALLENGE_META[activeChallengeIdx];
+      const id = meta.id;
+      const p = currentProblems[id];
+      const fb = document.getElementById("chalFeedback");
+      const cCurr = chalBeaker.v > 0 ? chalBeaker.m / (chalBeaker.v / 1000) : 0;
+
+      if (id === 1) {
+        if (chalBeaker.v === p.v1 && Math.abs(cCurr - p.cTarget) < 0.25) {
+          solvedChallenges.add(1);
+          renderChallengesBar();
+          fb.className = "feedback-panel show ok";
+          fb.innerHTML = `<strong>&#9989; Bravo !</strong> Tu as dissous <strong>${fmt(chalBeaker.m)} g</strong> dans ${p.v1} mL (${fmtLiters(p.v1)}) pour obtenir exactement <strong>${p.cTarget} g/L</strong>.`;
+        } else if (chalBeaker.v !== p.v1) {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Attention au volume :</strong> Le volume doit rester à <strong>${p.v1} mL</strong> pour cette dissolution (actuel : ${chalBeaker.v} mL). Clique sur <em>Recommencer ce défi</em> si tu as ajouté de l'eau.`;
+        } else {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Pas encore tout à fait !</strong> Concentration actuelle : <strong>${fmt(cCurr)} g/L</strong> (cible : <strong>${p.cTarget} g/L</strong>). Ajuste la masse de soluté.`;
+        }
+      } else if (id === 2) {
+        if (chalBeaker.v === p.v2 && Math.abs(cCurr - p.c2) < 0.25) {
+          solvedChallenges.add(2);
+          renderChallengesBar();
+          fb.className = "feedback-panel show ok";
+          fb.innerHTML = `<strong>&#9989; Bravo !</strong> En diluant de ${p.v1} mL à <strong>${p.v2} mL</strong> (ajout de ${p.v2 - p.v1} mL d'eau), la concentration est passée de ${p.c1} g/L à <strong>${p.c2} g/L</strong>.`;
+        } else if (chalBeaker.v === p.v1 + p.v2) {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Attention, tu as oublié de faire V₂ &minus; V₁ pour avoir V_eau !</strong> Tu as ajouté ${p.v2} mL d'eau au lieu de soustraire les ${p.v1} mL déjà présents dans le bécher.`;
+        } else {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Pas encore tout à fait !</strong> Concentration actuelle : <strong>${fmt(cCurr)} g/L</strong> dans ${chalBeaker.v} mL (cible : <strong>${p.c2} g/L</strong>).`;
+        }
+      } else if (id === 3) {
+        let ok = false;
+        if (p.targetVar === "C") {
+          ok = (chalBeaker.v === p.v1 && Math.abs(chalBeaker.m - p.mAdd) < 0.05);
+        } else if (p.targetVar === "V") {
+          ok = (Math.abs(chalBeaker.m - p.mInit) < 0.05 && chalBeaker.v === p.vTarget);
+        } else {
+          ok = (chalBeaker.v === p.v1 && Math.abs(chalBeaker.m - p.mTarget) < 0.05);
+        }
+
+        if (ok) {
+          chalBeaker.revealed = true;
+          solvedChallenges.add(3);
+          renderChallengesBar();
+          renderChallengeBeaker();
+          fb.className = "feedback-panel show ok";
+          fb.innerHTML = `<strong>&#9989; Défi 3 réussi !</strong> La concentration masquée est révélée : <strong>${fmt(cCurr)} g/L</strong> (m = ${fmt(chalBeaker.m)} g, V = ${chalBeaker.v} mL).`;
+        } else {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Pas encore tout à fait !</strong> État actuel du bécher : <strong>m = ${fmt(chalBeaker.m)} g</strong> et <strong>V = ${chalBeaker.v} mL</strong>. Vérifie ton calcul dans la feuille de démarche à droite avant d'ajuster le bécher.`;
+        }
+      } else if (id === 4) {
+        if (p.targetVar === "V2" && chalBeaker.v === p.v1 + p.v2) {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Attention, tu as oublié de faire V₂ &minus; V₁ pour avoir V_eau !</strong> Tu as ajouté ${p.v2} mL d'eau en plus des ${p.v1} mL initiaux (total : ${chalBeaker.v} mL au lieu de ${p.v2} mL).`;
+          return;
+        }
+
+        const ok = (chalBeaker.v === p.v2 && Math.abs(cCurr - p.c2) < 0.25);
+        if (ok) {
+          chalBeaker.revealed = true;
+          solvedChallenges.add(4);
+          renderChallengesBar();
+          renderChallengeBeaker();
+          fb.className = "feedback-panel show ok";
+          fb.innerHTML = `<strong>&#9989; Défi 4 réussi !</strong> La concentration finale révélée est bien de <strong>${fmt(cCurr)} g/L</strong> dans <strong>${chalBeaker.v} mL</strong> !`;
+        } else {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Pas encore tout à fait !</strong> État actuel du bécher : <strong>m = ${fmt(chalBeaker.m)} g</strong> et <strong>V = ${chalBeaker.v} mL</strong>. Vérifie bien la quantité d'eau ajoutée ou soutirée.`;
+        }
+      } else if (id === 5) {
+        const initM5 = p.c1 * (p.v1 / 1000);
+        const hasPurged = chalBeaker.m < initM5 - 0.1;
+        if (hasPurged && chalBeaker.v <= 1000 && Math.abs(cCurr - p.c2) < 0.25) {
+          solvedChallenges.add(5);
+          renderChallengesBar();
+          fb.className = "feedback-panel show ok";
+          fb.innerHTML = `<strong>&#127942; Défi expert relevé !</strong> En purgeant d'abord une partie de la solution (ce qui conserve la concentration à ${p.c1} g/L), tu as pu diluer jusqu'à <strong>${p.c2} g/L</strong> dans <strong>${chalBeaker.v} mL</strong> (&le; 1000 mL) sans faire déborder le bécher !`;
+        } else {
+          fb.className = "feedback-panel show err";
+          fb.innerHTML = `<strong>Pas encore tout à fait !</strong> Actuel : <strong>${fmt(cCurr)} g/L</strong> dans ${chalBeaker.v} mL. Pense à utiliser le robinet du bas (<em>Soutirer</em>) pour libérer de l'espace avant d'ajouter de l'eau jusqu'à <strong>${p.c2} g/L</strong>.`;
+        }
+      }
+      if (fb.innerHTML.trim()) {
+        const rawFb = fb.innerHTML;
+        fb.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div id="fbVerifySpeakText" style="flex:1;">${rawFb}</div>
+            <button type="button" class="btn btn-audio" id="audioBtnFbVerify" onclick="toggleSpeakElement('fbVerifySpeakText', 'audioBtnFbVerify')">&#128266; Écouter</button>
+          </div>
+        `;
+      }
+    }
+
+    window.onload = function () {
+      setVocabMode("scientifique");
+      renderComp();
+      renderLab2();
+      resetChallengeBeaker();
+    };
+  </script>
+</body>
+</html>

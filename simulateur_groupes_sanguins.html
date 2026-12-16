@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur : Groupes sanguins, sérums et transfusions (3e secondaire)</title>
+  <style>
+    /* =========================================================================
+       FEUILLE DE STYLE 100 % AUTONOME (HORS-LIGNE — GABARIT UNIFIÉ ST 3E SEC.)
+    ========================================================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --valid-color: #059669;
+      --valid-bg: #ecfdf5;
+      --valid-border: #a7f3d0;
+      --danger-color: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn-color: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --analogie-color: #7e22ce;
+      --analogie-bg: #faf5ff;
+      --analogie-border: #d8b4fe;
+      --canvas-bg: #0f172a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+      overflow-x: hidden;
+    }
+
+    /* -----------------------------------------------------------------------
+       1. EN-TÊTE STANDARDISÉ SUR 3 LIGNES
+    ----------------------------------------------------------------------- */
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 14px 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .brand-lines h1 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .brand-lines .subtitle-course {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .brand-lines .subtitle-credits {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* -----------------------------------------------------------------------
+       2. BARRE D'OUTILS COMMUNE SOUS L'EN-TÊTE
+    ----------------------------------------------------------------------- */
+    .common-toolbar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .common-toolbar-inner {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bascule Analogie <-> Scientifique */
+    .vocab-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      gap: 4px;
+    }
+
+    .vocab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vocab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text);
+    }
+
+    .vocab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.28);
+    }
+
+    .vocab-btn.active.analogie-active {
+      background: var(--analogie-color);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(126, 34, 206, 0.28);
+    }
+
+    /* Boutons communs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.87rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Boutons désactivés : grisés, bordure en pointillé, inertes */
+    .btn:disabled,
+    .btn.is-disabled {
+      background: #e2e8f0 !important;
+      border: 1.5px dashed #94a3b8 !important;
+      color: #64748b !important;
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-guide-global {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .btn-guide-global:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+
+    .btn-help {
+      background: #faf5ff;
+      border-color: #c084fc;
+      color: #6b21a8;
+    }
+
+    .btn-help:hover:not(:disabled) {
+      background: #f3e8ff;
+    }
+
+    .btn-valid {
+      background: var(--valid-color);
+      border-color: var(--valid-color);
+      color: #ffffff;
+    }
+
+    .btn-valid:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-warn-soft {
+      background: var(--warn-bg);
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .btn-warn-soft:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    /* Boutons Audio (un par petit encadré) */
+    .btn-audio {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+      padding: 5px 11px;
+      font-size: 0.81rem;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .btn-audio:hover:not(:disabled) {
+      background: #dcfce7;
+    }
+
+    .btn-audio.speaking {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+
+    /* -----------------------------------------------------------------------
+       3. TIROIRS DÉPLIABLES COMMUNS (MODE D'EMPLOI GLOBAL & AIDE-MÉMOIRE)
+    ----------------------------------------------------------------------- */
+    .top-drawer {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: none;
+    }
+
+    .top-drawer.open {
+      display: block;
+    }
+
+    .drawer-card {
+      background: var(--surface);
+      border: 2px solid #c084fc;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(107, 33, 168, 0.08);
+    }
+
+    .drawer-card.guide-global-card {
+      border-color: #60a5fa;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    }
+
+    .memo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .memo-section-block {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .memo-section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .memo-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .memo-section-head h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .defs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .def-row {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.87rem;
+      line-height: 1.45;
+    }
+
+    .rigor-note {
+      margin-top: 8px;
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    /* Tableau aide-mémoire des 8 groupes dans le tiroir */
+    .ref-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    .ref-table th {
+      background: #eef2ff;
+      color: #1e1b4b;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .ref-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .ref-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ref-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    .group-pill {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+    }
+
+    /* -----------------------------------------------------------------------
+       4. BARRE DE LÉGENDE VISUELLE (5 REPÈRES DOUBLE CODAGE)
+    ----------------------------------------------------------------------- */
+    .legend-bar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .legend-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+    }
+
+    .legend-symbol {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .sym-rbc {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #991b1b;
+    }
+
+    .sym-tri {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-bottom: 20px solid #dc2626;
+    }
+
+    .sym-cir {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2563eb;
+    }
+
+    .sym-dia {
+      width: 16px;
+      height: 16px;
+      background: #eab308;
+      border: 1.5px solid #854d0e;
+      transform: rotate(45deg);
+    }
+
+    .legend-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .legend-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* -----------------------------------------------------------------------
+       5. NAVIGATION PAR ONGLETS
+    ----------------------------------------------------------------------- */
+    .tabs-bar {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .tabs-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* -----------------------------------------------------------------------
+       6. CONTENEUR PRINCIPAL & MODE D'EMPLOI PAR ONGLET
+    ----------------------------------------------------------------------- */
+    main {
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .tab-guide-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .btn-guide-toggle {
+      background: #ffffff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+    }
+
+    .btn-guide-toggle:hover {
+      background: #eff6ff;
+    }
+
+    .tab-guide-drawer {
+      display: none;
+      background: #ffffff;
+      border: 2px solid #60a5fa;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .tab-guide-drawer.open {
+      display: block;
+    }
+
+    .tab-guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .guide-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
+    }
+
+    .guide-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .guide-col h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 0;
+    }
+
+    .guide-col ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Bandeau d'analogie contextuel (visible uniquement en mode Analogie) */
+    .analogie-context-pill {
+      display: none;
+      background: var(--analogie-bg);
+      border: 1.5px solid var(--analogie-border);
+      color: #581c87;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+
+    body.mode-analogie .analogie-context-pill {
+      display: block;
+    }
+
+    /* -----------------------------------------------------------------------
+       7. ESPACE DE TRAVAIL (PANNEAU CONTRÔLE GAUCHE + SCÈNE CANVAS DROITE)
+    ----------------------------------------------------------------------- */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .sidebar-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .action-btn {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: #eef2ff;
+      border-color: #818cf8;
+      transform: translateY(-1px);
+    }
+
+    .action-btn:disabled {
+      background: #e2e8f0 !important;
+      border: 1.5px dashed #94a3b8 !important;
+      color: #64748b !important;
+      opacity: 0.72 !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+    }
+
+    /* Boîte de Quiz pour le Sang Mystère */
+    .quiz-box {
+      background: #eef2ff;
+      border: 1.5px solid #a5b4fc;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .quiz-box.visible {
+      display: flex;
+    }
+
+    .quiz-box.is-correct {
+      background: var(--valid-bg);
+      border: 2px solid var(--valid-color);
+    }
+
+    .quiz-box.is-wrong {
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-color);
+    }
+
+    .quiz-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+
+    .quiz-box.is-correct .quiz-title {
+      color: #064e3b;
+    }
+
+    .quiz-box.is-wrong .quiz-title {
+      color: #7f1d1d;
+    }
+
+    .quiz-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .quiz-row select {
+      flex: 1;
+      background: #ffffff;
+      padding: 8px 10px;
+    }
+
+    .quiz-feedback {
+      font-size: 0.83rem;
+      padding: 9px 11px;
+      border-radius: 9px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .quiz-feedback.correct {
+      display: block;
+      background: #ffffff;
+      border: 1.5px solid var(--valid-color);
+      color: #064e3b;
+    }
+
+    .quiz-feedback.wrong {
+      display: block;
+      background: #ffffff;
+      border: 1.5px solid var(--danger-color);
+      color: #7f1d1d;
+    }
+
+    /* Bascule Mode Entraînement vs Mode Essai (Transfusion) */
+    .study-toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+    }
+
+    .study-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .study-btn:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .study-btn.active-training {
+      background: var(--valid-color);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(5, 150, 105, 0.28);
+    }
+
+    .study-btn.active-test {
+      background: var(--warn-color);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(217, 119, 6, 0.28);
+    }
+
+    /* Encadrés d'aperçu Donneur / Receveur */
+    .donor-preview-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-light);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .donor-preview-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .donor-preview-badge-pill {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    #donorPreviewCanvas {
+      width: 210px;
+      height: 86px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    #recipientPreviewCanvas {
+      width: 210px;
+      height: 70px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .donor-preview-caption {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .golden-rule-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.81rem;
+      color: #78350f;
+      line-height: 1.42;
+    }
+
+    .prediction-box {
+      background: var(--warn-bg);
+      border: 1.5px solid #f59e0b;
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prediction-box.visible {
+      display: flex;
+    }
+
+    .prediction-title {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: #78350f;
+    }
+
+    .prediction-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-pred {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-pred:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-pred.selected-safe {
+      background: var(--valid-bg);
+      border-color: var(--valid-color);
+      color: #065f46;
+    }
+
+    .btn-pred.selected-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-color);
+      color: #991b1b;
+    }
+
+    .prediction-feedback {
+      font-size: 0.81rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .prediction-feedback.info {
+      display: block;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .prediction-feedback.correct {
+      display: block;
+      background: var(--valid-bg);
+      border: 1.5px solid var(--valid-border);
+      color: #064e3b;
+    }
+
+    .prediction-feedback.wrong {
+      display: block;
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    /* Zone Canvas droite */
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .status-pill.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-color);
+      color: #991b1b;
+    }
+
+    .status-pill.safe {
+      background: var(--valid-bg);
+      border-color: var(--valid-color);
+      color: #065f46;
+    }
+
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 520px;
+      background: var(--canvas-bg);
+      border-radius: 14px;
+      border: 2px solid #334155;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* -----------------------------------------------------------------------
+       8. JOURNAL D'OBSERVATION (PETIT ENCADRÉ AVEC BOUTON AUDIO EN HAUT À DROITE)
+    ----------------------------------------------------------------------- */
+    .log-panel {
+      margin-top: 14px;
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 15px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .log-panel.is-correct {
+      background: var(--valid-bg);
+      border: 1.5px solid var(--valid-border);
+      border-left: 5px solid var(--valid-color);
+    }
+
+    .log-panel.is-wrong {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      border-left: 5px solid var(--danger-color);
+    }
+
+    .log-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .log-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #1e1b4b;
+    }
+
+    .log-panel.is-correct .log-title {
+      color: #064e3b;
+    }
+
+    .log-panel.is-wrong .log-title {
+      color: #7f1d1d;
+    }
+
+    #log-output {
+      font-size: 0.93rem;
+      color: var(--text);
+      min-height: 24px;
+    }
+
+    /* Toast de confirmation téléchargement */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 940px) {
+      .workspace, .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .legend-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tabs-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. EN-TÊTE STANDARDISÉ SUR 3 LIGNES -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">&#129656;</div>
+        <div class="brand-lines">
+          <h1>Simulateur : Groupes sanguins, sérums et transfusions</h1>
+          <div class="subtitle-course">Science et technologie &bull; 3e secondaire (Québec)</div>
+          <div class="subtitle-credits">Conception pédagogique : Michaël Lainesse &bull; Développement assisté par IA (Gemini) &bull; Décembre 2026</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button type="button" class="btn btn-primary" onclick="downloadOffline()">
+          &#128190; Télécharger (.html hors ligne)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. BARRE D'OUTILS COMMUNE SOUS L'EN-TÊTE -->
+  <div class="common-toolbar">
+    <div class="common-toolbar-inner">
+      <div class="toolbar-left">
+        <button type="button" class="btn btn-guide-global" onclick="toggleGlobalGuide()">
+          &#128216; Mode d'emploi
+        </button>
+
+        <button type="button" class="btn btn-help" onclick="toggleMemo()">
+          &#128214; Aide-mémoire
+        </button>
+
+        <div class="vocab-toggle" role="group" aria-label="Mode de vocabulaire">
+          <button type="button" class="vocab-btn active analogie-active" id="btn-mode-analogy" onclick="setMode('analogy')">
+            &#128021; Analogie
+          </button>
+          <button type="button" class="vocab-btn" id="btn-mode-science" onclick="setMode('science')">
+            &#128300; Scientifique
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <span style="font-size: 0.83rem; font-weight: 700; color: var(--text-muted);" id="toolbar-context-hint">
+          Système ABO et facteur Rhésus (Rh)
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TIROIR GLOBAL : MODE D'EMPLOI DU SIMULATEUR -->
+  <section id="globalGuideDrawer" class="top-drawer">
+    <div class="drawer-card guide-global-card">
+      <div class="memo-header">
+        <h2 style="font-size:1.06rem; font-weight:800; color:#1e3a8a;">&#128216; Mode d'emploi général du simulateur</h2>
+        <button type="button" class="btn" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleGlobalGuide()">Fermer &times;</button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#1d4ed8;">&#129517; Parcours recommandé dans les 2 onglets</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnGlobalCol1" onclick="toggleSpeakElement('globalGuideCol1Body', 'audioBtnGlobalCol1')">&#128266; Écouter</button>
+          </div>
+          <ul id="globalGuideCol1Body">
+            <li><strong>Onglet 1 — Test de Sérums (Labo) :</strong> Observe comment les sérums <strong>Anti-A</strong>, <strong>Anti-B</strong> et <strong>Anti-Rh</strong> réagissent avec un échantillon connu, puis identifie un <strong>Sang Mystère</strong> (avec indices visibles ou masqués par des <strong>?</strong>).</li>
+            <li><strong>Onglet 2 — Transfusion Sanguine :</strong> Compare les antigènes (codes-barres) du <strong>donneur</strong> aux anticorps (chiens de garde) du <strong>receveur</strong>, puis teste tes prédictions en <strong>Mode Essai</strong>.</li>
+          </ul>
+        </div>
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#6b21a8;">&#128736;&#65039; Outils disponibles en haut</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnGlobalCol2" onclick="toggleSpeakElement('globalGuideCol2Body', 'audioBtnGlobalCol2')">&#128266; Écouter</button>
+          </div>
+          <ul id="globalGuideCol2Body">
+            <li><strong>Aide-mémoire :</strong> Contient les définitions, l'analogie des codes-barres et des chiens de garde, ainsi que le <strong>tableau complet des 8 groupes sanguins</strong> (donneurs et receveurs compatibles).</li>
+            <li><strong>Bascule Analogie &harr; Scientifique :</strong> Permet de passer instantanément des <em>codes-barres / chiens de garde</em> aux termes scientifiques (<em>agglutinogènes / agglutinines / agglutination</em>) sans perdre ta progression.</li>
+            <li><strong>Lecture vocale (&#128266;) :</strong> Chaque encadré possède son propre bouton d'écoute hors ligne.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. TIROIR AIDE-MÉMOIRE DÉPLIABLE (LECTURE VOCALE DÉCOUPÉE PAR SECTION) -->
+  <section id="memoDrawer" class="top-drawer">
+    <div class="drawer-card">
+      <div class="memo-header">
+        <h2 style="font-size:1.06rem; font-weight:800;" id="memo-main-title">&#128214; Aide-mémoire — Groupes sanguins, sérums et compatibilité</h2>
+        <button type="button" class="btn" style="padding:5px 11px; font-size:0.82rem;" onclick="toggleMemo()">Fermer &times;</button>
+      </div>
+
+      <!-- Section 1 : Vocabulaire et règles essentielles -->
+      <div class="memo-section-block">
+        <div class="memo-section-head">
+          <h3 id="memo-sec1-title">1. Vocabulaire et règles de base</h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemoSec1" onclick="toggleSpeakElement('memoSec1Body', 'audioBtnMemoSec1')">&#128266; Écouter</button>
+        </div>
+        <div id="memoSec1Body" class="defs-list">
+          <div class="def-row" id="memoDef1"></div>
+          <div class="def-row" id="memoDef2"></div>
+          <div class="def-row" id="memoDef3"></div>
+          <div class="def-row" id="memoDef4"></div>
+        </div>
+        <div class="rigor-note" id="memoRigorNote">
+          <strong>Rigueur scientifique :</strong> Un individu ne possède jamais dans son plasma les anticorps dirigés contre ses propres antigènes de surface. De plus, en transfusion clinique, on transfuse généralement un <strong>concentré de globules rouges</strong> : on vérifie donc uniquement que les <strong>anticorps du receveur</strong> n'attaquent pas les <strong>antigènes du donneur</strong>.
+        </div>
+      </div>
+
+      <!-- Section 2 : Tableau des 8 groupes sanguins -->
+      <div class="memo-section-block">
+        <div class="memo-section-head">
+          <h3 id="memo-sec2-title">2. Tableau aide-mémoire des 8 groupes sanguins</h3>
+          <button type="button" class="btn btn-audio" id="audioBtnMemoSec2" onclick="toggleSpeakElement('memoSec2Summary', 'audioBtnMemoSec2')">&#128266; Écouter</button>
+        </div>
+        <p id="memoSec2Summary" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+          Un groupe positif (+) possède le facteur Rhésus (Rh), tandis qu'un groupe négatif (-) n'a pas d'antigène Rh et possède des anticorps Anti-Rh. Le groupe O- est le donneur universel et le groupe AB+ est le receveur universel.
+        </p>
+        <div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Groupe</th>
+                <th id="th-ref-antigens">Codes-barres sur les globules rouges</th>
+                <th id="th-ref-antibodies">Chiens de garde dans le plasma</th>
+                <th>Peut donner à</th>
+                <th>Peut recevoir de</th>
+              </tr>
+            </thead>
+            <tbody id="ref-table-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BARRE DE LÉGENDE VISUELLE (DOUBLE CODAGE FORME + COULEUR + TEXTE) -->
+  <div class="legend-bar">
+    <div class="legend-grid">
+      <div class="legend-card">
+        <div class="legend-symbol"><div class="sym-rbc"></div></div>
+        <div class="legend-title" id="leg-rbc-title">Globule Rouge (Camion)</div>
+        <div class="legend-sub" id="leg-rbc-sub">Cellule porteuse de codes-barres</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-symbol"><div class="sym-tri"></div></div>
+        <div class="legend-title" id="leg-a-title">Code-barres A</div>
+        <div class="legend-sub" id="leg-a-sub">Triangle rouge</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-symbol"><div class="sym-cir"></div></div>
+        <div class="legend-title" id="leg-b-title">Code-barres B</div>
+        <div class="legend-sub" id="leg-b-sub">Cercle bleu</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-symbol"><div class="sym-dia"></div></div>
+        <div class="legend-title" id="leg-rh-title">Code-barres Rh (Rhésus)</div>
+        <div class="legend-sub" id="leg-rh-sub">Losange jaune</div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-symbol" style="font-size: 20px;" id="leg-ab-icon">&#128054;</div>
+        <div class="legend-title" id="leg-ab-title">Chien de Garde</div>
+        <div class="legend-sub" id="leg-ab-sub">Chien dressé avec récepteur</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. BARRE D'ONGLETS -->
+  <div class="tabs-bar">
+    <div class="tabs-list">
+      <button type="button" class="tab-btn active" id="btn-tab-serum" onclick="setTab('serum')">
+        1. Test de Sérums (Typage en laboratoire)
+      </button>
+      <button type="button" class="tab-btn" id="btn-tab-transfusion" onclick="setTab('transfusion')">
+        2. Transfusion Sanguine (Compatibilité)
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. CONTENEUR PRINCIPAL -->
+  <main>
+    <!-- Barre Mode d'emploi propre à l'onglet actif -->
+    <div class="tab-guide-bar">
+      <button type="button" class="btn btn-guide-toggle" onclick="toggleTabGuide()">
+        &#128216; Mode d'emploi : Quoi faire dans cet onglet ?
+      </button>
+    </div>
+
+    <!-- Tiroir Mode d'emploi propre à l'onglet actif -->
+    <div id="tabGuideDrawer" class="tab-guide-drawer">
+      <div class="tab-guide-header">
+        <strong style="font-size:0.96rem; color:#1e3a8a;" id="tabGuideTitle">&#128216; Mode d'emploi de l'onglet</strong>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleTabGuide()">Fermer &times;</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#1d4ed8;">&#127918; Ce que tu dois faire</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnTabGuideFaire" onclick="toggleSpeakElement('tabGuideFaireBody', 'audioBtnTabGuideFaire')">&#128266; Écouter</button>
+          </div>
+          <ul id="tabGuideFaireBody"></ul>
+        </div>
+        <div class="guide-col">
+          <div class="guide-col-head">
+            <h4 style="color:#065f46;">&#129504; Ce que tu dois comprendre</h4>
+            <button type="button" class="btn btn-audio" id="audioBtnTabGuideComprendre" onclick="toggleSpeakElement('tabGuideComprendreBody', 'audioBtnTabGuideComprendre')">&#128266; Écouter</button>
+          </div>
+          <ul id="tabGuideComprendreBody"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bandeau d'analogie contextuel (visible uniquement en mode Analogie) -->
+    <div class="analogie-context-pill">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div id="analogieContextText" style="flex:1;"></div>
+        <button type="button" class="btn btn-audio" id="audioBtnAnalogieCtx" onclick="toggleSpeakElement('analogieContextText', 'audioBtnAnalogieCtx')">&#128266; Écouter</button>
+      </div>
+    </div>
+
+    <!-- ESPACE DE TRAVAIL (PANNEAU GAUCHE + SCÈNE CANVAS DROITE) -->
+    <div class="workspace">
+      <!-- PANNEAU DE CONTRÔLE GAUCHE -->
+      <aside class="card sidebar">
+        <!-- CONTROLES ONGLET 1 : TEST DE SÉRUMS (LABO) -->
+        <div id="controls-serum" style="display: flex; flex-direction: column; gap: 12px; flex: 1;">
+          <div class="sidebar-header">
+            <span id="serum-panel-title">&#129514; Pièges de Laboratoire</span>
+          </div>
+          <p class="sidebar-desc" id="serum-panel-desc">
+            Dépose le sang dans les puits et lâche les chiens de garde pour voir s'ils attaquent.
+          </p>
+
+          <div class="control-group">
+            <label class="control-label" for="select-suspect" id="lbl-suspect-blood">1. SANG SUSPECT (INTRUS) :</label>
+            <select id="select-suspect" onchange="onSuspectChange()">
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="MYSTERY_VISIBLE">&#10067; Sang Mystère (Entraînement - Codes-barres visibles)</option>
+              <option value="MYSTERY_HIDDEN">&#128274; Sang Mystère (Réel - Codes-barres masqués avec ?)</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-new-mystery" class="btn btn-help" style="display: none; width: 100%;" onclick="generateNewMystery()">
+            &#127922; Générer un autre sang mystère
+          </button>
+
+          <!-- Boîte de Quiz pour le Sang Mystère -->
+          <div id="quiz-box" class="quiz-box">
+            <div class="quiz-title">&#128373;&#65039; Quel est le groupe sanguin de cet échantillon ?</div>
+            <div class="quiz-row">
+              <select id="select-guess">
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+              <button type="button" class="btn btn-primary" style="padding: 8px 13px;" onclick="checkMysteryAnswer()">Vérifier</button>
+            </div>
+            <div id="quiz-feedback" class="quiz-feedback"></div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" id="lbl-drop-dogs">2. LÂCHER LES CHIENS :</label>
+            <button type="button" class="action-btn" id="btn-serum-A" onclick="addSerum('A')">
+              <span id="btn-anti-a-txt">Lâcher Chiens Anti-A</span>
+              <span>&#129514;</span>
+            </button>
+            <button type="button" class="action-btn" id="btn-serum-B" onclick="addSerum('B')">
+              <span id="btn-anti-b-txt">Lâcher Chiens Anti-B</span>
+              <span>&#129514;</span>
+            </button>
+            <button type="button" class="action-btn" id="btn-serum-Rh" onclick="addSerum('Rh')">
+              <span id="btn-anti-rh-txt">Lâcher Chiens Anti-Rh</span>
+              <span>&#129514;</span>
+            </button>
+            <button type="button" class="btn" style="width: 100%; margin-top: 2px;" onclick="addAllSerums()" id="btn-all-serums">
+              &#129514; Lâcher les 3 sérums d'un coup
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-danger-soft" style="margin-top: auto; width: 100%;" onclick="resetCurrentTab()">
+            &#8634; Réinitialiser l'expérience
+          </button>
+        </div>
+
+        <!-- CONTROLES ONGLET 2 : TRANSFUSION SANGUINE -->
+        <div id="controls-transfusion" style="display: none; flex-direction: column; gap: 11px; flex: 1;">
+          <div class="sidebar-header">
+            <span id="trans-panel-title">&#10084;&#65039; Transfusion Directe</span>
+          </div>
+
+          <!-- Sélecteur Mode Entraînement vs Mode Essai -->
+          <div class="study-toggle-grid">
+            <button type="button" id="btn-study-training" class="study-btn active-training" onclick="setTransfusionStudyMode('training')">
+              &#128065;&#65039; Mode Entraînement<br><span style="font-weight: 600; font-size: 0.7rem; opacity: 0.92;">(Indices visibles)</span>
+            </button>
+            <button type="button" id="btn-study-test" class="study-btn" onclick="setTransfusionStudyMode('test')">
+              &#128584; Mode Essai<br><span style="font-weight: 600; font-size: 0.7rem; opacity: 0.92;">(Aperçus masqués)</span>
+            </button>
+          </div>
+
+          <p class="sidebar-desc" id="trans-panel-desc">
+            Injecte les camions du donneur dans le tuyau où patrouillent les chiens et les globules du receveur.
+          </p>
+
+          <div class="control-group">
+            <label class="control-label" for="select-donor" id="lbl-donor">1. CAMIONS DU DONNEUR :</label>
+            <select id="select-donor" onchange="resetTransfusion()">
+              <option value="O-">O- (Donneur universel)</option>
+              <option value="O+">O+</option>
+              <option value="A-">A-</option>
+              <option value="A+">A+</option>
+              <option value="B-">B-</option>
+              <option value="B+">B+</option>
+              <option value="AB-" selected>AB-</option>
+              <option value="AB+">AB+ (Receveur universel)</option>
+            </select>
+
+            <!-- Aperçu d'un seul globule rouge du donneur -->
+            <div class="donor-preview-card">
+              <div class="donor-preview-header">
+                <span id="donor-preview-title">Aperçu globule du donneur</span>
+                <span class="donor-preview-badge-pill" id="donor-preview-type-pill">AB-</span>
+              </div>
+              <canvas id="donorPreviewCanvas"></canvas>
+              <div class="donor-preview-caption" id="donor-preview-caption">
+                Codes-barres présents : A (triangle), B (cercle)
+              </div>
+            </div>
+          </div>
+
+          <!-- Règle d'or pédagogique -->
+          <div class="golden-rule-box" id="golden-rule-box"></div>
+
+          <div class="control-group">
+            <label class="control-label" for="select-recipient" id="lbl-recipient">2. RECEVEUR (GLOBULES &amp; CHIENS) :</label>
+            <select id="select-recipient" onchange="resetTransfusion()">
+              <option value="O-">O-</option>
+              <option value="O+">O+</option>
+              <option value="A-">A-</option>
+              <option value="A+">A+</option>
+              <option value="B-" selected>B-</option>
+              <option value="B+">B+</option>
+              <option value="AB-">AB-</option>
+              <option value="AB+">AB+</option>
+            </select>
+
+            <!-- Aperçu des défenses (chiens / anticorps) du receveur -->
+            <div class="donor-preview-card">
+              <div class="donor-preview-header">
+                <span id="recipient-preview-title">Aperçu défenses du receveur</span>
+                <span class="donor-preview-badge-pill" id="recipient-preview-type-pill">B-</span>
+              </div>
+              <canvas id="recipientPreviewCanvas"></canvas>
+              <div class="donor-preview-caption" id="recipient-preview-caption">
+                Chiens présents : Anti-A, Anti-Rh
+              </div>
+            </div>
+          </div>
+
+          <!-- Boîte de prédiction en Mode Essai -->
+          <div id="prediction-box" class="prediction-box">
+            <div class="prediction-title">&#127919; Prédis le résultat avant de lancer :</div>
+            <div class="prediction-btns">
+              <button type="button" id="btn-pred-safe" class="btn-pred" onclick="makeTransfusionPrediction(true)">&#9989; Compatible</button>
+              <button type="button" id="btn-pred-danger" class="btn-pred" onclick="makeTransfusionPrediction(false)">&#9888;&#65039; Agglutination</button>
+            </div>
+            <div id="prediction-feedback" class="prediction-feedback"></div>
+          </div>
+
+          <button type="button" class="btn btn-warn-soft" id="btn-reveal-transfusion" style="display: none; width: 100%;" onclick="revealTransfusionHints()">
+            &#128065;&#65039; Révéler les indices
+          </button>
+
+          <button type="button" class="btn btn-primary" id="btn-start-transfusion" style="width: 100%; padding: 11px;" onclick="startTransfusion()">
+            &#9654; Faire entrer les camions !
+          </button>
+
+          <button type="button" class="btn btn-danger-soft" style="margin-top: auto; width: 100%;" onclick="resetCurrentTab()">
+            &#8634; Réinitialiser l'expérience
+          </button>
+        </div>
+      </aside>
+
+      <!-- SCÈNE CANVAS DROITE -->
+      <section class="card stage-card">
+        <div class="stage-header">
+          <div class="stage-title" id="stage-title">PLAQUE DE LABORATOIRE (PUITS)</div>
+          <div class="status-pill" id="status-pill">PUITS PRÉPARÉS</div>
+        </div>
+
+        <div id="canvas-container">
+          <canvas id="simCanvas"></canvas>
+        </div>
+
+        <!-- JOURNAL D'OBSERVATION (PETIT ENCADRÉ AVEC BOUTON AUDIO EN HAUT À DROITE) -->
+        <div class="log-panel" id="log-panel">
+          <div class="log-header-row">
+            <div class="log-title">&#128221; Journal d'Observation</div>
+            <button type="button" class="btn btn-audio" id="audioBtnLog" onclick="toggleSpeakElement('log-output', 'audioBtnLog')">
+              &#128266; Écouter
+            </button>
+          </div>
+          <div id="log-output">Échantillon <strong>A+</strong> déposé dans les 3 puits. Lâche les chiens de garde pour tester les réactions.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================================
+       MOTEUR DE SIMULATION : LABO SANGUIN (SÉRUMS & TRANSFUSION)
+       100 % HORS-LIGNE — GABARIT STANDARDISÉ ST 3E SECONDAIRE
+    ========================================================================= */
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+        const r = Array.isArray(radii) ? radii[0] : (radii || 0);
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+        this.closePath();
+        return this;
+      };
+    }
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+    const previewCanvas = document.getElementById('donorPreviewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+    const recipientPreviewCanvas = document.getElementById('recipientPreviewCanvas');
+    const recipientPreviewCtx = recipientPreviewCanvas.getContext('2d');
+
+    let mode = 'analogy';       // 'analogy' | 'science'
+    let activeTab = 'serum';    // 'serum' | 'transfusion'
+    let width = 800;
+    let height = 520;
+
+    const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    const COMPATIBILITY_CHART = {
+      'A+':  { giveTo: 'A+, AB+', receiveFrom: 'A+, A-, O+, O-' },
+      'A-':  { giveTo: 'A+, A-, AB+, AB-', receiveFrom: 'A-, O-' },
+      'B+':  { giveTo: 'B+, AB+', receiveFrom: 'B+, B-, O+, O-' },
+      'B-':  { giveTo: 'B+, B-, AB+, AB-', receiveFrom: 'B-, O-' },
+      'AB+': { giveTo: 'AB+ uniquement', receiveFrom: 'Tous les groupes (Receveur universel)' },
+      'AB-': { giveTo: 'AB+, AB-', receiveFrom: 'A-, B-, AB-, O-' },
+      'O+':  { giveTo: 'A+, B+, AB+, O+', receiveFrom: 'O+, O-' },
+      'O-':  { giveTo: 'Tous les groupes (Donneur universel)', receiveFrom: 'O- uniquement' }
+    };
+
+    // État pour l'onglet 1 : Test de Sérums (Labo)
+    let selectedSuspect = 'A+';
+    let actualBloodType = 'A+';
+    let isMysteryMode = false;
+    let hideAntigens = false;
+    let mysteryRevealed = false;
+    let wells = [];
+    let lastLogState = null;
+
+    // État pour l'onglet 2 : Transfusion Sanguine
+    let donorType = 'AB-';
+    let recipientType = 'B-';
+    let recipientRBCs = [];
+    let vesselRBCs = [];
+    let vesselAntibodies = [];
+    let transfusionStarted = false;
+    let agglutinationOccurred = false;
+    let clotAnchor = null;
+    let transfusionStudyMode = 'training'; // 'training' | 'test'
+    let transfusionRevealed = true;
+    let userPrediction = null;
+
+    /* =========================================================================
+       SYNTHÈSE VOCALE ACCESSIBLE (WEB SPEECH API — ZÉRO ÉMOJI LU)
+    ========================================================================= */
+    let activeAudioBtnId = null;
+    let cachedFrenchVoice = null;
+
+    function pickFrenchVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length === 0) return cachedFrenchVoice;
+      cachedFrenchVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr-ca')) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr')) ||
+        null;
+      return cachedFrenchVoice;
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = pickFrenchVoice;
+    }
+
+    function formatTextForSpeech(rawText) {
+      return String(rawText || '')
+        .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]/gu, ' ')
+        .replace(/[✓✔✕✖✗✘•·●○■□▪▫▲▼◆◇★☆→←↔⇒⇔↑↓=]/g, ' ')
+        .replace(/Écouter|Arrêter|Lire|Fermer\s*×/g, ' ')
+        .replace(/\bO-/g, 'O négatif')
+        .replace(/\bO\+/g, 'O positif')
+        .replace(/\bAB-/g, 'A B négatif')
+        .replace(/\bAB\+/g, 'A B positif')
+        .replace(/\bA-/g, 'A négatif')
+        .replace(/\bA\+/g, 'A positif')
+        .replace(/\bB-/g, 'B négatif')
+        .replace(/\bB\+/g, 'B positif')
+        .replace(/Rh-/g, 'Rhésus négatif')
+        .replace(/Rh\+/g, 'Rhésus positif')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function resetAudioBtnLabel(btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.remove('speaking');
+      btn.innerHTML = '&#128266; Écouter';
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      if (activeAudioBtnId) {
+        resetAudioBtnLabel(activeAudioBtnId);
+        activeAudioBtnId = null;
+      }
+    }
+
+    function toggleSpeakText(rawText, btnId) {
+      if (!('speechSynthesis' in window)) {
+        showToast("La lecture audio n'est pas prise en charge par ce navigateur.");
+        return;
+      }
+      const wasSameBtn = (activeAudioBtnId === btnId);
+      stopSpeech();
+      if (wasSameBtn) return;
+
+      const cleanText = formatTextForSpeech(rawText);
+      if (!cleanText) return;
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const voice = pickFrenchVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = (voice && voice.lang) ? voice.lang : 'fr-CA';
+      utterance.rate = 0.96;
+
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.classList.add('speaking');
+        btn.innerHTML = '&#9209;&#65039; Arrêter';
+      }
+      activeAudioBtnId = btnId;
+
+      utterance.onend = () => {
+        if (activeAudioBtnId === btnId) {
+          resetAudioBtnLabel(btnId);
+          activeAudioBtnId = null;
+        }
+      };
+      utterance.onerror = () => {
+        if (activeAudioBtnId === btnId) {
+          resetAudioBtnLabel(btnId);
+          activeAudioBtnId = null;
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleSpeakElement(elId, btnId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const items = el.querySelectorAll('li, .def-row');
+      if (items.length > 0) {
+        const joined = Array.from(items)
+          .map(item => (item.innerText || item.textContent || '').trim())
+          .filter(Boolean)
+          .join('. ');
+        toggleSpeakText(joined, btnId);
+        return;
+      }
+      toggleSpeakText(el.innerText || el.textContent, btnId);
+    }
+
+    /* =========================================================================
+       TOAST, EXPORT HORS LIGNE & TIROIRS DÉPLIABLES
+    ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function downloadOffline() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Simulateur_Groupes_Sanguins_Sec3.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Fichier HTML hors ligne téléchargé !');
+    }
+
+    function toggleGlobalGuide() {
+      stopSpeech();
+      const drawer = document.getElementById('globalGuideDrawer');
+      const memo = document.getElementById('memoDrawer');
+      if (memo) memo.classList.remove('open');
+      if (drawer) {
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleMemo() {
+      stopSpeech();
+      const drawer = document.getElementById('memoDrawer');
+      const guide = document.getElementById('globalGuideDrawer');
+      if (guide) guide.classList.remove('open');
+      if (drawer) {
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleTabGuide() {
+      stopSpeech();
+      const drawer = document.getElementById('tabGuideDrawer');
+      if (drawer) {
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        if (willOpen) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function updateTabGuideContent() {
+      const isAnalogy = mode === 'analogy';
+      const titleEl = document.getElementById('tabGuideTitle');
+      const faireEl = document.getElementById('tabGuideFaireBody');
+      const compEl = document.getElementById('tabGuideComprendreBody');
+
+      if (activeTab === 'serum') {
+        titleEl.innerHTML = '&#128216; Mode d\'emploi — 1. Test de Sérums (Typage en laboratoire)';
+        faireEl.innerHTML = isAnalogy ? `
+          <li>Choisis d'abord un groupe sanguin connu (de <strong>A+</strong> à <strong>O-</strong>) dans le menu <strong>1. Sang suspect</strong> pour observer ses codes-barres.</li>
+          <li>Clique sur <strong>Lâcher Chiens Anti-A</strong>, <strong>Anti-B</strong> et <strong>Anti-Rh</strong> (ou sur <strong>Lâcher les 3 sérums d'un coup</strong>) et observe dans quels puits les chiens attaquent.</li>
+          <li>Passe ensuite à <strong>Sang Mystère (Entraînement)</strong> puis à <strong>Sang Mystère (Réel)</strong> où les codes-barres sont cachés par des <strong>?</strong>.</li>
+          <li>Déduis le groupe sanguin à partir des puits attaqués, choisis ta réponse et clique sur <strong>Vérifier</strong>.</li>
+        ` : `
+          <li>Choisis d'abord un groupe sanguin connu (de <strong>A+</strong> à <strong>O-</strong>) dans le menu <strong>1. Échantillon sanguin</strong> pour observer ses agglutinogènes.</li>
+          <li>Clique sur <strong>Sérum Anti-A</strong>, <strong>Sérum Anti-B</strong> et <strong>Sérum Anti-Rh</strong> (ou sur <strong>Tester les 3 sérums d'un coup</strong>) pour observer l'agglutination.</li>
+          <li>Passe ensuite à <strong>Sang Mystère (Entraînement)</strong> puis à <strong>Sang Mystère (Réel)</strong> où les agglutinogènes sont masqués par des <strong>?</strong>.</li>
+          <li>Déduis le groupe sanguin à partir des puits présentant une agglutination, sélectionne ta réponse et clique sur <strong>Vérifier</strong>.</li>
+        `;
+        compEl.innerHTML = isAnalogy ? `
+          <li><strong>Attaque dans un puits = code-barres présent :</strong> Si les chiens <strong>Anti-A</strong> attaquent, le sang possède le code-barres <strong>A</strong>. Si <strong>Anti-B</strong> attaque, il possède <strong>B</strong>. Si <strong>Anti-Rh</strong> attaque, il est <strong>Rh+</strong>.</li>
+          <li><strong>Aucune attaque dans les 3 puits = O- :</strong> Si les chiens ignorent les 3 puits, les globules rouges n'ont aucun code-barres (groupe <strong>O-</strong>).</li>
+        ` : `
+          <li><strong>Agglutination = agglutinogène présent :</strong> Une réaction positive avec <strong>Anti-A</strong> indique la présence de l'agglutinogène <strong>A</strong> ; avec <strong>Anti-B</strong>, la présence de <strong>B</strong> ; avec <strong>Anti-Rh</strong>, le facteur <strong>Rh+</strong>.</li>
+          <li><strong>Aucune agglutination dans les 3 puits = O- :</strong> L'absence de réaction dans tous les puits prouve qu'il n'y a aucun agglutinogène de surface (<strong>O-</strong>).</li>
+        `;
+      } else {
+        titleEl.innerHTML = '&#128216; Mode d\'emploi — 2. Transfusion Sanguine (Compatibilité)';
+        faireEl.innerHTML = isAnalogy ? `
+          <li>En <strong>Mode Entraînement</strong>, choisis un <strong>Donneur</strong> et un <strong>Receveur</strong>, puis compare l'<strong>Aperçu globule du donneur</strong> avec l'<strong>Aperçu défenses du receveur</strong>.</li>
+          <li>Clique sur <strong>Faire entrer les camions !</strong> et observe si les globules du donneur circulent librement ou s'ils se font bloquer en un amas par les chiens du receveur.</li>
+          <li>Passe ensuite en <strong>Mode Essai</strong> : observe les chiens de garde dans le tuyau, choisis ta prédiction (<strong>Compatible</strong> ou <strong>Attaque des chiens</strong>) avant de lancer la transfusion.</li>
+        ` : `
+          <li>En <strong>Mode Entraînement</strong>, choisis un <strong>Donneur</strong> et un <strong>Receveur</strong>, puis compare l'<strong>Aperçu érythrocyte du donneur</strong> avec l'<strong>Aperçu agglutinines du receveur</strong>.</li>
+          <li>Clique sur <strong>Démarrer la transfusion</strong> et observe si les érythrocytes transfusés circulent librement ou forment un amas d'agglutination.</li>
+          <li>Passe ensuite en <strong>Mode Essai</strong> : observe les agglutinines dans le vaisseau, sélectionne ta prédiction (<strong>Compatible</strong> ou <strong>Agglutination</strong>) avant de lancer.</li>
+        `;
+        compEl.innerHTML = isAnalogy ? `
+          <li><strong>Règle d'or :</strong> On regarde uniquement les <strong>codes-barres du donneur</strong> face aux <strong>chiens du receveur</strong> (on transfuse uniquement les globules rouges).</li>
+          <li><strong>Donneur universel (O-) :</strong> Ses camions n'ont aucun code-barres (ni A, ni B, ni Rh) — aucun chien du receveur ne peut les attaquer.</li>
+          <li><strong>Receveur universel (AB+) :</strong> Il possède les 3 codes-barres sur ses propres globules, donc il n'a aucun chien de garde dans son plasma et peut recevoir de tous les groupes.</li>
+        ` : `
+          <li><strong>Règle d'or :</strong> On vérifie uniquement les <strong>agglutinogènes du donneur</strong> face aux <strong>agglutinines du receveur</strong> (transfusion d'un concentré d'érythrocytes).</li>
+          <li><strong>Donneur universel (O-) :</strong> Ses érythrocytes sont dépourvus d'agglutinogènes A, B et Rh ; ils ne déclenchent aucune agglutination.</li>
+          <li><strong>Receveur universel (AB+) :</strong> Son plasma ne contient aucune agglutinine (ni Anti-A, ni Anti-B, ni Anti-Rh) ; il accepte tous les groupes.</li>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       UTILITAIRES BIOLOGIQUES & DIMENSIONNEMENT DU CANVAS
+    ========================================================================= */
+    function parseBloodType(type) {
+      const clean = String(type || 'O-').trim().toUpperCase();
+      const hasRh = clean.endsWith('+');
+      const abo = clean.replace(/[+-]$/, '');
+      const hasA = abo.includes('A');
+      const hasB = abo.includes('B');
+      return { hasA, hasB, hasRh };
+    }
+
+    function getRecipientAntibodies(type) {
+      const { hasA, hasB, hasRh } = parseBloodType(type);
+      const abs = [];
+      if (!hasA) abs.push('A');
+      if (!hasB) abs.push('B');
+      if (!hasRh) abs.push('Rh');
+      return abs;
+    }
+
+    function resize() {
+      if (!container || !canvas) return;
+      const rect = container.getBoundingClientRect();
+      width = Math.max(Math.floor(rect.width || container.clientWidth || 800), 320);
+      height = Math.max(Math.floor(rect.height || container.clientHeight || 520), 420);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (activeTab === 'serum' && wells.length === 3) {
+        layoutWells();
+      }
+    }
+    window.addEventListener('resize', resize);
+
+    /* =========================================================================
+       BASCULES D'INTERFACE (MODE ANALOGIE/SCIENTIFIQUE & ONGLETS)
+    ========================================================================= */
+    function setMode(newMode) {
+      stopSpeech();
+      mode = newMode;
+      const isAnalogy = (mode === 'analogy');
+      document.body.classList.toggle('mode-analogie', isAnalogy);
+
+      const btnA = document.getElementById('btn-mode-analogy');
+      const btnS = document.getElementById('btn-mode-science');
+      btnA.className = 'vocab-btn' + (isAnalogy ? ' active analogie-active' : '');
+      btnS.className = 'vocab-btn' + (!isAnalogy ? ' active' : '');
+
+      updateTexts();
+    }
+
+    function setTab(newTab) {
+      stopSpeech();
+      clearMysteryResultStyles();
+      activeTab = newTab;
+      document.getElementById('btn-tab-serum').className = 'tab-btn' + (activeTab === 'serum' ? ' active' : '');
+      document.getElementById('btn-tab-transfusion').className = 'tab-btn' + (activeTab === 'transfusion' ? ' active' : '');
+
+      document.getElementById('controls-serum').style.display = activeTab === 'serum' ? 'flex' : 'none';
+      document.getElementById('controls-transfusion').style.display = activeTab === 'transfusion' ? 'flex' : 'none';
+
+      updateTexts();
+      if (activeTab === 'serum') {
+        initSerumTest();
+      } else {
+        resetTransfusion();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTexts() {
+      const isAnalogy = mode === 'analogy';
+
+      // Légende visuelle (5 cartes)
+      document.getElementById('leg-rbc-title').textContent = isAnalogy ? 'Globule Rouge (Camion)' : 'Érythrocyte (Globule rouge)';
+      document.getElementById('leg-rbc-sub').textContent = isAnalogy ? 'Cellule porteuse de codes-barres' : 'Cellule porteuse d\'agglutinogènes';
+
+      document.getElementById('leg-a-title').textContent = isAnalogy ? 'Code-barres A' : 'Agglutinogène A';
+      document.getElementById('leg-a-sub').textContent = isAnalogy ? 'Triangle rouge' : 'Antigène de surface A';
+
+      document.getElementById('leg-b-title').textContent = isAnalogy ? 'Code-barres B' : 'Agglutinogène B';
+      document.getElementById('leg-b-sub').textContent = isAnalogy ? 'Cercle bleu' : 'Antigène de surface B';
+
+      document.getElementById('leg-rh-title').textContent = isAnalogy ? 'Code-barres Rh (Rhésus)' : 'Agglutinogène Rh';
+      document.getElementById('leg-rh-sub').textContent = isAnalogy ? 'Losange jaune' : 'Facteur D de surface';
+
+      document.getElementById('leg-ab-icon').textContent = isAnalogy ? '🐶' : 'Y';
+      document.getElementById('leg-ab-icon').style.color = isAnalogy ? '#0f172a' : '#2563eb';
+      document.getElementById('leg-ab-icon').style.fontWeight = '900';
+      document.getElementById('leg-ab-title').textContent = isAnalogy ? 'Chien de Garde' : 'Agglutinine (Anticorps)';
+      document.getElementById('leg-ab-sub').textContent = isAnalogy ? 'Chien dressé avec récepteur' : 'Protéine Y spécifique';
+
+      // Aide-mémoire : Section 1
+      document.getElementById('memoDef1').innerHTML = isAnalogy
+        ? `<strong style="color:#b45309;">1. Globule rouge (camion) et codes-barres (A, B, Rh) :</strong> Chaque globule rouge porte à sa surface des marqueurs d'identité (les <strong>codes-barres</strong> A, B et/ou Rh) ou aucun code-barres (groupe O-).`
+        : `<strong style="color:#b45309;">1. Érythrocyte et agglutinogènes (A, B, Rh) :</strong> Chaque globule rouge porte à sa membrane des protéines spécifiques appelées <strong>agglutinogènes</strong> (antigènes A, B et/ou facteur Rh), ou aucun (groupe O-).`;
+
+      document.getElementById('memoDef2').innerHTML = isAnalogy
+        ? `<strong style="color:#1d4ed8;">2. Chiens de garde (Anti-A, Anti-B, Anti-Rh) :</strong> Ce sont les défenses présentes dans le plasma. Chaque chien est dressé pour attaquer un seul code-barres étranger précis (clé-serrure).`
+        : `<strong style="color:#1d4ed8;">2. Agglutinines (Anti-A, Anti-B, Anti-Rh) :</strong> Ce sont des anticorps présents dans le plasma. Chaque agglutinine se lie spécifiquement à l'agglutinogène étranger correspondant.`;
+
+      document.getElementById('memoDef3').innerHTML = isAnalogy
+        ? `<strong style="color:#b91c1c;">3. Attaque et blocage (Agglutination) :</strong> Lorsqu'un chien de garde reconnaît son code-barres cible sur un globule rouge, il s'y accroche et immobilise les camions en un amas qui bloque la circulation.`
+        : `<strong style="color:#b91c1c;">3. Réaction d'agglutination :</strong> Lorsqu'une agglutinine rencontre l'agglutinogène correspondant, elle relie plusieurs érythrocytes ensemble pour former un amas solide (agglutinat) qui obstrue les vaisseaux sanguins.`;
+
+      document.getElementById('memoDef4').innerHTML = isAnalogy
+        ? `<strong style="color:#047857;">4. Règle d'or de la transfusion :</strong> On regarde uniquement les <strong>codes-barres du donneur</strong> face aux <strong>chiens du receveur</strong> (on transfuse uniquement les globules rouges).`
+        : `<strong style="color:#047857;">4. Règle d'or de la transfusion :</strong> On compare uniquement les <strong>agglutinogènes du donneur</strong> aux <strong>agglutinines du receveur</strong> (transfusion d'un concentré d'érythrocytes).`;
+
+      // Panneau gauche : Test de Sérums
+      document.getElementById('serum-panel-title').innerHTML = isAnalogy ? '&#129514; Pièges de Laboratoire' : '&#129514; Tests de Sérums';
+      document.getElementById('serum-panel-desc').textContent = isAnalogy
+        ? 'Dépose le sang dans les puits et lâche les chiens de garde pour voir s\'ils attaquent.'
+        : 'Dépose l\'échantillon sanguin dans les puits et ajoute les sérums-tests pour observer l\'agglutination.';
+      document.getElementById('lbl-suspect-blood').textContent = isAnalogy ? '1. SANG SUSPECT (INTRUS) :' : '1. ÉCHANTILLON SANGUIN :';
+      document.getElementById('lbl-drop-dogs').textContent = isAnalogy ? '2. LÂCHER LES CHIENS :' : '2. AJOUTER LES SÉRUMS :';
+      document.getElementById('btn-anti-a-txt').textContent = isAnalogy ? 'Lâcher Chiens Anti-A' : 'Sérum Anti-A';
+      document.getElementById('btn-anti-b-txt').textContent = isAnalogy ? 'Lâcher Chiens Anti-B' : 'Sérum Anti-B';
+      document.getElementById('btn-anti-rh-txt').textContent = isAnalogy ? 'Lâcher Chiens Anti-Rh' : 'Sérum Anti-Rh';
+      document.getElementById('btn-all-serums').innerHTML = isAnalogy
+        ? '&#129514; Lâcher les 3 sérums d\'un coup'
+        : '&#129514; Tester les 3 sérums d\'un coup';
+
+      const selSuspect = document.getElementById('select-suspect');
+      if (selSuspect) {
+        const optVis = selSuspect.querySelector('option[value="MYSTERY_VISIBLE"]');
+        const optHid = selSuspect.querySelector('option[value="MYSTERY_HIDDEN"]');
+        if (optVis) optVis.textContent = isAnalogy
+          ? '❓ Sang Mystère (Entraînement - Codes-barres visibles)'
+          : '❓ Sang Mystère (Entraînement - Antigènes visibles)';
+        if (optHid) optHid.textContent = isAnalogy
+          ? '🔒 Sang Mystère (Réel - Codes-barres masqués avec ?)'
+          : '🔒 Sang Mystère (Réel - Antigènes masqués avec ?)';
+      }
+
+      // Panneau gauche : Transfusion
+      document.getElementById('trans-panel-title').innerHTML = isAnalogy ? '&#10084;&#65039; Transfusion Directe' : '&#10084;&#65039; Compatibilité';
+      document.getElementById('trans-panel-desc').textContent = isAnalogy
+        ? 'Injecte les camions du donneur dans le tuyau où patrouillent les chiens et les globules du receveur.'
+        : 'Injecte les érythrocytes du donneur dans le vaisseau où circulent les cellules et agglutinines du receveur.';
+      document.getElementById('lbl-donor').textContent = isAnalogy ? '1. CAMIONS DU DONNEUR :' : '1. GROUPE DU DONNEUR :';
+      document.getElementById('lbl-recipient').textContent = isAnalogy ? '2. RECEVEUR (GLOBULES & CHIENS) :' : '2. GROUPE DU RECEVEUR :';
+      document.getElementById('btn-start-transfusion').innerHTML = isAnalogy ? '&#9654; Faire entrer les camions !' : '&#9654; Démarrer la transfusion';
+
+      document.getElementById('golden-rule-box').innerHTML = isAnalogy
+        ? '&#128161; <strong>Règle d\'or :</strong> en transfusion, on regarde uniquement les <strong>codes-barres du donneur</strong> face aux <strong>chiens du receveur</strong> (on transfuse seulement les globules rouges).'
+        : '&#128161; <strong>Règle d\'or :</strong> en transfusion, on vérifie uniquement les <strong>agglutinogènes du donneur</strong> face aux <strong>agglutinines du receveur</strong> (concentré d\'érythrocytes).';
+
+      const btnPredDanger = document.getElementById('btn-pred-danger');
+      if (btnPredDanger) {
+        btnPredDanger.innerHTML = isAnalogy ? '&#9888;&#65039; Attaque des chiens' : '&#9888;&#65039; Agglutination';
+      }
+
+      const analogieCtx = document.getElementById('analogieContextText');
+      if (analogieCtx) {
+        analogieCtx.innerHTML = activeTab === 'serum'
+          ? '&#128021; <strong>Repère analogique actif :</strong> Chaque globule rouge est un <strong>camion</strong> portant des <strong>codes-barres (A, B, Rh)</strong>. Chaque sérum contient des <strong>chiens de garde</strong> dressés pour repérer un seul code-barres : s\'ils attaquent dans un puits, c\'est que le sang porte ce code-barres !'
+          : '&#128021; <strong>Repère analogique actif :</strong> Lors d\'une transfusion, on fait entrer les <strong>camions du donneur</strong> dans le tuyau du receveur. Si aucun <strong>chien de garde du receveur</strong> ne reconnaît les codes-barres du donneur, la circulation reste fluide !';
+      }
+
+      if (activeTab === 'serum') {
+        document.getElementById('stage-title').textContent = 'PLAQUE DE LABORATOIRE (PUITS)';
+        if (wells.length === 3 && !wells.some(w => w.tested)) {
+          initSerumTest();
+        }
+      } else {
+        document.getElementById('stage-title').textContent = isAnalogy ? 'TUYAU SANGUIN DU RECEVEUR' : 'VAISSEAU SANGUIN DU RECEVEUR';
+        document.getElementById('donor-preview-title').textContent = isAnalogy ? 'Aperçu globule du donneur' : 'Aperçu érythrocyte du donneur';
+        document.getElementById('recipient-preview-title').textContent = isAnalogy ? 'Aperçu défenses du receveur' : 'Aperçu agglutinines du receveur';
+        drawDonorPreview();
+        drawRecipientPreview();
+      }
+
+      updateTabGuideContent();
+      renderReferenceTable();
+      renderCurrentLog();
+    }
+
+    function renderCurrentLog() {
+      if (!lastLogState) return;
+      const isAnalogy = mode === 'analogy';
+      const s = lastLogState;
+
+      if (s.kind === 'serum_init_mystery') {
+        const modeDesc = s.hideAntigens
+          ? (isAnalogy
+              ? 'Les codes-barres sont masqués par des points d\'interrogation (<strong>?</strong>), comme dans un vrai laboratoire.'
+              : 'Les agglutinogènes sont masqués par des points d\'interrogation (<strong>?</strong>), comme dans un vrai laboratoire.')
+          : (isAnalogy
+              ? 'Mode entraînement : les codes-barres sont visibles.'
+              : 'Mode entraînement : les agglutinogènes sont visibles.');
+        const actionDesc = isAnalogy
+          ? 'Lâche les chiens de garde dans les trois puits, observe les réactions et soumets ta réponse.'
+          : 'Ajoute les sérums-tests dans les trois puits, observe l\'agglutination et soumets ta réponse.';
+        logMessage(`&#128269; <strong>Sang Mystère chargé !</strong> ${modeDesc} ${actionDesc}`);
+      } else if (s.kind === 'serum_init_known') {
+        const instr = isAnalogy
+          ? `Échantillon <strong>${s.bloodType}</strong> déposé dans les 3 puits. Lâche les chiens de garde pour tester les réactions.`
+          : `Échantillon <strong>${s.bloodType}</strong> déposé dans les 3 puits. Ajoute les sérums-tests pour observer l'agglutination.`;
+        logMessage(instr);
+      } else if (s.kind === 'serum_single') {
+        if (s.isMatch) {
+          setStatus(isAnalogy ? `ATTAQUE DANS PUITS ANTI-${s.serumType}` : `AGGLUTINATION DANS PUITS ANTI-${s.serumType}`, 'danger');
+          logMessage(isAnalogy
+            ? `&#9888;&#65039; <strong>Chiens de garde Anti-${s.serumType}</strong> lâchés : ils reconnaissent le <strong>code-barres ${s.serumType}</strong> sur les camions (globules rouges) et les attaquent en les bloquant !`
+            : `&#9888;&#65039; <strong>Sérum-test Anti-${s.serumType}</strong> ajouté : les agglutinines anti-${s.serumType} se lient à l'agglutinogène <strong>${s.serumType}</strong> présent sur les globules rouges et provoquent une <strong>agglutination</strong> !`);
+        } else {
+          logMessage(isAnalogy
+            ? `&#9989; <strong>Chiens de garde Anti-${s.serumType}</strong> lâchés : aucun <strong>code-barres ${s.serumType}</strong> détecté. Les chiens ignorent les camions et n'attaquent pas.`
+            : `&#9989; <strong>Sérum-test Anti-${s.serumType}</strong> ajouté : aucun agglutinogène <strong>${s.serumType}</strong> détecté. Les agglutinines anti-${s.serumType} ne provoquent aucune réaction.`);
+        }
+      } else if (s.kind === 'serum_all') {
+        if (s.reactions.length > 0) {
+          setStatus(isAnalogy ? `ATTAQUE : ${s.reactions.join(', ')}` : `AGGLUTINATION : ${s.reactions.join(', ')}`, 'danger');
+          logMessage(isAnalogy
+            ? `&#129514; <strong>Les 3 groupes de chiens de garde ont été lâchés simultanément !</strong> Les chiens ont reconnu leur code-barres et attaqué dans : <strong>${s.reactions.join(', ')}</strong>.`
+            : `&#129514; <strong>Les 3 sérums-tests ont été ajoutés simultanément !</strong> Les agglutinines correspondantes ont réagi avec les agglutinogènes dans : <strong>${s.reactions.join(', ')}</strong>.`);
+        } else {
+          setStatus(isAnalogy ? 'AUCUNE ATTAQUE (3 PUITS)' : 'AUCUNE AGGLUTINATION (3 PUITS)', 'safe');
+          logMessage(isAnalogy
+            ? `&#129514; <strong>Les 3 groupes de chiens de garde ont été lâchés simultanément !</strong> <strong>Aucune attaque</strong> dans les 3 puits (aucun code-barres A, B ou Rh détecté).`
+            : `&#129514; <strong>Les 3 sérums-tests ont été ajoutés simultanément !</strong> <strong>Aucune agglutination</strong> dans les 3 puits (aucun agglutinogène A, B ou Rh détecté).`);
+        }
+      } else if (s.kind === 'mystery_check') {
+        const { hasA, hasB, hasRh } = parseBloodType(s.actualBloodType);
+        const details = isAnalogy
+          ? [
+              `&bull; <strong>Anti-A :</strong> ${hasA ? 'Attaque des chiens (Code-barres A présent)' : 'Aucune attaque (Pas de code-barres A)'}`,
+              `&bull; <strong>Anti-B :</strong> ${hasB ? 'Attaque des chiens (Code-barres B présent)' : 'Aucune attaque (Pas de code-barres B)'}`,
+              `&bull; <strong>Anti-Rh :</strong> ${hasRh ? 'Attaque des chiens (Code-barres Rh présent)' : 'Aucune attaque (Pas de code-barres Rh)'}`
+            ].join('<br>')
+          : [
+              `&bull; <strong>Anti-A :</strong> ${hasA ? 'Agglutination (Agglutinogène A présent)' : 'Aucune réaction (Pas d\'agglutinogène A)'}`,
+              `&bull; <strong>Anti-B :</strong> ${hasB ? 'Agglutination (Agglutinogène B présent)' : 'Aucune réaction (Pas d\'agglutinogène B)'}`,
+              `&bull; <strong>Anti-Rh :</strong> ${hasRh ? 'Agglutination (Agglutinogène Rh présent)' : 'Aucune réaction (Pas d\'agglutinogène Rh)'}`
+            ].join('<br>');
+
+        const revealedNoun = isAnalogy ? 'codes-barres' : 'agglutinogènes';
+        const fb = document.getElementById('quiz-feedback');
+        if (s.isCorrect) {
+          if (fb) fb.innerHTML = `<strong>&#127881; Bravo ! C'est bien du ${s.actualBloodType}.</strong><br>${details}`;
+          logMessage(
+            `&#127881; <strong>Bonne déduction !</strong> Le sang mystère était bien du groupe <strong>${s.actualBloodType}</strong>. Les vrais ${revealedNoun} sont maintenant dévoilés.<br>${details}`,
+            'correct'
+          );
+        } else {
+          if (fb) fb.innerHTML = `<strong>&#10060; Pas tout à fait ! Tu as choisi ${s.guess}, mais c'était du ${s.actualBloodType}.</strong><br>${details}`;
+          logMessage(
+            `&#10060; <strong>Erreur d'analyse :</strong> Le sang mystère était du groupe <strong>${s.actualBloodType}</strong> (et non ${s.guess}). Observe les ${revealedNoun} maintenant dévoilés !<br>${details}`,
+            'wrong'
+          );
+        }
+      } else if (s.kind === 'transfusion_reveal') {
+        const recAbs = getRecipientAntibodies(s.recipientType);
+        const abText = recAbs.length > 0 ? recAbs.map(a => 'Anti-' + a).join(', ') : 'Aucun (Receveur universel)';
+        const agText = getAntigenSummary(s.donorType);
+        const defenseLabel = isAnalogy ? 'Chiens de garde' : 'Agglutinines';
+        logMessage(`&#128065;&#65039; <strong>Indices révélés :</strong> Donneur <strong>${s.donorType}</strong> (${agText}) &bull; Receveur <strong>${s.recipientType}</strong> (${defenseLabel} : <strong>${abText}</strong>). Clique sur lancer pour tester en direct !`);
+      } else if (s.kind === 'transfusion_reset_test') {
+        const dangerOption = isAnalogy ? 'Attaque des chiens' : 'Agglutination';
+        const defenseNoun = isAnalogy ? 'chiens de garde' : 'agglutinines';
+        const vesselNoun = isAnalogy ? 'tuyau' : 'vaisseau';
+        setStatus('MODE ESSAI — PRÉDIS LE RÉSULTAT', 'neutral');
+        logMessage(`&#128584; <strong>Mode Essai activé :</strong> Les ${defenseNoun} du receveur <strong>${s.recipientType}</strong> patrouillent dans le ${vesselNoun}. Choisis ta prédiction à gauche (<em>Compatible</em> ou <em>${dangerOption}</em>), puis lance la transfusion !`);
+      } else if (s.kind === 'transfusion_reset_training') {
+        const recAbs = getRecipientAntibodies(s.recipientType);
+        const abText = recAbs.length > 0 ? recAbs.map(a => 'Anti-' + a).join(', ') : 'Aucun (Receveur universel)';
+        const defenseLabel = isAnalogy ? 'Chiens actifs' : 'Agglutinines actives';
+        const ownMsg = isAnalogy
+          ? `Ses propres camions (${s.recipientType}) circulent sans jamais être attaqués par ses chiens.`
+          : `Ses propres érythrocytes (${s.recipientType}) circulent sans jamais être attaqués par ses agglutinines.`;
+        const launchLabel = isAnalogy ? 'Faire entrer les camions !' : 'Démarrer la transfusion';
+        logMessage(`Receveur <strong>${s.recipientType}</strong> prêt (${defenseLabel} : <strong>${abText}</strong>). ${ownMsg} Clique sur <em>${launchLabel}</em>`);
+      } else if (s.kind === 'transfusion_start_conflict') {
+        logMessage(isAnalogy
+          ? `&#128680; <strong>Entrée des camions ${s.donorType} dans le tuyau du receveur ${s.recipientType} !</strong> Observe les globules rouges franchir l'entrée et rencontrer les chiens de garde du receveur...`
+          : `&#128680; <strong>Injection d'érythrocytes ${s.donorType} chez un receveur ${s.recipientType} !</strong> Observe les globules rouges franchir l'entrée du vaisseau et rencontrer les agglutinines du receveur...`);
+      } else if (s.kind === 'transfusion_start_safe') {
+        setStatus('TRANSFUSION COMPATIBLE', 'safe');
+        logMessage(isAnalogy
+          ? `&#9989; <strong>Transfusion compatible (${s.donorType} &rarr; ${s.recipientType}) !</strong> Aucun chien de garde du receveur ne reconnaît les codes-barres (${getAntigenSummary(s.donorType, 'analogy')}) des camions du donneur.`
+          : `&#9989; <strong>Transfusion compatible (${s.donorType} &rarr; ${s.recipientType}) !</strong> Aucune agglutinine du receveur ne cible les agglutinogènes (${getAntigenSummary(s.donorType, 'science')}) des globules rouges du donneur.`);
+      } else if (s.kind === 'transfusion_clot') {
+        setStatus(isAnalogy ? '⚠️ DANGER : ATTAQUE DES CHIENS !' : '⚠️ DANGER : AGGLUTINATION !', 'danger');
+        const conflicts = getConflictDetails(s.donorType, s.recipientType);
+        const detailStr = conflicts.join(' et ');
+        logMessage(isAnalogy
+          ? `&#128680; <strong>ATTAQUE DES CHIENS DE GARDE (${s.donorType} &rarr; ${s.recipientType}) !</strong> Incompatibilité : ${detailStr}. Les chiens bloquent les camions en un amas qui bouche le tuyau.`
+          : `&#128680; <strong>RÉACTION D'AGGLUTINATION (${s.donorType} &rarr; ${s.recipientType}) !</strong> Incompatibilité : ${detailStr}. Les agglutinines relient les globules rouges en un amas qui bloque la circulation.`);
+      }
+    }
+
+    function setStatus(text, type = 'neutral') {
+      const pill = document.getElementById('status-pill');
+      pill.textContent = text;
+      pill.className = 'status-pill' + (type === 'danger' ? ' danger' : type === 'safe' ? ' safe' : '');
+    }
+
+    function logMessage(msg, resultState = null) {
+      const panel = document.getElementById('log-panel');
+      if (panel) {
+        panel.classList.remove('is-correct', 'is-wrong');
+        if (resultState === 'correct') panel.classList.add('is-correct');
+        if (resultState === 'wrong') panel.classList.add('is-wrong');
+      }
+      document.getElementById('log-output').innerHTML = msg;
+    }
+
+    function clearMysteryResultStyles() {
+      const qBox = document.getElementById('quiz-box');
+      const qFb = document.getElementById('quiz-feedback');
+      const logPanel = document.getElementById('log-panel');
+      if (qBox) qBox.classList.remove('is-correct', 'is-wrong');
+      if (qFb) {
+        qFb.className = 'quiz-feedback';
+        qFb.style.display = 'none';
+      }
+      if (logPanel) logPanel.classList.remove('is-correct', 'is-wrong');
+    }
+
+    /* =========================================================================
+       ONGLET 1 : LOGIQUE DU TEST DE SÉRUMS & SANG MYSTÈRE
+    ========================================================================= */
+    function updateSerumButtonsState() {
+      const types = ['A', 'B', 'Rh'];
+      const isAnalogy = mode === 'analogy';
+      let allTested = true;
+
+      types.forEach(t => {
+        const well = wells.find(w => w.type === t);
+        const btn = document.getElementById('btn-serum-' + t);
+        const txt = document.getElementById('btn-anti-' + t.toLowerCase() + '-txt');
+        if (!btn || !txt) return;
+        const baseLabel = isAnalogy ? `Lâcher Chiens Anti-${t}` : `Sérum Anti-${t}`;
+        if (well && well.tested) {
+          btn.disabled = true;
+          txt.textContent = `${baseLabel} (désactivé)`;
+        } else {
+          allTested = false;
+          btn.disabled = false;
+          txt.textContent = baseLabel;
+        }
+      });
+
+      const btnAll = document.getElementById('btn-all-serums');
+      if (btnAll) {
+        const baseAll = isAnalogy ? '🧪 Lâcher les 3 sérums d\'un coup' : '🧪 Tester les 3 sérums d\'un coup';
+        btnAll.disabled = allTested;
+        btnAll.textContent = allTested ? `${baseAll} (désactivé)` : baseAll;
+      }
+    }
+
+    function onSuspectChange() {
+      stopSpeech();
+      clearMysteryResultStyles();
+      selectedSuspect = document.getElementById('select-suspect').value;
+      if (selectedSuspect === 'MYSTERY_VISIBLE' || selectedSuspect === 'MYSTERY_HIDDEN') {
+        isMysteryMode = true;
+        hideAntigens = (selectedSuspect === 'MYSTERY_HIDDEN');
+        mysteryRevealed = false;
+        actualBloodType = BLOOD_TYPES[Math.floor(Math.random() * BLOOD_TYPES.length)];
+        document.getElementById('btn-new-mystery').style.display = 'inline-flex';
+        document.getElementById('quiz-box').classList.add('visible');
+      } else {
+        isMysteryMode = false;
+        hideAntigens = false;
+        mysteryRevealed = true;
+        actualBloodType = selectedSuspect;
+        document.getElementById('btn-new-mystery').style.display = 'none';
+        document.getElementById('quiz-box').classList.remove('visible');
+      }
+      initSerumTest();
+    }
+
+    function generateNewMystery() {
+      stopSpeech();
+      clearMysteryResultStyles();
+      const candidates = BLOOD_TYPES.filter(t => t !== actualBloodType);
+      actualBloodType = candidates[Math.floor(Math.random() * candidates.length)];
+      mysteryRevealed = false;
+      initSerumTest();
+    }
+
+    function layoutWells() {
+      if (!wells || wells.length !== 3) return;
+      const wellRadius = Math.min(width * 0.145, height * 0.31, 130);
+      const spacing = width / 3;
+      const centerY = height * 0.52;
+
+      wells.forEach((w, i) => {
+        const oldX = w.x || spacing * (i + 0.5);
+        const oldY = w.y || centerY;
+        w.x = spacing * (i + 0.5);
+        w.y = centerY;
+        w.r = wellRadius;
+        const dx = w.x - oldX;
+        const dy = w.y - oldY;
+        w.rbcs.forEach(r => { r.x += dx; r.y += dy; });
+        w.antibodies.forEach(a => { a.x += dx; a.y += dy; });
+      });
+    }
+
+    function initSerumTest() {
+      const wellTypes = ['A', 'B', 'Rh'];
+      const wellRadius = Math.min(width * 0.145, height * 0.31, 130);
+      const spacing = width / 3;
+      const centerY = height * 0.52;
+
+      wells = wellTypes.map((type, idx) => {
+        const wx = spacing * (idx + 0.5);
+        const wy = centerY;
+        const rbcs = [];
+
+        for (let i = 0; i < 5; i++) {
+          const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.4;
+          const dist = 22 + Math.random() * Math.max(15, wellRadius - 62);
+          rbcs.push({
+            x: wx + Math.cos(angle) * dist,
+            y: wy + Math.sin(angle) * dist,
+            vx: (Math.random() - 0.5) * 1.15,
+            vy: (Math.random() - 0.5) * 1.15,
+            r: 35,
+            locked: false
+          });
+        }
+
+        return {
+          type,
+          label: 'Anti-' + type,
+          x: wx,
+          y: wy,
+          r: wellRadius,
+          rbcs,
+          antibodies: [],
+          tested: false
+        };
+      });
+
+      updateSerumButtonsState();
+      setStatus('PUITS PRÉPARÉS', 'neutral');
+      if (isMysteryMode) {
+        lastLogState = { kind: 'serum_init_mystery', hideAntigens };
+      } else {
+        lastLogState = { kind: 'serum_init_known', bloodType: actualBloodType };
+      }
+      renderCurrentLog();
+    }
+
+    function addSerum(serumType, silent = false) {
+      if (activeTab !== 'serum') return;
+      const well = wells.find(w => w.type === serumType);
+      if (!well || well.tested) return;
+
+      well.tested = true;
+      updateSerumButtonsState();
+
+      const { hasA, hasB, hasRh } = parseBloodType(actualBloodType);
+      const isMatch = (serumType === 'A' && hasA) || (serumType === 'B' && hasB) || (serumType === 'Rh' && hasRh);
+
+      for (let i = 0; i < 4; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * Math.max(20, well.r - 36);
+        well.antibodies.push({
+          type: serumType,
+          x: well.x + Math.cos(angle) * dist,
+          y: well.y + Math.sin(angle) * dist,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2,
+          locked: false,
+          targetRbc: null,
+          offsetAngle: Math.random() * Math.PI * 2
+        });
+      }
+
+      if (!silent) {
+        stopSpeech();
+        lastLogState = { kind: 'serum_single', serumType, isMatch };
+        renderCurrentLog();
+      }
+    }
+
+    function addAllSerums() {
+      if (activeTab !== 'serum') return;
+      stopSpeech();
+      ['A', 'B', 'Rh'].forEach(type => addSerum(type, true));
+
+      const { hasA, hasB, hasRh } = parseBloodType(actualBloodType);
+      const reactions = [];
+      if (hasA) reactions.push('Anti-A');
+      if (hasB) reactions.push('Anti-B');
+      if (hasRh) reactions.push('Anti-Rh');
+
+      lastLogState = { kind: 'serum_all', reactions };
+      renderCurrentLog();
+    }
+
+    function checkMysteryAnswer() {
+      stopSpeech();
+      const guess = document.getElementById('select-guess').value;
+      const qBox = document.getElementById('quiz-box');
+      const fb = document.getElementById('quiz-feedback');
+      mysteryRevealed = true;
+
+      const isCorrect = (guess === actualBloodType);
+      qBox.classList.remove('is-correct', 'is-wrong');
+      fb.style.display = 'block';
+      qBox.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+      fb.className = isCorrect ? 'quiz-feedback correct' : 'quiz-feedback wrong';
+
+      lastLogState = { kind: 'mystery_check', guess, actualBloodType, isCorrect };
+      renderCurrentLog();
+    }
+
+    /* =========================================================================
+       ONGLET 2 : LOGIQUE DE LA TRANSFUSION SANGUINE
+    ========================================================================= */
+    function getAntigenSummary(type, forcedMode = null) {
+      const { hasA, hasB, hasRh } = parseBloodType(type);
+      const activeMode = forcedMode || mode;
+      const isAnalogy = activeMode === 'analogy';
+      const items = [];
+      if (hasA) items.push(isAnalogy ? 'A (triangle rouge)' : 'agglutinogène A (triangle)');
+      if (hasB) items.push(isAnalogy ? 'B (cercle bleu)' : 'agglutinogène B (cercle)');
+      if (hasRh) items.push(isAnalogy ? 'Rh (losange jaune)' : 'agglutinogène Rh (losange)');
+
+      const prefix = isAnalogy ? 'Codes-barres présents : ' : 'agglutinogènes présents : ';
+      if (items.length === 0) {
+        return isAnalogy ? 'Aucun code-barres (O- : camion lisse)' : 'aucun agglutinogène (O-)';
+      }
+      return prefix + items.join(', ');
+    }
+
+    function getConflictDetails(donorStr, recipientStr, forcedMode = null) {
+      const donor = parseBloodType(donorStr);
+      const recAbs = getRecipientAntibodies(recipientStr);
+      const activeMode = forcedMode || mode;
+      const isAnalogy = activeMode === 'analogy';
+      const conflicts = [];
+
+      if (donor.hasA && recAbs.includes('A')) {
+        conflicts.push(isAnalogy
+          ? 'le <strong>Code-barres A (triangle rouge)</strong> du donneur est attaqué par les <strong>Chiens Anti-A</strong> du receveur'
+          : "l'<strong>agglutinogène A (triangle)</strong> du donneur est lié par les <strong>agglutinines Anti-A</strong> du receveur");
+      }
+      if (donor.hasB && recAbs.includes('B')) {
+        conflicts.push(isAnalogy
+          ? 'le <strong>Code-barres B (cercle bleu)</strong> du donneur est attaqué par les <strong>Chiens Anti-B</strong> du receveur'
+          : "l'<strong>agglutinogène B (cercle)</strong> du donneur est lié par les <strong>agglutinines Anti-B</strong> du receveur");
+      }
+      if (donor.hasRh && recAbs.includes('Rh')) {
+        conflicts.push(isAnalogy
+          ? 'le <strong>Code-barres Rh (losange jaune)</strong> du donneur est attaqué par les <strong>Chiens Anti-Rh</strong> du receveur'
+          : "l'<strong>agglutinogène Rh (losange)</strong> du donneur est lié par les <strong>agglutinines Anti-Rh</strong> du receveur");
+      }
+      return conflicts;
+    }
+
+    function drawDonorPreview() {
+      if (!previewCanvas || !previewCtx) return;
+      const w = 210;
+      const h = 86;
+      const dpr = window.devicePixelRatio || 1;
+      previewCanvas.width = Math.floor(w * dpr);
+      previewCanvas.height = Math.floor(h * dpr);
+      previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      previewCtx.clearRect(0, 0, w, h);
+
+      const maskPreview = (transfusionStudyMode === 'test' && !transfusionRevealed);
+      drawRBC(w / 2, h / 2, 26, donorType, maskPreview, previewCtx);
+
+      document.getElementById('donor-preview-type-pill').textContent = donorType;
+      const captionEl = document.getElementById('donor-preview-caption');
+      if (maskPreview) {
+        captionEl.innerHTML = mode === 'analogy'
+          ? 'Codes-barres masqués (<strong>?</strong>) — Prédis la compatibilité !'
+          : 'Agglutinogènes masqués (<strong>?</strong>) — Prédis la compatibilité !';
+      } else {
+        captionEl.textContent = getAntigenSummary(donorType);
+      }
+    }
+
+    function drawRecipientPreview() {
+      if (!recipientPreviewCanvas || !recipientPreviewCtx) return;
+      const w = 210;
+      const h = 70;
+      const dpr = window.devicePixelRatio || 1;
+      recipientPreviewCanvas.width = Math.floor(w * dpr);
+      recipientPreviewCanvas.height = Math.floor(h * dpr);
+      recipientPreviewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      recipientPreviewCtx.clearRect(0, 0, w, h);
+
+      document.getElementById('recipient-preview-type-pill').textContent = recipientType;
+      const captionEl = document.getElementById('recipient-preview-caption');
+      const maskPreview = (transfusionStudyMode === 'test' && !transfusionRevealed);
+
+      if (maskPreview) {
+        recipientPreviewCtx.fillStyle = '#e2e8f0';
+        recipientPreviewCtx.beginPath();
+        recipientPreviewCtx.arc(w / 2, h / 2, 21, 0, Math.PI * 2);
+        recipientPreviewCtx.fill();
+        recipientPreviewCtx.strokeStyle = '#64748b';
+        recipientPreviewCtx.lineWidth = 2;
+        recipientPreviewCtx.stroke();
+
+        recipientPreviewCtx.fillStyle = '#1e293b';
+        recipientPreviewCtx.font = '900 20px Arial, Helvetica, sans-serif';
+        recipientPreviewCtx.textAlign = 'center';
+        recipientPreviewCtx.textBaseline = 'middle';
+        recipientPreviewCtx.fillText('?', w / 2, h / 2 + 1);
+
+        captionEl.innerHTML = mode === 'analogy'
+          ? 'Aperçu masqué (<strong>?</strong>) — Voir chiens dans le tuyau'
+          : 'Aperçu masqué (<strong>?</strong>) — Voir agglutinines dans le vaisseau';
+        return;
+      }
+
+      const recAbs = getRecipientAntibodies(recipientType);
+      if (recAbs.length === 0) {
+        recipientPreviewCtx.fillStyle = '#ecfdf5';
+        recipientPreviewCtx.beginPath();
+        recipientPreviewCtx.roundRect(18, 14, w - 36, 42, 10);
+        recipientPreviewCtx.fill();
+        recipientPreviewCtx.strokeStyle = '#10b981';
+        recipientPreviewCtx.lineWidth = 1.5;
+        recipientPreviewCtx.stroke();
+
+        recipientPreviewCtx.fillStyle = '#065f46';
+        recipientPreviewCtx.font = '800 12px Arial, Helvetica, sans-serif';
+        recipientPreviewCtx.textAlign = 'center';
+        recipientPreviewCtx.textBaseline = 'middle';
+        recipientPreviewCtx.fillText(mode === 'analogy' ? '🛡️ Aucun chien de garde' : '🛡️ Aucune agglutinine', w / 2, h / 2);
+
+        captionEl.textContent = mode === 'analogy'
+          ? 'Aucune défense active (AB+ : receveur universel)'
+          : 'Aucune agglutinine plasmatique (AB+)';
+        return;
+      }
+
+      const spacing = w / (recAbs.length + 1);
+      recAbs.forEach((abType, idx) => {
+        const cx = spacing * (idx + 1);
+        const cy = h / 2 - 2;
+        drawAntibody(cx, cy, abType, 0, recipientPreviewCtx, 0.76);
+      });
+
+      const listStr = recAbs.map(a => 'Anti-' + a).join(', ');
+      captionEl.textContent = mode === 'analogy'
+        ? `Chiens présents : ${listStr}`
+        : `Agglutinines présentes : ${listStr}`;
+    }
+
+    function makeTransfusionPrediction(predictedCompatible) {
+      userPrediction = predictedCompatible;
+      const btnSafe = document.getElementById('btn-pred-safe');
+      const btnDanger = document.getElementById('btn-pred-danger');
+      const fb = document.getElementById('prediction-feedback');
+
+      btnSafe.className = 'btn-pred' + (predictedCompatible ? ' selected-safe' : '');
+      btnDanger.className = 'btn-pred' + (!predictedCompatible ? ' selected-danger' : '');
+
+      const isAnalogy = mode === 'analogy';
+      fb.className = 'prediction-feedback info';
+      fb.innerHTML = predictedCompatible
+        ? (isAnalogy
+            ? 'Prédiction enregistrée : <strong>Compatible</strong>. Clique sur <em>Faire entrer les camions !</em> pour vérifier.'
+            : 'Prédiction enregistrée : <strong>Compatible</strong>. Clique sur <em>Démarrer la transfusion</em> pour vérifier.')
+        : (isAnalogy
+            ? 'Prédiction enregistrée : <strong>Attaque des chiens</strong>. Clique sur <em>Faire entrer les camions !</em> pour vérifier.'
+            : 'Prédiction enregistrée : <strong>Agglutination</strong>. Clique sur <em>Démarrer la transfusion</em> pour vérifier.');
+    }
+
+    function evaluatePredictionFeedback() {
+      if (userPrediction === null) return;
+      const fb = document.getElementById('prediction-feedback');
+      const conflicts = getConflictDetails(donorType, recipientType);
+      const actuallyCompatible = conflicts.length === 0;
+      const isCorrect = (userPrediction === actuallyCompatible);
+
+      const explanation = actuallyCompatible
+        ? (mode === 'analogy'
+            ? `Le donneur <strong>${donorType}</strong> (${getAntigenSummary(donorType)}) ne possède aucun code-barres reconnu par les chiens du receveur <strong>${recipientType}</strong>.`
+            : `Les érythrocytes du donneur <strong>${donorType}</strong> ne portent aucun agglutinogène ciblé par les agglutinines du receveur <strong>${recipientType}</strong>.`)
+        : `Conflit détecté : ${conflicts.join(' et ')}.`;
+
+      const outcomeLabel = actuallyCompatible
+        ? 'compatible'
+        : (mode === 'analogy' ? 'incompatible (attaque des chiens)' : 'incompatible (agglutination)');
+
+      if (isCorrect) {
+        fb.className = 'prediction-feedback correct';
+        fb.innerHTML = `<strong>&#127881; Bonne prédiction !</strong> ${explanation}`;
+      } else {
+        fb.className = 'prediction-feedback wrong';
+        fb.innerHTML = `<strong>&#10060; Pas tout à fait !</strong> En réalité, cette transfusion est <strong>${outcomeLabel}</strong>. ${explanation}`;
+      }
+    }
+
+    function setTransfusionStudyMode(newStudyMode) {
+      stopSpeech();
+      transfusionStudyMode = newStudyMode;
+      document.getElementById('btn-study-training').className =
+        'study-btn' + (transfusionStudyMode === 'training' ? ' active-training' : '');
+      document.getElementById('btn-study-test').className =
+        'study-btn' + (transfusionStudyMode === 'test' ? ' active-test' : '');
+      resetTransfusion();
+    }
+
+    function revealTransfusionHints() {
+      stopSpeech();
+      if (activeTab !== 'transfusion') return;
+      transfusionRevealed = true;
+      document.getElementById('btn-reveal-transfusion').style.display = 'none';
+      drawDonorPreview();
+      drawRecipientPreview();
+
+      setStatus('INDICES RÉVÉLÉS', 'neutral');
+      lastLogState = { kind: 'transfusion_reveal', donorType, recipientType };
+      renderCurrentLog();
+    }
+
+    function resetTransfusion() {
+      donorType = document.getElementById('select-donor').value;
+      recipientType = document.getElementById('select-recipient').value;
+      transfusionStarted = false;
+      agglutinationOccurred = false;
+      clotAnchor = null;
+      transfusionRevealed = (transfusionStudyMode === 'training');
+      userPrediction = null;
+      recipientRBCs = [];
+      vesselRBCs = [];
+      vesselAntibodies = [];
+
+      const revealBtn = document.getElementById('btn-reveal-transfusion');
+      if (revealBtn) {
+        revealBtn.style.display = (transfusionStudyMode === 'test' && !transfusionRevealed) ? 'inline-flex' : 'none';
+      }
+
+      const predBox = document.getElementById('prediction-box');
+      if (predBox) {
+        predBox.className = 'prediction-box' + (transfusionStudyMode === 'test' ? ' visible' : '');
+        document.getElementById('btn-pred-safe').className = 'btn-pred';
+        document.getElementById('btn-pred-danger').className = 'btn-pred';
+        const predFb = document.getElementById('prediction-feedback');
+        predFb.className = 'prediction-feedback';
+        predFb.innerHTML = '';
+      }
+
+      drawDonorPreview();
+      drawRecipientPreview();
+
+      const entryX = 135;
+      for (let i = 0; i < 3; i++) {
+        recipientRBCs.push({
+          type: recipientType,
+          x: entryX + 95 + i * Math.max(130, (width - entryX - 140) / 3),
+          y: 130 + i * ((height - 260) / 2),
+          vx: 1.15,
+          vy: (i % 2 === 0 ? 0.25 : -0.25),
+          r: 33
+        });
+      }
+
+      const recAbs = getRecipientAntibodies(recipientType);
+      for (let i = 0; i < 14; i++) {
+        const abType = recAbs.length > 0 ? recAbs[i % recAbs.length] : null;
+        if (!abType) break;
+        vesselAntibodies.push({
+          type: abType,
+          x: 175 + Math.random() * Math.max(120, width - 235),
+          y: 80 + Math.random() * Math.max(120, height - 160),
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: (Math.random() - 0.5) * 1.6,
+          locked: false,
+          targetRbc: null,
+          offsetAngle: Math.random() * Math.PI * 2
+        });
+      }
+
+      if (transfusionStudyMode === 'test') {
+        lastLogState = { kind: 'transfusion_reset_test', recipientType };
+      } else {
+        setStatus('PRÊT — CLIQUEZ SUR LANCER', 'neutral');
+        lastLogState = { kind: 'transfusion_reset_training', recipientType };
+      }
+      renderCurrentLog();
+    }
+
+    function startTransfusion() {
+      stopSpeech();
+      if (activeTab !== 'transfusion') return;
+      donorType = document.getElementById('select-donor').value;
+      recipientType = document.getElementById('select-recipient').value;
+      transfusionStarted = true;
+      agglutinationOccurred = false;
+      clotAnchor = null;
+      transfusionRevealed = true;
+      vesselRBCs = [];
+
+      const revealBtn = document.getElementById('btn-reveal-transfusion');
+      if (revealBtn) revealBtn.style.display = 'none';
+      drawDonorPreview();
+      drawRecipientPreview();
+      evaluatePredictionFeedback();
+
+      vesselAntibodies.forEach(ab => {
+        ab.locked = false;
+        ab.targetRbc = null;
+        if (ab.x < 175) ab.x = 175 + Math.random() * 80;
+      });
+
+      const entryX = 135;
+      for (let i = 0; i < 8; i++) {
+        vesselRBCs.push({
+          type: donorType,
+          x: entryX - 24 - i * 68,
+          y: 110 + (i % 4) * ((height - 220) / 3) + (Math.random() - 0.5) * 24,
+          vx: 2.35 + Math.random() * 0.45,
+          vy: (Math.random() - 0.5) * 0.6,
+          r: 36,
+          locked: false,
+          lockedBy: [],
+          blockedByClot: false,
+          exited: false
+        });
+      }
+
+      const conflicts = getConflictDetails(donorType, recipientType);
+      if (conflicts.length > 0) {
+        lastLogState = { kind: 'transfusion_start_conflict', donorType, recipientType };
+      } else {
+        lastLogState = { kind: 'transfusion_start_safe', donorType, recipientType };
+      }
+      renderCurrentLog();
+    }
+
+    function resetCurrentTab() {
+      stopSpeech();
+      clearMysteryResultStyles();
+      if (activeTab === 'serum') {
+        if (isMysteryMode) {
+          mysteryRevealed = false;
+        }
+        initSerumTest();
+      } else {
+        resetTransfusion();
+      }
+    }
+
+    /* =========================================================================
+       FONCTIONS DE DESSIN HAUTE LISIBILITÉ (TBI & MACBOOK)
+    ========================================================================= */
+    function drawRBC(x, y, r, bloodType, isHidden = false, c = ctx) {
+      c.save();
+
+      const grad = c.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.15, x, y, r);
+      grad.addColorStop(0, '#f87171');
+      grad.addColorStop(0.65, '#dc2626');
+      grad.addColorStop(1, '#991b1b');
+
+      c.fillStyle = grad;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
+
+      c.lineWidth = 2.5;
+      c.strokeStyle = '#fca5a5';
+      c.stroke();
+
+      c.fillStyle = 'rgba(127, 29, 29, 0.45)';
+      c.beginPath();
+      c.arc(x, y, r * 0.46, 0, Math.PI * 2);
+      c.fill();
+
+      const markerSize = Math.max(7.5, r * 0.26);
+      const orbitR = r + 3.5;
+
+      if (isHidden) {
+        const hiddenAngles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+        hiddenAngles.forEach(ang => {
+          const ax = x + Math.cos(ang) * orbitR;
+          const ay = y + Math.sin(ang) * orbitR;
+          drawAntigenShape('HIDDEN', ax, ay, markerSize, c);
+        });
+      } else {
+        const { hasA, hasB, hasRh } = parseBloodType(bloodType);
+        const present = [];
+        if (hasA) present.push('A');
+        if (hasB) present.push('B');
+        if (hasRh) present.push('Rh');
+
+        if (present.length > 0) {
+          const totalSlots = present.length === 1 ? 3 : present.length * 2;
+          for (let i = 0; i < totalSlots; i++) {
+            const shape = present[i % present.length];
+            const ang = -Math.PI / 2 + (i * Math.PI * 2) / totalSlots;
+            const ax = x + Math.cos(ang) * orbitR;
+            const ay = y + Math.sin(ang) * orbitR;
+            drawAntigenShape(shape, ax, ay, markerSize, c);
+          }
+        }
+      }
+
+      c.restore();
+    }
+
+    function drawAntigenShape(shapeType, x, y, size, c = ctx) {
+      c.save();
+      c.translate(x, y);
+      c.lineWidth = 2.2;
+      c.strokeStyle = '#ffffff';
+
+      if (shapeType === 'A') {
+        c.fillStyle = '#ef4444';
+        c.beginPath();
+        c.moveTo(0, -size);
+        c.lineTo(size * 0.92, size * 0.78);
+        c.lineTo(-size * 0.92, size * 0.78);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      } else if (shapeType === 'B') {
+        c.fillStyle = '#3b82f6';
+        c.beginPath();
+        c.arc(0, 0, size * 0.85, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      } else if (shapeType === 'Rh') {
+        c.fillStyle = '#eab308';
+        c.beginPath();
+        c.moveTo(0, -size);
+        c.lineTo(size * 0.88, 0);
+        c.lineTo(0, size);
+        c.lineTo(-size * 0.88, 0);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      } else if (shapeType === 'HIDDEN') {
+        c.fillStyle = '#475569';
+        c.beginPath();
+        c.arc(0, 0, size * 0.96, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = '#ffffff';
+        c.font = `900 ${Math.round(size * 1.38)}px Arial, Helvetica, sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('?', 0, 1);
+      }
+
+      c.restore();
+    }
+
+    function drawAntibody(x, y, abType, angle = 0, c = ctx, scale = 1.0) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale, scale);
+      c.globalAlpha = 1.0;
+      c.filter = 'none';
+
+      if (mode === 'analogy') {
+        c.fillStyle = '#1e293b';
+        c.beginPath();
+        c.arc(0, 0, 23, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 2.2;
+        c.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        c.stroke();
+
+        c.font = '36px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('🐶', 0, 1);
+
+        const badgeX = 16;
+        const badgeY = 15;
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(badgeX, badgeY, 13.5, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 2.2;
+        c.strokeStyle = '#0f172a';
+        c.stroke();
+
+        drawAntigenShape(abType, badgeX, badgeY, 9.8, c);
+      } else {
+        c.rotate(angle);
+
+        const color = abType === 'A' ? '#ef4444' : abType === 'B' ? '#3b82f6' : '#eab308';
+        c.strokeStyle = color;
+        c.lineWidth = 5.5;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        c.beginPath();
+        c.moveTo(0, 20);
+        c.lineTo(0, 0);
+        c.lineTo(-15, -15);
+        c.moveTo(0, 0);
+        c.lineTo(15, -15);
+        c.stroke();
+
+        drawAntigenShape(abType, -16, -16, 7.8, c);
+        drawAntigenShape(abType, 16, -16, 7.8, c);
+      }
+
+      c.restore();
+    }
+
+    function drawAgglutinationBridge(rbc1, rbc2, abType) {
+      const midX = (rbc1.x + rbc2.x) / 2;
+      const midY = (rbc1.y + rbc2.y) / 2;
+      const angle = Math.atan2(rbc2.y - rbc1.y, rbc2.x - rbc1.x);
+
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.rotate(angle);
+
+      const color = abType === 'A' ? '#fca5a5' : abType === 'B' ? '#93c5fd' : '#fde047';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(0, 14);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(-14, -10);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(14, -10);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       BOUCLE DE MISE À JOUR ET D'AFFICHAGE
+    ========================================================================= */
+    function updateSerum() {
+      const { hasA, hasB, hasRh } = parseBloodType(actualBloodType);
+      const shouldMask = isMysteryMode && hideAntigens && !mysteryRevealed;
+
+      wells.forEach(well => {
+        const isCompatible = (well.type === 'A' && hasA) ||
+                             (well.type === 'B' && hasB) ||
+                             (well.type === 'Rh' && hasRh);
+
+        well.rbcs.forEach(rbc => {
+          if (!rbc.locked) {
+            rbc.x += rbc.vx;
+            rbc.y += rbc.vy;
+            const dx = rbc.x - well.x;
+            const dy = rbc.y - well.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist + rbc.r > well.r - 6) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              rbc.x = well.x + nx * (well.r - rbc.r - 6);
+              rbc.y = well.y + ny * (well.r - rbc.r - 6);
+              const dot = rbc.vx * nx + rbc.vy * ny;
+              rbc.vx -= 2 * dot * nx;
+              rbc.vy -= 2 * dot * ny;
+            }
+          }
+        });
+
+        well.antibodies.forEach(ab => {
+          if (ab.locked && ab.targetRbc) {
+            ab.x = ab.targetRbc.x + Math.cos(ab.offsetAngle) * (ab.targetRbc.r + 12);
+            ab.y = ab.targetRbc.y + Math.sin(ab.offsetAngle) * (ab.targetRbc.r + 12);
+            return;
+          }
+
+          if (isCompatible) {
+            let target = well.rbcs.find(r => !r.locked);
+            if (!target && well.rbcs.length > 0) {
+              target = well.rbcs[Math.floor(Math.random() * well.rbcs.length)];
+            }
+
+            if (target) {
+              const dx = target.x - ab.x;
+              const dy = target.y - ab.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < target.r + 14) {
+                ab.locked = true;
+                ab.targetRbc = target;
+                ab.offsetAngle = Math.atan2(ab.y - target.y, ab.x - target.x);
+                target.locked = true;
+                target.vx = 0;
+                target.vy = 0;
+              } else {
+                ab.x += (dx / dist) * 3.1;
+                ab.y += (dy / dist) * 3.1;
+              }
+            }
+          } else {
+            ab.x += ab.vx;
+            ab.y += ab.vy;
+            const dx = ab.x - well.x;
+            const dy = ab.y - well.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist + 22 > well.r - 6) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              ab.x = well.x + nx * (well.r - 28);
+              ab.y = well.y + ny * (well.r - 28);
+              const dot = ab.vx * nx + ab.vy * ny;
+              ab.vx -= 2 * dot * nx;
+              ab.vy -= 2 * dot * ny;
+            }
+          }
+        });
+
+        ctx.save();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(well.x, well.y, well.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 4;
+        const anyLocked = well.rbcs.some(r => r.locked);
+        ctx.strokeStyle = anyLocked ? '#ef4444' : '#334155';
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 16px Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(well.label, well.x, well.y - well.r - 16);
+
+        well.rbcs.forEach(rbc => {
+          drawRBC(rbc.x, rbc.y, rbc.r, actualBloodType, shouldMask);
+        });
+
+        well.antibodies.forEach(ab => {
+          const angle = ab.targetRbc ? ab.offsetAngle - Math.PI / 2 : 0;
+          drawAntibody(ab.x, ab.y, ab.type, angle);
+        });
+
+        if (well.tested) {
+          const badgeY = well.y + well.r + 24;
+          const badgeW = Math.min(212, well.r * 2.05);
+          const badgeH = 26;
+          const isPositive = anyLocked || isCompatible;
+          const isAnalogy = mode === 'analogy';
+
+          ctx.fillStyle = isPositive ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.22)';
+          ctx.beginPath();
+          ctx.roundRect(well.x - badgeW / 2, badgeY - badgeH / 2, badgeW, badgeH, 999);
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = isPositive ? '#ef4444' : '#10b981';
+          ctx.stroke();
+
+          ctx.fillStyle = isPositive ? '#fca5a5' : '#6ee7b7';
+          ctx.font = '800 12px Arial, Helvetica, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const statusLabel = isAnalogy
+            ? (isPositive ? '⚠️ Les chiens ont attaqué !' : '✅ Les chiens ignorent')
+            : (isPositive ? '⚠️ Agglutination !' : '✅ Aucune agglutination');
+          ctx.fillText(statusLabel, well.x, badgeY + 0.5);
+        }
+
+        ctx.restore();
+      });
+    }
+
+    function updateTransfusion() {
+      const entryX = 135;
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, '#450a0a');
+      grad.addColorStop(0.5, '#7f1d1d');
+      grad.addColorStop(1, '#450a0a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+      ctx.fillRect(0, 10, entryX, height - 20);
+
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(0, 0, width, 10);
+      ctx.fillRect(0, height - 10, width, 10);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(entryX, 12);
+      ctx.lineTo(entryX, height - 12);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '800 12px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('POCHE DU', entryX / 2, 34);
+      ctx.fillText('DONNEUR', entryX / 2, 50);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '900 15px Arial, Helvetica, sans-serif';
+      ctx.fillText(donorType, entryX / 2, 72);
+
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+      ctx.font = '800 12px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'left';
+      const recLabel = mode === 'analogy'
+        ? `TUYAU DU RECEVEUR (${recipientType})`
+        : `VAISSEAU DU RECEVEUR (${recipientType})`;
+      ctx.fillText(recLabel, entryX + 16, 34);
+
+      const sampleY = height * 0.52;
+      const maskSample = (transfusionStudyMode === 'test' && !transfusionRevealed);
+      drawRBC(entryX / 2, sampleY, 38, donorType, maskSample, ctx);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 11px Arial, Helvetica, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Échantillon', entryX / 2, sampleY + 58);
+      ctx.fillText('témoin', entryX / 2, sampleY + 72);
+
+      ctx.restore();
+
+      const donor = parseBloodType(donorType);
+
+      recipientRBCs.forEach(rrbc => {
+        let blocked = false;
+        if (agglutinationOccurred && clotAnchor) {
+          const distToClot = Math.hypot(clotAnchor.x - rrbc.x, clotAnchor.y - rrbc.y);
+          if (rrbc.x < clotAnchor.x && distToClot < 115) {
+            blocked = true;
+          }
+        }
+
+        if (!blocked) {
+          rrbc.x += rrbc.vx;
+          rrbc.y += rrbc.vy;
+          if (rrbc.y - rrbc.r < 22 || rrbc.y + rrbc.r > height - 22) {
+            rrbc.vy *= -1;
+          }
+          if (rrbc.x - rrbc.r > width + 30) {
+            rrbc.x = entryX + 25;
+          }
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rrbc.x, rrbc.y, rrbc.r + 7, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawRBC(rrbc.x, rrbc.y, rrbc.r, rrbc.type, false);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(rrbc.x - 32, rrbc.y - rrbc.r - 22, 64, 16, 6);
+        ctx.fill();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '800 10px Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Receveur', rrbc.x, rrbc.y - rrbc.r - 14);
+        ctx.restore();
+      });
+
+      const lockedRBCs = vesselRBCs.filter(r => r.locked);
+      if (agglutinationOccurred && clotAnchor && lockedRBCs.length > 0) {
+        lockedRBCs.forEach((rbc, idx) => {
+          const dx = clotAnchor.x - rbc.x;
+          const dy = clotAnchor.y - rbc.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist > 28) {
+            rbc.x += (dx / dist) * 1.4;
+            rbc.y += (dy / dist) * 1.4;
+          }
+
+          for (let j = idx + 1; j < lockedRBCs.length; j++) {
+            const other = lockedRBCs[j];
+            const sepX = other.x - rbc.x;
+            const sepY = other.y - rbc.y;
+            const sepDist = Math.hypot(sepX, sepY) || 1;
+            const targetSep = rbc.r + other.r - 4;
+            if (sepDist < targetSep) {
+              const push = (targetSep - sepDist) * 0.18;
+              rbc.x -= (sepX / sepDist) * push;
+              rbc.y -= (sepY / sepDist) * push;
+              other.x += (sepX / sepDist) * push;
+              other.y += (sepY / sepDist) * push;
+            }
+          }
+        });
+
+        const conflictAb = getConflictDetails(donorType, recipientType).length > 0
+          ? (donor.hasA && getRecipientAntibodies(recipientType).includes('A') ? 'A'
+            : (donor.hasB && getRecipientAntibodies(recipientType).includes('B') ? 'B' : 'Rh'))
+          : 'A';
+
+        for (let i = 0; i < lockedRBCs.length; i++) {
+          for (let j = i + 1; j < lockedRBCs.length; j++) {
+            const d = Math.hypot(lockedRBCs[j].x - lockedRBCs[i].x, lockedRBCs[j].y - lockedRBCs[i].y);
+            if (d < lockedRBCs[i].r + lockedRBCs[j].r + 18) {
+              drawAgglutinationBridge(lockedRBCs[i], lockedRBCs[j], conflictAb);
+            }
+          }
+        }
+      }
+
+      vesselRBCs.forEach(rbc => {
+        if (!rbc.locked) {
+          let hitClot = false;
+          if (agglutinationOccurred && clotAnchor) {
+            for (const clotted of lockedRBCs) {
+              const dx = clotted.x - rbc.x;
+              const dy = clotted.y - rbc.y;
+              const dist = Math.hypot(dx, dy);
+              if (rbc.x < clotted.x + 10 && dist < rbc.r + clotted.r + 10) {
+                hitClot = true;
+                rbc.y += (rbc.y >= clotted.y ? 0.55 : -0.55);
+                rbc.y = Math.max(rbc.r + 18, Math.min(height - rbc.r - 18, rbc.y));
+                break;
+              }
+            }
+          }
+
+          if (!hitClot) {
+            rbc.x += rbc.vx;
+            rbc.y += rbc.vy;
+            if (rbc.y - rbc.r < 18 || rbc.y + rbc.r > height - 18) {
+              rbc.vy *= -1;
+            }
+            if (rbc.x - rbc.r > width + 45) {
+              rbc.exited = true;
+            }
+          }
+        }
+        if (!rbc.exited && rbc.x >= entryX - 28) {
+          drawRBC(rbc.x, rbc.y, rbc.r, rbc.type, false);
+        }
+      });
+
+      vesselRBCs = vesselRBCs.filter(rbc => !rbc.exited);
+
+      if (agglutinationOccurred && clotAnchor && lockedRBCs.length > 0) {
+        ctx.save();
+        const labelW = 208;
+        const labelH = 24;
+        const lx = Math.max(entryX + 110, Math.min(width - 110, clotAnchor.x));
+        const ly = Math.max(54, clotAnchor.y - 96);
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(lx - labelW / 2, ly - labelH / 2, labelW, labelH, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fecaca';
+        ctx.font = '800 11px Arial, Helvetica, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mode === 'analogy' ? '🚫 Attaque des chiens de garde !' : '🚫 Amas d\'agglutination', lx, ly + 0.5);
+        ctx.restore();
+      }
+
+      // Les agglutinines / chiens de garde du receveur restent visibles dans le vaisseau
+      // y compris en Mode Essai avant le lancement de la transfusion
+      vesselAntibodies.forEach(ab => {
+        if (ab.locked && ab.targetRbc) {
+          ab.x = ab.targetRbc.x + Math.cos(ab.offsetAngle) * (ab.targetRbc.r + 14);
+          ab.y = ab.targetRbc.y + Math.sin(ab.offsetAngle) * (ab.targetRbc.r + 14);
+          drawAntibody(ab.x, ab.y, ab.type, ab.offsetAngle - Math.PI / 2);
+          return;
+        }
+
+        let target = null;
+        let bestDist = 230;
+
+        vesselRBCs.forEach(rbc => {
+          if (rbc.x <= entryX) return;
+          const matches = (ab.type === 'A' && donor.hasA) ||
+                          (ab.type === 'B' && donor.hasB) ||
+                          (ab.type === 'Rh' && donor.hasRh);
+          if (!matches) return;
+          if (rbc.lockedBy.length >= 2) return;
+
+          const d = Math.hypot(rbc.x - ab.x, rbc.y - ab.y);
+          if (d < bestDist) {
+            bestDist = d;
+            target = rbc;
+          }
+        });
+
+        if (target) {
+          const dx = target.x - ab.x;
+          const dy = target.y - ab.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < target.r + 16) {
+            ab.locked = true;
+            ab.targetRbc = target;
+            ab.offsetAngle = Math.atan2(ab.y - target.y, ab.x - target.x);
+            target.locked = true;
+            target.vx = 0;
+            target.vy = 0;
+            target.lockedBy.push(ab);
+
+            if (!agglutinationOccurred) {
+              agglutinationOccurred = true;
+              clotAnchor = {
+                x: Math.max(entryX + 185, Math.min(width - 175, target.x + 35)),
+                y: height * 0.52
+              };
+              lastLogState = { kind: 'transfusion_clot', donorType, recipientType };
+              renderCurrentLog();
+            }
+          } else {
+            ab.x += (dx / dist) * 3.4;
+            ab.y += (dy / dist) * 3.4;
+          }
+        } else {
+          ab.x += ab.vx;
+          ab.y += ab.vy;
+          if (ab.x < entryX + 28 || ab.x > width - 35) ab.vx *= -1;
+          if (ab.y < 35 || ab.y > height - 35) ab.vy *= -1;
+        }
+
+        drawAntibody(ab.x, ab.y, ab.type, 0);
+      });
+    }
+
+    /* =========================================================================
+       TABLEAU AIDE-MÉMOIRE DES 8 GROUPES SANGUINS (DANS LE TIROIR AIDE-MÉMOIRE)
+    ========================================================================= */
+    function renderReferenceTable() {
+      const isAnalogy = mode === 'analogy';
+      document.getElementById('th-ref-antigens').textContent = isAnalogy
+        ? 'Codes-barres sur les globules rouges'
+        : 'Agglutinogènes (Antigènes)';
+      document.getElementById('th-ref-antibodies').textContent = isAnalogy
+        ? 'Chiens de garde dans le plasma'
+        : 'Agglutinines (Anticorps)';
+
+      const sec2Summary = document.getElementById('memoSec2Summary');
+      if (sec2Summary) {
+        sec2Summary.textContent = isAnalogy
+          ? "Un groupe positif (+) possède le code-barres Rhésus jaune, alors qu'un groupe négatif (-) n'a pas de code-barres Rhésus et possède des chiens Anti-Rhésus. Le groupe O- n'a aucun code-barres (donneur universel) et le groupe AB+ n'a aucun chien de garde (receveur universel)."
+          : "Un groupe positif (+) possède l'agglutinogène Rhésus, alors qu'un groupe négatif (-) n'a pas d'agglutinogène Rhésus et possède des agglutinines Anti-Rhésus. Le groupe O- ne porte aucun agglutinogène (donneur universel) et le groupe AB+ ne possède aucune agglutinine (receveur universel).";
+      }
+
+      const tbody = document.getElementById('ref-table-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = BLOOD_TYPES.map(g => {
+        const { hasA, hasB, hasRh } = parseBloodType(g);
+        const abs = getRecipientAntibodies(g);
+        const comp = COMPATIBILITY_CHART[g];
+
+        const agList = [];
+        if (hasA) agList.push(isAnalogy ? '🔺 A (triangle)' : 'Agglutinogène A (🔺)');
+        if (hasB) agList.push(isAnalogy ? '🔵 B (cercle)' : 'Agglutinogène B (🔵)');
+        if (hasRh) agList.push(isAnalogy ? '🔶 Rh (losange)' : 'Agglutinogène Rh (🔶)');
+        const agStr = agList.length > 0 ? agList.join(' • ') : (isAnalogy ? 'Aucun code-barres' : 'Aucun agglutinogène');
+
+        const abStr = abs.length > 0
+          ? abs.map(a => (isAnalogy ? `🐶 Anti-${a}` : `Anti-${a}`)).join(' • ')
+          : (isAnalogy ? '🛡️ Aucun chien' : '🛡️ Aucune agglutinine');
+
+        return `
+          <tr>
+            <td><span class="group-pill">${g}</span></td>
+            <td>${agStr}</td>
+            <td>${abStr}</td>
+            <td>${comp.giveTo}</td>
+            <td>${comp.receiveFrom}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loop() {
+      requestAnimationFrame(loop);
+      ctx.clearRect(0, 0, width, height);
+      if (activeTab === 'serum') {
+        updateSerum();
+      } else {
+        updateTransfusion();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      resize();
+      setTimeout(resize, 60);
+      setMode('analogy');
+      drawDonorPreview();
+      drawRecipientPreview();
+      renderReferenceTable();
+      initSerumTest();
+      loop();
+    });
+  </script>
+</body>
+</html>
