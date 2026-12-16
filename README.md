@@ -3,7 +3,7 @@ Ce répertoire regroupe des simulateurs interactifs conçus pour l'enseignement 
 
 Liste des simulateurs
 
-- [Dissolutions et Dilutions](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateurs_dissolutions_dilutions.html)
+- [Dissolutions et Dilutions](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_dissolutions_dilutions.html)
 - [Noyau, Mitose et Méiose](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_noyau_mitose_meiose.html)
 - [Biotechnologies](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_biotechnologies.html)
 - [Groupes Sanguins](https://michaellainesse.github.io/simulateurs-ST-3e_sec/simulateur_groupes_sanguins.html)
